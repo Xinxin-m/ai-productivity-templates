@@ -1,0 +1,1049 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rain and Retail: Weather Shocks and Farmers&#x27; Market Sales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" onload="window.pdMath&&window.pdMath(document.body)"></script>
+<style>
+/* Layout: a reading column for the legend, a full-width two-column diff under each section heading, sticky header. */
+:root{
+  --bg:#f6f6f3; --surface:#ffffff; --ink:#24262b; --muted:#6a6e76; --faint:#9a9ea6; --rule:#e3e3de;
+  --accent:#3d5a80; --del-bg:#f6e3e3; --del-ink:#8c3b3b; --ins-bg:#e0efe4; --ins-ink:#2f6a43; --lit:#3b63a8; --hl:#fde98a; --hl-ink:#3d3200; --me-ink:#b83270; --me-bg:#f8e6ee;
+  --serif:"Source Serif 4","Iowan Old Style","Charter",Georgia,serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1c1d20; --surface:#232428; --ink:#e4e4e1; --muted:#a2a5ab; --faint:#767a82; --rule:#34363b;
+  --accent:#9db4d6; --del-bg:#4a2f31; --del-ink:#f0c2c0; --ins-bg:#283f30; --ins-ink:#bfe3c8; --lit:#93b4ea; --hl:#5c4f12; --hl-ink:#fff3c4; --me-ink:#ee94bc; --me-bg:#46293a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c1d20; --surface:#232428; --ink:#e4e4e1; --muted:#a2a5ab; --faint:#767a82; --rule:#34363b;
+  --accent:#9db4d6; --del-bg:#4a2f31; --del-ink:#f0c2c0; --ins-bg:#283f30; --ins-ink:#bfe3c8; --lit:#93b4ea; --hl:#5c4f12; --hl-ink:#fff3c4; --me-ink:#ee94bc; --me-bg:#46293a; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--hdr,96px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1440px;margin:0 auto;padding-block:36px 80px}
+.intro,.whatchanged,.toptext{max-width:760px}
+h1{font-family:var(--sans);font-weight:600;font-size:28px;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h2{font-family:var(--sans);font-weight:600;font-size:22px;margin:0 0 6px;text-wrap:balance}
+.intro p{margin:0 0 10px;color:var(--muted)}
+.legend{font-family:var(--sans);font-size:13.5px;color:var(--muted)}
+.diff{background:var(--surface);border-radius:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.colhead{position:sticky;top:var(--hdr,84px);z-index:5;background:var(--surface);font-family:var(--sans);font-size:12px;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--faint);border-bottom:1px solid var(--rule);border-radius:6px 6px 0 0}
+.colhead div{padding:12px 28px}
+.change + .change{border-top:1px solid var(--rule)}
+.where{grid-column:1/-1;padding:22px 28px 0;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.side{padding:6px 28px 24px;min-width:0}
+.side p{margin:6px 0}
+.side.new{border-left:1px solid var(--rule)}
+.none{color:var(--faint);font-style:italic;font-size:15px}
+del{background:var(--del-bg);color:var(--del-ink);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--del-ink) 45%,transparent);border-radius:2px;padding:0 1px}
+ins{background:var(--ins-bg);color:var(--ins-ink);text-decoration:none;border-radius:2px;padding:0 1px}
+.lit{color:var(--lit)}
+sup.fn{font-family:var(--sans);font-size:11px;color:var(--faint)}
+.fnote{font-size:15px}
+.fnl{font-family:var(--sans);font-size:12px;color:var(--faint);margin-right:4px}
+.tbl{margin:6px 0}
+.tcap{font-family:var(--sans);font-size:14px;font-weight:600;margin:4px 0 2px}
+.tnum{color:var(--accent)}
+.tsub{font-family:var(--sans);font-size:13px;color:var(--muted);margin:0 0 8px}
+.tscroll{overflow-x:auto;position:relative}
+table{border-collapse:collapse;font-family:var(--sans);font-size:12.5px;font-variant-numeric:tabular-nums;width:100%}
+th{font-weight:600;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,th.lab{text-align:left}
+td{padding:5px 6px;vertical-align:top}
+td.num{text-align:right;white-space:nowrap}
+td.lab{text-align:left;color:var(--ink);min-width:8em}
+td.txt{text-align:left}
+tr.panel td{font-style:italic;color:var(--muted);padding-top:12px}
+td.del,th.del{background:var(--del-bg);color:var(--del-ink)}
+td.ins,th.ins{background:var(--ins-bg);color:var(--ins-ink)}
+.tnote{font-size:14px;color:var(--muted);line-height:1.55}
+.side img{width:100%;height:auto;display:block;margin:8px 0;background:#fff;border-radius:3px}
+.foot{font-family:var(--sans);font-size:13px;color:var(--faint);margin-top:60px;max-width:760px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Editable hunks: a hover x rejects a change; the right side then shows the original, greyed, with an undo link. */
+.hk{position:relative}
+.hk-old,.hk-undo{display:none}
+.hk-x{position:absolute;left:-.45em;top:-1.05em;z-index:3;width:18px;height:18px;padding:0;border-radius:50%;
+  border:1px solid var(--rule);background:var(--surface);color:var(--muted);font:600 12px/16px var(--sans);text-align:center;
+  cursor:pointer;opacity:0;pointer-events:none;transition:opacity .12s}
+.hk:hover>.hk-x,.hk-x:focus-visible{opacity:1;pointer-events:auto}
+.hk-x:hover{color:var(--del-ink);border-color:var(--del-ink)}
+.hk:hover>.hk-new ins,.hk:hover>.hk-new .hk-gap{box-shadow:0 0 0 1px color-mix(in srgb,var(--ins-ink) 40%,transparent)}
+.hk-gap{color:var(--del-ink);font-family:var(--sans);font-size:.85em;padding:0 1px}
+.hk-undo{background:none;border:0;padding:0 4px;font:12px var(--sans);color:var(--accent);cursor:pointer;
+  text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.hk.rej>.hk-new,.hk.rej>.hk-x{display:none}
+.hk.rej>.hk-old{display:inline;color:var(--faint)}
+.hk.rej>.hk-undo{display:inline}
+.side.old .hk.rej del{background:none;color:var(--faint);text-decoration:none}
+.blk .where{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.blk-x{position:static;width:auto;height:auto;padding:1px 8px;border-radius:10px;font:12px/18px var(--sans)}
+.blk:hover .blk-x,.blk-x:focus-visible{opacity:1;pointer-events:auto}
+.blk-orig{display:none}
+.blk.rej .blk-new{display:none}
+.blk.rej .blk-orig{display:block;opacity:.55}
+.blk.rej .blk-orig td.del,.blk.rej .blk-orig th.del{background:none;color:inherit}
+.blk.rej .blk-orig del{background:none;color:inherit;text-decoration:none}
+.blk.rej .blk-src{opacity:.55}
+.blk.rej .blk-x{display:none}
+.blk.rej>.where>.hk-undo{display:inline}
+@media (hover:none){
+  .hk-x{position:static;display:inline-block;opacity:.75;pointer-events:auto;width:16px;height:16px;font-size:11px;
+    line-height:14px;margin:0 1px 0 3px;vertical-align:1px}
+  .blk-x{opacity:.85;pointer-events:auto;width:auto;height:auto;padding:1px 8px;border-radius:10px;font:12px/18px var(--sans);margin:0}
+}
+@media (max-width:860px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .colhead{display:none}
+  .side.new{border-left:0;border-top:1px dashed var(--rule)}
+  .side::before{display:block;font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding-top:10px}
+  .side.old::before{content:attr(data-label)} .side.new::before{content:attr(data-label)}
+  .side,.where,.colhead div{padding-left:16px;padding-right:16px}
+}
+/* Sticky header; one panel visible at a time (all visible without JS). */
+header.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--rule);max-width:1440px;margin:0 auto}
+header.top .bar{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;padding-top:10px;font-family:var(--sans);font-size:13px}
+.ptitle{font-weight:600;color:var(--ink)}
+header.top .tools{margin-left:auto;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;color:var(--muted)}
+header.top .tools button{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer}
+header.top .tools button:hover{text-decoration:underline}
+.js .panel-tab{display:none}
+.js .panel-tab.on{display:block}
+.panel-tab{padding-top:26px}
+.intro{max-width:none}
+.legend{margin:0;font-size:13px;line-height:1.55}
+.topichead{margin:30px 0 10px;max-width:900px}
+.topichead:first-child{margin-top:0}
+.topichead h3{font-family:var(--sans);font-size:16px;font-weight:600;margin:0}
+.topichead .status{margin:2px 0 0}
+.tnote{overflow-wrap:anywhere}
+/* Header dropdown menus that jump to sections, tables and figures. */
+nav.menus{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}
+details.menu{position:relative}
+details.menu>summary{list-style:none;cursor:pointer;padding:6px 10px 8px;color:var(--muted);border-bottom:2px solid transparent;
+  white-space:nowrap;border-radius:4px 4px 0 0}
+details.menu>summary::-webkit-details-marker{display:none}
+details.menu>summary:hover{color:var(--ink)}
+details.menu.cur>summary{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+details.menu[open]>summary{background:var(--surface)}
+details.menu .car{margin-left:4px;color:var(--faint);font-weight:400}
+details.menu .cnt,.mlist .cnt{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:var(--rule);color:var(--muted);
+  font-size:11px;font-weight:600;line-height:17px}
+.mlist{position:absolute;left:0;top:100%;z-index:20;min-width:280px;max-width:min(560px,calc(100vw - 32px));max-height:70vh;overflow:auto;
+  background:var(--surface);border:1px solid var(--rule);border-radius:0 6px 6px 6px;padding:6px 0;
+  box-shadow:0 6px 24px color-mix(in srgb,var(--ink) 14%,transparent)}
+.mlist a{display:block;padding:6px 14px;color:var(--ink);text-decoration:none;line-height:1.35;font-weight:400}
+.mlist a:hover,.mlist a:focus-visible{background:var(--bg);color:var(--accent)}
+.mlist a.mall{color:var(--muted);border-bottom:1px solid var(--rule);margin-bottom:4px;padding-bottom:8px}
+.mlist .sh{color:var(--faint)}
+.mlist .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d79b00;margin-left:5px;vertical-align:1px}
+.tabsec{scroll-margin-top:calc(var(--hdr,96px) + 8px)}
+.tabsec+.tabsec{margin-top:52px;padding-top:26px;border-top:1px solid var(--rule)}
+.topichead{scroll-margin-top:calc(var(--hdr,96px) + 8px)}
+#ednum:empty,#save:empty,#kept:empty{display:none}
+#save{color:var(--faint)}
+#save.off{color:var(--del-ink)}
+/* Click-to-edit units: the right side of a text change opens in place as a plain-text box. */
+.eu-host{position:relative}
+.eu-r{cursor:text}
+.eu-r .hk-x,.eu-r .hk-undo{cursor:pointer}
+.eu-bar{position:absolute;right:0;top:-19px;z-index:4;display:flex;gap:4px;align-items:center;font:12px/18px var(--sans);
+  opacity:0;pointer-events:none;transition:opacity .12s}
+.eu-host:hover>.eu-bar,.eu-host:focus-within>.eu-bar,.eu-bar.on{opacity:1;pointer-events:auto}
+.eu-btn{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:0 8px;font:12px/18px var(--sans);
+  color:var(--accent);cursor:pointer;white-space:nowrap}
+.eu-btn:hover{border-color:var(--accent)}
+.eu-btn.eu-del:hover{color:var(--del-ink);border-color:var(--del-ink)}
+.eu-bar [hidden]{display:none!important}
+.eu-tag{font:600 9.5px/16px var(--sans);text-transform:uppercase;letter-spacing:.05em;padding:0 5px;border-radius:3px;
+  background:var(--hl);color:var(--hl-ink)}
+.eu-r:not(.open):hover{background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:2px}
+.eu-l.open{color:var(--ink)}
+.eu-none{color:var(--faint);font-style:italic;font-family:var(--sans);font-size:14px}
+details.orph{font-family:var(--sans);font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--rule);
+  border-radius:6px;padding:8px 14px;margin:0 0 18px;max-width:1100px}
+details.orph summary{cursor:pointer;color:var(--del-ink)}
+details.orph li{margin:6px 0;overflow-wrap:anywhere}
+@media (hover:none){
+  .eu-bar{position:static;opacity:1;pointer-events:auto;justify-content:flex-end;margin:2px 0}
+}
+@media (max-width:860px){
+  .mlist{position:fixed;left:16px;right:16px;top:var(--hdr,96px);min-width:0;max-width:none;border-radius:6px}
+  details.menu>summary{padding:6px 8px 8px}
+  .eu-bar{position:static;opacity:1;pointer-events:auto;justify-content:flex-end;margin:2px 0}
+}
+/* Icon buttons, keep-original state, editing the base side, comments, KaTeX. */
+.ico{display:block;width:16px;height:16px;flex:none}
+header.top .tools .ibtn,header.top .tools .theme{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border-radius:6px;color:var(--muted);padding:0}
+header.top .tools .ibtn:hover,header.top .tools .theme:hover{color:var(--accent);background:var(--surface);text-decoration:none}
+.theme .i-moon{display:inline-flex}
+.theme .i-sun{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .theme .i-sun{display:inline-flex}
+  :root:not([data-theme="light"]) .theme .i-moon{display:none}}
+:root[data-theme="dark"] .theme .i-sun{display:inline-flex}
+:root[data-theme="dark"] .theme .i-moon{display:none}
+:root[data-theme="light"] .theme .i-sun{display:none}
+:root[data-theme="light"] .theme .i-moon{display:inline-flex}
+#ednum{color:var(--faint);font-size:12.5px}
+#save{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--faint)}
+#save .ico{width:14px;height:14px}
+#save.st-off{color:var(--del-ink)}
+#save.st-busy .ico{animation:pdspin 1s linear infinite}
+@keyframes pdspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){#save.st-busy .ico{animation:none}}
+.eu-bar{top:-26px;gap:2px}
+/* The bar stays reachable: an invisible bridge covers the gap to the paragraph, and it lingers 0.9 s. */
+.eu-bar::after{content:"";position:absolute;left:-10px;right:-10px;top:100%;height:12px}
+.eu-bar.linger{opacity:1;pointer-events:auto}
+.eu-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:24px;padding:0;border-radius:6px;
+  color:var(--muted);background:var(--surface);border:1px solid var(--rule)}
+.eu-btn:hover,.eu-btn:focus-visible{color:var(--accent);border-color:var(--accent)}
+.eu-btn.eu-del:hover,.eu-btn.cm-del:hover{color:var(--del-ink);border-color:var(--del-ink)}
+.eu-l{cursor:text}
+.eu-l:not(.open):hover{background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:2px}
+.eu-l.open{display:block}
+.eu-mark{font:11.5px/1 var(--sans);color:var(--faint);white-space:nowrap;margin-left:4px;padding:2px 6px;border:1px solid var(--rule);
+  border-radius:9px;vertical-align:1px}
+.blk>.where .cm-add,.gridblk>.where .cm-add{opacity:0;transition:opacity .12s;width:26px;height:22px}
+.blk:hover>.where .cm-add,.gridblk:hover>.where .cm-add,.cm-add:focus-visible{opacity:1}
+.cm-area{grid-column:1/-1;display:grid;gap:8px;padding:0 28px 20px}
+.cm{max-width:920px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--rule));
+  border-radius:8px;padding:6px 10px 8px 12px;font:13.5px/1.5 var(--sans);color:var(--ink)}
+.cm:focus-within{border-color:var(--accent)}
+.cm-head{display:flex;align-items:center;gap:6px;color:var(--faint);font-size:11.5px;min-height:24px}
+.cm-head>.ico{width:13px;height:13px}
+.cm-lab{color:var(--muted)}
+.cm-head .cm-del{margin-left:auto;opacity:0;width:26px;height:22px;background:none;border-color:transparent}
+.cm:hover .cm-del,.cm:focus-within .cm-del,.cm-del:focus-visible{opacity:1}
+.cm-t{display:block;width:100%;margin:0;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;line-height:1.5;
+  resize:none;overflow:hidden;min-height:1.6em;field-sizing:content;outline:none}
+.cm-t::placeholder{color:var(--faint)}
+details.orph.arch-only{border-color:transparent;background:none;padding-left:0}
+details.orph.arch-only summary{color:var(--faint)}
+details.orph .arh{margin:10px 0 2px;color:var(--faint)}
+details.orph .arl{color:var(--faint)}
+.katex{font-size:1.04em}
+.katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden}
+del .katex,ins .katex{padding:0 1px}
+@media (hover:none){
+  .blk>.where .cm-add,.gridblk>.where .cm-add,.cm-head .cm-del{opacity:1}
+}
+@media (max-width:860px){
+  .cm-area{padding-left:16px;padding-right:16px}
+  .eu-bar{gap:4px}
+}
+/* Done marks, agent notes and suggestions, footnotes in the reader's text. */
+.change>.where{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.where .dn-tog{opacity:0;transition:opacity .12s;width:26px;height:22px}
+.blk:hover>.where .dn-tog,.gridblk:hover>.where .dn-tog,.dn-tog:focus-visible{opacity:1}
+.dn-badge{display:inline-flex;align-items:center;gap:3px;margin-left:auto;align-self:center;background:none;border:0;padding:0 2px;
+  color:var(--ins-ink);font:600 11.5px var(--sans);cursor:pointer;border-radius:6px}
+.dn-badge .ico{width:19px;height:19px}
+.dn-badge.part{color:var(--faint)}
+.dn-badge:hover{background:var(--bg)}
+.dn-abs{position:relative}
+.dn-abs>.dn-badge{position:absolute;top:8px;right:12px;z-index:2}
+.change.is-done,.tnotes.is-done,.gridblk.is-done{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--ins-ink) 55%,transparent)}
+.change:has(>.where>.dn-badge) .eu-bar{right:30px}
+.eu-btn.eu-dn[aria-pressed="true"]{color:var(--ins-ink);border-color:color-mix(in srgb,var(--ins-ink) 60%,var(--rule))}
+.cnt.dn-part{color:var(--ins-ink)}
+.cnt.dn-all{background:var(--ins-bg)!important;color:var(--ins-ink)!important}
+.dn-ic{display:inline-flex;margin-left:6px;vertical-align:-3px;color:var(--ins-ink)}
+.dn-ic .ico{width:14px;height:14px}
+.cm.ag{background:var(--surface);border-color:var(--rule)}
+.cm.ag.sug{border-style:dashed;border-color:color-mix(in srgb,var(--accent) 45%,var(--rule))}
+.ag-lab{font-weight:600;color:var(--muted)}
+.cm.ag .cm-head .eu-btn{width:26px;height:22px;background:none;border-color:transparent}
+.cm.ag .cm-head .eu-btn:first-of-type{margin-left:auto}
+.ag-t{white-space:pre-wrap;color:var(--muted)}
+.ag-moved{color:var(--faint);font-size:12px;margin-top:2px}
+.ag-diff{margin-top:6px;font-family:var(--serif);font-size:15px;line-height:1.55}
+.fnx{font:600 10.5px var(--sans);color:var(--accent);cursor:help;padding:0 1px}
+.fnx-notes{display:block;margin-top:6px;padding-top:4px;border-top:1px solid var(--rule);font:13px/1.45 var(--sans);color:var(--muted)}
+.fnx-n{display:block}
+.fnx-n sup{color:var(--accent);font-weight:600;margin-right:4px}
+@media (hover:none){.where .dn-tog{opacity:1}}
+/* The gutter tick replaces the older top-right finish controls. */
+.eu-dn,.dn-tog,.dn-badge{display:none!important}
+/* Review ticks (doc.reviewed) in the gutter left of each edited paragraph; header filter shows only unticked blocks. */
+:root{--rv-ok:#1a7f37;--rv-ok-ink:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--rv-ok:#3fb950;--rv-ok-ink:#0d1117}}
+:root[data-theme="dark"]{--rv-ok:#3fb950;--rv-ok-ink:#0d1117}
+.rv-host{position:relative}
+.rv-tick{position:absolute;top:.15em;left:-26px;z-index:3;display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;padding:0;margin:0;border:1.5px solid color-mix(in srgb,var(--muted) 55%,transparent);border-radius:5px;
+  background:var(--surface);color:var(--muted);cursor:pointer;opacity:.75}
+.rv-tick .ico{width:14px;height:14px;stroke-width:2.6}
+.rv-tick:hover,.rv-tick:focus-visible{opacity:1;border-color:var(--muted)}
+.rv-tick:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rv-tick[aria-pressed="true"]{background:var(--rv-ok);border-color:var(--rv-ok);color:var(--rv-ok-ink);opacity:1}
+.side.old .rv-tick{left:auto;right:-26px}
+.where .rv-tick,.rv-tick.rv-in{position:static;vertical-align:-5px;margin-right:6px}
+.blk>.where>.rv-tick{order:-1}
+#rvf{position:relative;gap:3px;width:auto!important;min-width:28px;padding:0 4px!important}
+#rvf[aria-pressed="true"]{color:var(--rv-ok);background:var(--surface)}
+#rvn{font:600 11.5px/1 var(--sans);color:inherit}
+#rvn:empty{display:none}
+.rv-hide{display:none!important}
+@media (max-width:860px){.side.new{padding-left:36px}.side.old .rv-tick{right:auto;left:-26px}.side.old{padding-left:36px}}
+.secnum{color:var(--muted);font-weight:400;margin-right:8px}
+.mlist .secnum{margin-right:6px}
+details.overview{max-width:900px;margin:0 0 18px;font-family:var(--sans);font-size:14px;color:var(--muted)}
+details.overview summary{cursor:pointer;color:var(--ink)}
+details.overview ul{margin:8px 0 0;padding-left:20px}
+details.overview li{margin:3px 0}
+/* Generic kit: icon-only reject and undo controls, preformatted blocks, headings, citations, links and code. */
+.hk-undo{padding:0 2px;text-decoration:none;color:var(--muted)}
+.hk-undo .ico{display:inline-block;width:13px;height:13px;vertical-align:-2px}
+.blk-x{display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;padding:0;border-radius:6px}
+.blk-x .ico,.blk>.where>.hk-undo .ico{width:14px;height:14px;vertical-align:0}
+.blk.rej>.where>.hk-undo{display:inline-flex;align-items:center}
+.side p.pre{white-space:pre-wrap}
+.side p.code{white-space:pre-wrap;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.side p.hd{font-family:var(--sans);font-weight:600;font-size:17px}
+.ref{color:var(--muted);font-family:var(--sans);font-size:.85em}
+.lnk{text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:2px}
+code{font-size:.88em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.empty{font-family:var(--sans);color:var(--muted)}
+del:has(.katex-display),ins:has(.katex-display){background:none}
+del .katex-display{background:var(--del-bg)}
+ins .katex-display{background:var(--ins-bg)}
+.side .ref{overflow-wrap:anywhere}
+
+/* In-place editing on the rendered text: the reader's insertions pink, deletions pink and struck, formulas and references locked. */
+ins.me{background:var(--me-bg);color:var(--me-ink)}
+del.me{background:var(--me-bg);color:var(--me-ink);text-decoration-color:color-mix(in srgb,var(--me-ink) 55%,transparent)}
+.eu.open{display:block;outline:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:4px;border-radius:2px;
+  cursor:text;caret-color:var(--me-ink);min-height:1.6em}
+.eu.open:focus{outline:2px solid var(--accent)}
+.eu .lk{cursor:default}
+.mx{font-style:italic}
+.legend .me-lg{margin-left:4px}
+</style>
+</head><body>
+<header class="top"><div class="bar"><span class="ptitle">Rain and Retail: Weather Shocks and Farmers&#x27; Market Sales</span><nav class="menus" aria-label="Sections"><details class="menu" data-page="text"><summary aria-label="Text menu">Text<span class="cnt">11</span><span class="car" aria-hidden="true">▾</span></summary><div class="mlist"><a href="#text" data-jump="text" class="mall">All changes</a><a href="#sec-text-2" data-jump="sec-text-2">1. Introduction<span class="cnt">2</span></a><a href="#sec-text-3" data-jump="sec-text-3">2. Data<span class="cnt">2</span></a><a href="#sec-text-4" data-jump="sec-text-4">3. Empirical Strategy<span class="cnt">3</span></a><a href="#sec-text-5" data-jump="sec-text-5">4. Results<span class="cnt">3</span></a><a href="#sec-text-6" data-jump="sec-text-6">5. Conclusion<span class="cnt">1</span></a></div></details><details class="menu" data-page="tables"><summary aria-label="Tables menu">Tables<span class="cnt">3</span><span class="car" aria-hidden="true">▾</span></summary><div class="mlist"><a href="#tables" data-jump="tables" class="mall">All changes</a><a href="#sec-tables-3" data-jump="sec-tables-3">2. Data<span class="cnt">1</span></a><a href="#sec-tables-5" data-jump="sec-tables-5">4. Results<span class="cnt">2</span></a></div></details><details class="menu" data-page="figures"><summary aria-label="Figures menu">Figures<span class="cnt">1</span><span class="car" aria-hidden="true">▾</span></summary><div class="mlist"><a href="#sec-figures-5" data-jump="sec-figures-5">4. Results<span class="cnt">1</span></a></div></details></nav><span class="tools"><span id="ednum"></span><span id="save" aria-live="polite"></span><button type="button" class="ibtn" id="rvf" aria-pressed="false" aria-label="Show only blocks not yet reviewed" title="Show only blocks not yet reviewed"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg><span id="rvn"></span></button><button type="button" class="ibtn" id="reset" aria-label="Restore every rejected change" title="Restore every rejected change"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button><button class="theme ibtn" id="theme" type="button" aria-label="Light or dark" title="Light or dark"><span class="i-moon"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="i-sun"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span></button></span></div></header><main>
+<div class="intro"><p class="legend">Left: Base version; right: Proposed update. <del>removed</del> <ins>added</ins>. Click any paragraph, on either side, to edit it.</p></div>
+<section class="panel-tab" id="text" data-tab="text"><div class="topichead" id="sec-text-2"><h3>1. Introduction</h3></div><div class="diff"><div class="cols colhead"><div>Base version</div><div>Proposed update</div></div><div class="cols change" id="c-1"><div class="where">1. Introduction</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="379ada2ba2">… Using 214 markets over 2019 to 2023, we find that a 10 mm rain day lowers sales by <span class="hk" data-h="436dd979ba"><del>13.4</del></span> log points, about 12.5 percent.</span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="379ada2ba2">… Using 214 markets over 2019 to 2023, we find that a 10 mm rain day lowers sales by <span class="hk" data-h="436dd979ba"><span class="hk-new"><ins>13.3</ins></span><span class="hk-old">13.4</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> log points, about 12.5 percent.</span><!--/eu--></p></div></div><div class="cols change" id="c-2"><div class="where">1. Introduction</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="cca9f33c2a"><span class="hk" data-h="b5f659eb5c"><del>In order to</del></span> understand the mechanism, we look at foot traffic and <span class="hk" data-h="fc55d52e69"><del>at</del> <del>the number of vendors who set up on the day</del>, and<del> we</del></span> find that most of the drop comes from fewer shoppers rather than <span class="hk" data-h="20b2a6870d"><del>from </del></span>smaller baskets.</span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="cca9f33c2a"><span class="hk" data-h="b5f659eb5c"><span class="hk-new"><ins>To</ins></span><span class="hk-old">In order to</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> understand the mechanism, we look at foot traffic and <span class="hk" data-h="fc55d52e69"><span class="hk-new"><ins>vendor</ins> <ins>attendance</ins>, and</span><span class="hk-old">at the number of vendors who set up on the day, and we</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> find that most of the drop comes from fewer shoppers rather than <span class="hk" data-h="20b2a6870d"><span class="hk-new"><span class="hk-gap" title="text deleted">‸</span></span><span class="hk-old">from </span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span>smaller baskets.</span><!--/eu--></p></div></div></div><div class="topichead" id="sec-text-3"><h3>2. Data</h3></div><div class="diff"><div class="cols colhead"><div>Base version</div><div>Proposed update</div></div><div class="cols change" id="c-3"><div class="where">2. Data</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="f849b820d7">Our sample covers 214 markets in 9 states from January 2019 to December 2023, <span class="hk" data-h="a2c3d84e80"><del>55,212</del></span> market-days in total.  …</span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="f849b820d7">Our sample covers 214 markets in 9 states from January 2019 to December 2023, <span class="hk" data-h="a2c3d84e80"><span class="hk-new"><ins>55,118</ins></span><span class="hk-old">55,212</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> market-days in total.  …</span><!--/eu--></p></div></div><div class="cols change" id="c-4"><div class="where">2. Data</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="e6a96106dc">… Mean daily sales are <span class="hk" data-h="b2b2b36c23"><del>$4,820</del></span> with a standard deviation of <span class="hk" data-h="78def9f5b7"><del>$2,310,</del></span> and rain falls on 23 percent of market-days.</span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="e6a96106dc">… Mean daily sales are <span class="hk" data-h="b2b2b36c23"><span class="hk-new"><ins>$4,806</ins></span><span class="hk-old">$4,820</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> with a standard deviation of <span class="hk" data-h="78def9f5b7"><span class="hk-new"><ins>$2,298,</ins></span><span class="hk-old">$2,310,</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> and rain falls on 23 percent of market-days.</span><!--/eu--></p></div></div></div><div class="topichead" id="sec-text-4"><h3>3. Empirical Strategy</h3></div><div class="diff"><div class="cols colhead"><div>Base version</div><div>Proposed update</div></div><div class="cols change" id="c-6"><div class="where">3. Empirical Strategy</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="cd4a435258"><span class="hk" data-h="fedd224eb9"><del>\[\ln(\text{Sales}_{mt}) = \alpha_m + \gamma_{s(t)} + \beta\,\text{Rain}_{mt} + \delta\,\text{Temp}_{mt} + \varepsilon_{mt}\]</del></span></span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="cd4a435258"><span class="hk" data-h="fedd224eb9"><span class="hk-new"><ins>\[\ln(\text{Sales}_{mt}) = \alpha_m + \gamma_{s(t)} + \beta\,\text{Rain}_{mt} + \delta\,\text{Temp}_{mt} + \theta\,\text{Holiday}_{t} + \varepsilon_{mt}\]</ins></span><span class="hk-old">\[\ln(\text{Sales}_{mt}) = \alpha_m + \gamma_{s(t)} + \beta\,\text{Rain}_{mt} + \delta\,\text{Temp}_{mt} + \varepsilon_{mt}\]</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span></span><!--/eu--></p></div></div><div class="cols change" id="c-7"><div class="where">3. Empirical Strategy</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="414523485f">where \(\alpha_m\) is a market fixed effect, \(\gamma_{s(t)}\) is a month-of-year effect, \(\text{Rain}_{mt}\) is rainfall in units of 10 mm, <span class="hk" data-h="7ba94fe51b"><del>and </del></span>\(\text{Temp}_{mt}\) is temperature in units of 10 degrees Celsius<span class="hk" data-h="bd50208d1f"></span>.  …</span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="414523485f">where \(\alpha_m\) is a market fixed effect, \(\gamma_{s(t)}\) is a month-of-year effect, \(\text{Rain}_{mt}\) is rainfall in units of 10 mm, <span class="hk" data-h="7ba94fe51b"><span class="hk-new"><span class="hk-gap" title="text deleted">‸</span></span><span class="hk-old">and </span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span>\(\text{Temp}_{mt}\) is temperature in units of 10 degrees Celsius<span class="hk" data-h="bd50208d1f"><span class="hk-new"><ins>, and \(\text{Holiday}_{t}\) marks national holidays</ins></span><span class="hk-old"></span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span>.  …</span><!--/eu--></p></div></div><div class="cols change" id="c-8"><div class="where">3. Empirical Strategy</div><div class="side old" data-label="Base version"><p class="fnote"><span class="eu eu-l" data-e="669b4b9dff">Clustering by county instead of market gives <span class="hk" data-h="00d65ab68e"><del>similar </del>t-statistics</span>.</span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p class="fnote"><span class="eu eu-r" data-e="669b4b9dff">Clustering by county instead of market gives <span class="hk" data-h="00d65ab68e"><span class="hk-new">t-statistics<ins> within two points of those reported</ins></span><span class="hk-old">similar t-statistics</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span>.</span><!--/eu--></p></div></div></div><div class="topichead" id="sec-text-5"><h3>4. Results</h3></div><div class="diff"><div class="cols colhead"><div>Base version</div><div>Proposed update</div></div><div class="cols change" id="c-9"><div class="where">4. Results</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="00b0f4a390">… The preferred estimate in column (3) is <span class="hk" data-h="5a6fb3bb35"><del>−0.134,</del></span> so a 10 mm rain day lowers sales by <span class="hk" data-h="436dd979ba-2"><del>13.4</del></span> log points, about 12.5 percent. Adding controls moves the coefficient only from −0.141 to <span class="hk" data-h="9ad3e9ae11"><del>−0.129.</del></span></span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="00b0f4a390">… The preferred estimate in column (3) is <span class="hk" data-h="5a6fb3bb35"><span class="hk-new"><ins>−0.133,</ins></span><span class="hk-old">−0.134,</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> so a 10 mm rain day lowers sales by <span class="hk" data-h="436dd979ba-2"><span class="hk-new"><ins>13.3</ins></span><span class="hk-old">13.4</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> log points, about 12.5 percent. Adding controls moves the coefficient only from −0.141 to <span class="hk" data-h="9ad3e9ae11"><span class="hk-new"><ins>−0.128.</ins></span><span class="hk-old">−0.129.</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span></span><!--/eu--></p></div></div><div class="cols change" id="c-11"><div class="where">4. Results</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="193f56284f">… Figure 2 shows that sales on the next market day are <span class="hk" data-h="a1cb461fae"><del>4.1</del></span> percent above normal, which offsets about a third of the loss.</span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="193f56284f">… Figure 2 shows that sales on the next market day are <span class="hk" data-h="a1cb461fae"><span class="hk-new"><ins>4.6</ins></span><span class="hk-old">4.1</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> percent above normal, which offsets about a third of the loss.</span><!--/eu--></p></div></div><div class="cols change" id="c-13"><div class="where">4. Results</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="d566a59c66">Table 3 shows that the estimate holds under other designs, with rain coefficients between <span class="hk" data-h="89cf16947f"><del>−0.121</del> and <del>−0.139.</del></span></span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="d566a59c66">Table 3 shows that the estimate holds under other designs, with rain coefficients between <span class="hk" data-h="89cf16947f"><span class="hk-new"><ins>−0.122</ins> and <ins>−0.138.</ins></span><span class="hk-old">−0.121 and −0.139.</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span></span><!--/eu--></p></div></div></div><div class="topichead" id="sec-text-6"><h3>5. Conclusion</h3></div><div class="diff"><div class="cols colhead"><div>Base version</div><div>Proposed update</div></div><div class="cols change" id="c-15"><div class="where">5. Conclusion</div><div class="side old" data-label="Base version"><p><span class="eu eu-l" data-e="32ea22acf6">… A rainy day cuts sales by <span class="hk" data-h="436dd979ba-3"><del>13.4</del></span> log points, about 12.5 percent, and vendors win back only a third of it the next day.  …</span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><p><span class="eu eu-r" data-e="32ea22acf6">… A rainy day cuts sales by <span class="hk" data-h="436dd979ba-3"><span class="hk-new"><ins>13.3</ins></span><span class="hk-old">13.4</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span> log points, about 12.5 percent, and vendors win back only a third of it the next day.  …</span><!--/eu--></p></div></div></div></section><section class="panel-tab" id="tables" data-tab="tables"><div class="topichead" id="sec-tables-3"><h3>2. Data</h3></div><div class="diff"><div class="cols colhead"><div>Base version</div><div>Proposed update</div></div><div class="cols change blk" id="c-5" data-h="6773937139"><div class="where">2. Data<button type="button" class="hk-x blk-x" aria-label="Reject the changes to this table" title="Reject the changes to this table (the caption has its own controls)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div><div class="side old" data-label="Base version"><div class="blk-src"><p class="ttitle">Table 1: Summary statistics</p><div class="tscroll"><table><tbody><tr><td class="lab">Variable</td><td class="num">Mean</td><td class="num">SD</td><td class="num">Min</td><td class="num">Max</td><td class="num">N</td></tr><tr><td class="lab">Daily sales (USD)</td><td class="num del">4,820</td><td class="num del">2,310</td><td class="num">120</td><td class="num">21,400</td><td class="num del">55,212</td></tr><tr><td class="lab">Rain (mm)</td><td class="num">2.6</td><td class="num">6.8</td><td class="num">0.0</td><td class="num">94.0</td><td class="num del">55,212</td></tr><tr><td class="lab">Temperature (C)</td><td class="num">17.4</td><td class="num">8.9</td><td class="num">−12.0</td><td class="num">41.0</td><td class="num del">55,212</td></tr><tr><td class="lab">Vendors on site</td><td class="num">31.2</td><td class="num">12.5</td><td class="num">4</td><td class="num">88</td><td class="num del">55,212</td></tr><tr><td class="lab">Foot traffic (visitors)</td><td class="num">1,540</td><td class="num">780</td><td class="num">40</td><td class="num">6,900</td><td class="num">15,734</td></tr></tbody></table></div></div><p class="tnote">Note: Unit of observation is a market-day. Foot traffic comes from the 61 markets with gate counters.</p></div><div class="side new" data-label="Proposed update"><div class="blk-new"><p class="ttitle">Table 1: Summary statistics</p><div class="tscroll"><table><tbody><tr><td class="lab">Variable</td><td class="num">Mean</td><td class="num">SD</td><td class="num">Min</td><td class="num">Max</td><td class="num">N</td></tr><tr><td class="lab">Daily sales (USD)</td><td class="num ins">4,806</td><td class="num ins">2,298</td><td class="num">120</td><td class="num">21,400</td><td class="num ins">55,118</td></tr><tr><td class="lab">Rain (mm)</td><td class="num">2.6</td><td class="num">6.8</td><td class="num">0.0</td><td class="num">94.0</td><td class="num ins">55,118</td></tr><tr><td class="lab">Temperature (C)</td><td class="num">17.4</td><td class="num">8.9</td><td class="num">−12.0</td><td class="num">41.0</td><td class="num ins">55,118</td></tr><tr><td class="lab">Vendors on site</td><td class="num">31.2</td><td class="num">12.5</td><td class="num">4</td><td class="num">88</td><td class="num ins">55,118</td></tr><tr><td class="lab">Foot traffic (visitors)</td><td class="num">1,540</td><td class="num">780</td><td class="num">40</td><td class="num">6,900</td><td class="num">15,734</td></tr></tbody></table></div></div><div class="blk-orig"></div><p class="tnote">Note: Unit of observation is a market-day. Foot traffic comes from the 61 markets with gate counters.</p></div></div></div><div class="topichead" id="sec-tables-5"><h3>4. Results</h3></div><div class="diff"><div class="cols colhead"><div>Base version</div><div>Proposed update</div></div><div class="cols change blk" id="c-10" data-h="38a6607f27"><div class="where">4. Results<button type="button" class="hk-x blk-x" aria-label="Reject the changes to this table" title="Reject the changes to this table (the caption has its own controls)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div><div class="side old" data-label="Base version"><div class="blk-src"><p class="ttitle">Table 2: Rain and log daily sales</p><div class="tscroll"><table><tbody><tr><td class="lab"></td><td class="txt">(1) Rain only</td><td class="txt">(2) + Temperature</td><td class="txt">(3) + Holiday</td><td class="txt">(4) + Market trends</td></tr><tr><td class="lab">Rain (10 mm)</td><td class="num">−0.141***</td><td class="num del">−0.138***</td><td class="num del">−0.134***</td><td class="num del">−0.129***</td></tr><tr><td class="lab"></td><td class="num">(−38.20)</td><td class="num del">(−37.51)</td><td class="num del">(−36.02)</td><td class="num del">(−31.77)</td></tr><tr><td class="lab">Heavy rain (above 25 mm)</td><td class="num">−0.062***</td><td class="num">−0.060***</td><td class="num">−0.058***</td><td class="num">−0.055***</td></tr><tr><td class="lab"></td><td class="num">(−11.40)</td><td class="num">(−11.05)</td><td class="num">(−10.62)</td><td class="num">(−9.88)</td></tr><tr><td class="lab">Temperature (10 C)</td><td class="num"></td><td class="num">0.071***</td><td class="num">0.069***</td><td class="num">0.064***</td></tr><tr><td class="lab"></td><td class="num"></td><td class="num">(22.14)</td><td class="num">(21.60)</td><td class="num">(19.35)</td></tr><tr><td class="lab">Market and month effects</td><td class="num">Yes</td><td class="num">Yes</td><td class="num">Yes</td><td class="num">Yes</td></tr><tr><td class="lab">Market-specific trends</td><td class="num">No</td><td class="num">No</td><td class="num">No</td><td class="num">Yes</td></tr><tr><td class="lab">Observations</td><td class="num del">55,212</td><td class="num del">55,212</td><td class="num del">55,212</td><td class="num del">55,212</td></tr><tr><td class="lab">R-squared</td><td class="num">0.412</td><td class="num">0.431</td><td class="num">0.437</td><td class="num">0.452</td></tr></tbody></table></div></div><p class="tnote"><span class="eu eu-l" data-e="2c674b76d2">Note: The dependent variable is the log of daily sales. <span class="hk" data-h="6778ddc936"><del>T</del>-statistics<del> are</del> in parentheses.<del> Stars mark significance at the 10, 5 and 1 percent levels.</del></span></span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><div class="blk-new"><p class="ttitle">Table 2: Rain and log daily sales</p><div class="tscroll"><table><tbody><tr><td class="lab"></td><td class="txt">(1) Rain only</td><td class="txt">(2) + Temperature</td><td class="txt">(3) + Holiday</td><td class="txt">(4) + Market trends</td></tr><tr><td class="lab">Rain (10 mm)</td><td class="num">−0.141***</td><td class="num ins">−0.137***</td><td class="num ins">−0.133***</td><td class="num ins">−0.128***</td></tr><tr><td class="lab"></td><td class="num">(−38.20)</td><td class="num ins">(−37.12)</td><td class="num ins">(−35.48)</td><td class="num ins">(−31.02)</td></tr><tr><td class="lab">Heavy rain (above 25 mm)</td><td class="num">−0.062***</td><td class="num">−0.060***</td><td class="num">−0.058***</td><td class="num">−0.055***</td></tr><tr><td class="lab"></td><td class="num">(−11.40)</td><td class="num">(−11.05)</td><td class="num">(−10.62)</td><td class="num">(−9.88)</td></tr><tr><td class="lab">Temperature (10 C)</td><td class="num"></td><td class="num">0.071***</td><td class="num">0.069***</td><td class="num">0.064***</td></tr><tr><td class="lab"></td><td class="num"></td><td class="num">(22.14)</td><td class="num">(21.60)</td><td class="num">(19.35)</td></tr><tr><td class="lab">Market and month effects</td><td class="num">Yes</td><td class="num">Yes</td><td class="num">Yes</td><td class="num">Yes</td></tr><tr><td class="lab">Market-specific trends</td><td class="num">No</td><td class="num">No</td><td class="num">No</td><td class="num">Yes</td></tr><tr><td class="lab">Observations</td><td class="num ins">55,118</td><td class="num ins">55,118</td><td class="num ins">55,118</td><td class="num ins">55,118</td></tr><tr><td class="lab">R-squared</td><td class="num">0.412</td><td class="num">0.431</td><td class="num">0.437</td><td class="num">0.452</td></tr></tbody></table></div></div><div class="blk-orig"></div><p class="tnote"><span class="eu eu-r" data-e="2c674b76d2">Note: The dependent variable is the log of daily sales. <span class="hk" data-h="6778ddc936"><span class="hk-new"><ins>Coefficients are market fixed effects estimates with t</ins>-statistics in parentheses<ins>; * p&lt;0.10, ** p&lt;0.05, *** p&lt;0.01. Standard errors are clustered by market</ins>.</span><span class="hk-old">T-statistics are in parentheses. Stars mark significance at the 10, 5 and 1 percent levels.</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span></span><!--/eu--></p></div></div><div class="cols change blk" id="c-14" data-h="d8380dc7e8"><div class="where">4. Results<button type="button" class="hk-x blk-x" aria-label="Reject the changes to this table" title="Reject the changes to this table (the caption has its own controls)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div><div class="side old" data-label="Base version"><div class="blk-src"><p class="ttitle">Table 3: Robustness</p><div class="tscroll"><table><tbody><tr><td class="lab"></td><td class="txt">(1) Poisson</td><td class="txt">(2) Drop top 1%</td><td class="txt">(3) County clusters</td><td class="txt">(4) Second weather source</td></tr><tr><td class="lab">Rain (10 mm)</td><td class="num del">−0.131***</td><td class="num del">−0.139***</td><td class="num del">−0.134***</td><td class="num del">−0.121***</td></tr><tr><td class="lab"></td><td class="num del">(−33.18)</td><td class="num del">(−37.40)</td><td class="num del">(−29.86)</td><td class="num del">(−30.04)</td></tr><tr><td class="lab">Observations</td><td class="num del">55,212</td><td class="num del">54,660</td><td class="num del">55,212</td><td class="num">53,340</td></tr></tbody></table></div></div><p class="tnote"><span class="eu eu-l" data-e="2e509eb651">Note: Column (1) is a Poisson pseudo-maximum likelihood regression of sales in levels. <span class="hk" data-h="391b24706a"><del>Stars</del> <del>mark</del> <del>significance</del> <del>at</del> the <del>10, 5 and</del> 1 percent <del>levels</del>.</span></span><!--/eu--></p></div><div class="side new" data-label="Proposed update"><div class="blk-new"><p class="ttitle">Table 3: Robustness</p><div class="tscroll"><table><tbody><tr><td class="lab"></td><td class="txt">(1) Poisson</td><td class="txt">(2) Drop top 1%</td><td class="txt">(3) County clusters</td><td class="txt">(4) Second weather source</td></tr><tr><td class="lab">Rain (10 mm)</td><td class="num ins">−0.130***</td><td class="num ins">−0.138***</td><td class="num ins">−0.133***</td><td class="num ins">−0.122***</td></tr><tr><td class="lab"></td><td class="num ins">(−32.74)</td><td class="num ins">(−36.95)</td><td class="num ins">(−29.41)</td><td class="num ins">(−29.77)</td></tr><tr><td class="lab">Observations</td><td class="num ins">55,118</td><td class="num ins">54,567</td><td class="num ins">55,118</td><td class="num">53,340</td></tr></tbody></table></div></div><div class="blk-orig"></div><p class="tnote"><span class="eu eu-r" data-e="2e509eb651">Note: Column (1) is a Poisson pseudo-maximum likelihood regression of sales in levels. <span class="hk" data-h="391b24706a"><span class="hk-new"><ins>Columns</ins> <ins>(2)</ins> <ins>to</ins> <ins>(4) drop</ins> the <ins>top</ins> 1 percent <ins>of sales, cluster by county and use a second weather source, in that order</ins>.<ins> Stars as in Table 2.</ins></span><span class="hk-old">Stars mark significance at the 10, 5 and 1 percent levels.</span><button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">×</button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span></span><!--/eu--></p></div></div></div></section><section class="panel-tab" id="figures" data-tab="figures"><div class="topichead" id="sec-figures-5"><h3>4. Results</h3></div><div class="diff"><div class="cols colhead"><div>Base version</div><div>Proposed update</div></div><div class="cols change blk" id="c-12" data-h="548c4e8d80"><div class="where">4. Results<button type="button" class="hk-x blk-x" aria-label="Reject the changes to this figure" title="Reject the changes to this figure (the caption has its own controls)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div><div class="side old" data-label="Base version"><div class="blk-src"><p class="ttitle">Figure 2: Sales around a rain day</p><img alt="fig2_recovery" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMzYwIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBTZWdvZSBVSSwgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgc3R5bGU9ImZvbnQtdmFyaWFudC1udW1lcmljOnRhYnVsYXItbnVtcyIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTYWxlcyBhcm91bmQgYSByYWluIGRheSI+PHRpdGxlPlNhbGVzIGFyb3VuZCBhIHJhaW4gZGF5PC90aXRsZT48cmVjdCB3aWR0aD0iNTYwIiBoZWlnaHQ9IjM2MCIgZmlsbD0iI2ZmZmZmZiIvPjx0ZXh0IHg9IjE0LjAiIHk9IjIyLjAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgPlNhbGVzIGFyb3VuZCBhIHJhaW4gZGF5PC90ZXh0Pjx0ZXh0IHg9IjE0LjAiIHk9IjQwLjAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMi41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+UGVyY2VudCBkZXZpYXRpb24gZnJvbSB0aGUgbWFya2V0IG1lYW47IG5leHQtZGF5IHJlYm91bmQgaXMgNC4xJSBhZnRlciBhbnkgcmFpbjwvdGV4dD48cmVjdCB4PSIxOTEuOSIgeT0iNzAiIHdpZHRoPSI0NC44IiBoZWlnaHQ9IjIzNC4wIiBmaWxsPSIjZjBlZmVjIi8+PHRleHQgeD0iMjE0LjIiIHk9IjY0LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzUyNTE0ZSIgPlJhaW4gZGF5PC90ZXh0PjxsaW5lIHgxPSI2NiIgeDI9IjQ0MiIgeTE9IjI3MS4xIiB5Mj0iMjcxLjEiIHN0cm9rZT0iI2UxZTBkOSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHRleHQgeD0iNTYuMCIgeT0iMjc1LjEiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM1MjUxNGUiID7iiJIyMCU8L3RleHQ+PGxpbmUgeDE9IjY2IiB4Mj0iNDQyIiB5MT0iMjA1LjQiIHkyPSIyMDUuNCIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz48dGV4dCB4PSI1Ni4wIiB5PSIyMDkuNCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzUyNTE0ZSIgPuKIkjEwJTwvdGV4dD48bGluZSB4MT0iNjYiIHgyPSI0NDIiIHkxPSIxMzkuNyIgeTI9IjEzOS43IiBzdHJva2U9IiNjM2MyYjciIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNTYuMCIgeT0iMTQzLjciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM1MjUxNGUiID4wJTwvdGV4dD48bGluZSB4MT0iNjYiIHgyPSI0NDIiIHkxPSI3NC4wIiB5Mj0iNzQuMCIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz48dGV4dCB4PSI1Ni4wIiB5PSI3OC4wIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+MTAlPC90ZXh0Pjx0ZXh0IHg9IjgwLjAiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+LTM8L3RleHQ+PHRleHQgeD0iMTI0LjgiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+LTI8L3RleHQ+PHRleHQgeD0iMTY5LjUiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+LTE8L3RleHQ+PHRleHQgeD0iMjE0LjIiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGIwYjBiIiA+MDwvdGV4dD48dGV4dCB4PSIyNTkuMCIgeT0iMzI2LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM1MjUxNGUiID4xPC90ZXh0Pjx0ZXh0IHg9IjMwMy44IiB5PSIzMjYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzUyNTE0ZSIgPjI8L3RleHQ+PHRleHQgeD0iMzQ4LjUiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+MzwvdGV4dD48dGV4dCB4PSIzOTMuMiIgeT0iMzI2LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM1MjUxNGUiID40PC90ZXh0Pjx0ZXh0IHg9IjQzOC4wIiB5PSIzMjYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzUyNTE0ZSIgPjU8L3RleHQ+PHRleHQgeD0iMjU0LjAiIHk9IjM0OC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+RGF5cyBzaW5jZSB0aGUgcmFpbiBkYXk8L3RleHQ+PHBvbHlsaW5lIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzNDk0OCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgcG9pbnRzPSI4MC4wLDEzOS4xIDEyNC44LDE0MS4wIDE2OS41LDE0My4wIDIxNC4yLDI4OS41IDI1OS4wLDEwNS41IDMwMy44LDEyMi42IDM0OC41LDEzMC41IDM5My4yLDEzNS44IDQzOC4wLDEzOC40Ii8+PGNpcmNsZSBjeD0iODAuMCIgY3k9IjEzOS4xIiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIxMjQuOCIgY3k9IjE0MS4wIiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIxNjkuNSIgY3k9IjE0My4wIiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyMTQuMiIgY3k9IjI4OS41IiByPSI0LjUiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyNTkuMCIgY3k9IjEwNS41IiByPSI0LjUiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzMDMuOCIgY3k9IjEyMi42IiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzNDguNSIgY3k9IjEzMC41IiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzOTMuMiIgY3k9IjEzNS44IiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSI0MzguMCIgY3k9IjEzOC40IiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48bGluZSB4MT0iNDQ4LjAiIHgyPSI0NjQuMCIgeTE9IjE2Mi40IiB5Mj0iMTYyLjQiIHN0cm9rZT0iI2UzNDk0OCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSI0NzAuMCIgeT0iMTY2LjQiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgPkhlYXZ5IHJhaW48L3RleHQ+PHBvbHlsaW5lIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhNzhkNiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgcG9pbnRzPSI4MC4wLDEzOC40IDEyNC44LDE0Mi4zIDE2OS41LDE0MS43IDIxNC4yLDIyNy44IDI1OS4wLDExMi44IDMwMy44LDEyNy45IDM0OC41LDEzMy44IDM5My4yLDEzNy43IDQzOC4wLDEzOS4xIi8+PGNpcmNsZSBjeD0iODAuMCIgY3k9IjEzOC40IiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIxMjQuOCIgY3k9IjE0Mi4zIiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIxNjkuNSIgY3k9IjE0MS43IiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyMTQuMiIgY3k9IjIyNy44IiByPSI0LjUiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyNTkuMCIgY3k9IjExMi44IiByPSI0LjUiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzMDMuOCIgY3k9IjEyNy45IiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzNDguNSIgY3k9IjEzMy44IiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzOTMuMiIgY3k9IjEzNy43IiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSI0MzguMCIgY3k9IjEzOS4xIiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48bGluZSB4MT0iNDQ4LjAiIHgyPSI0NjQuMCIgeTE9IjEzMS4xIiB5Mj0iMTMxLjEiIHN0cm9rZT0iIzJhNzhkNiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSI0NzAuMCIgeT0iMTM1LjEiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgPkFueSByYWluPC90ZXh0Pjx0ZXh0IHg9IjIyNi4yIiB5PSIyOTQuNSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwYjBiMGIiID7iiJIyMi44PC90ZXh0Pjx0ZXh0IHg9IjIyOC4yIiB5PSIyMzIuOCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwYjBiMGIiID7iiJIxMy40PC90ZXh0Pjx0ZXh0IHg9IjI2OS4wIiB5PSIxMDQuOCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwYjBiMGIiID4rNC4xPC90ZXh0Pjwvc3ZnPgo="></div><p class="tnote">Note: Day 0 is the rain day. Lines show the percent deviation from the market mean.</p></div><div class="side new" data-label="Proposed update"><div class="blk-new"><p class="ttitle">Figure 2: Sales around a rain day</p><img alt="fig2_recovery" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMzYwIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBTZWdvZSBVSSwgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgc3R5bGU9ImZvbnQtdmFyaWFudC1udW1lcmljOnRhYnVsYXItbnVtcyIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTYWxlcyBhcm91bmQgYSByYWluIGRheSI+PHRpdGxlPlNhbGVzIGFyb3VuZCBhIHJhaW4gZGF5PC90aXRsZT48cmVjdCB3aWR0aD0iNTYwIiBoZWlnaHQ9IjM2MCIgZmlsbD0iI2ZmZmZmZiIvPjx0ZXh0IHg9IjE0LjAiIHk9IjIyLjAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgPlNhbGVzIGFyb3VuZCBhIHJhaW4gZGF5PC90ZXh0Pjx0ZXh0IHg9IjE0LjAiIHk9IjQwLjAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMi41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+UGVyY2VudCBkZXZpYXRpb24gZnJvbSB0aGUgbWFya2V0IG1lYW47IG5leHQtZGF5IHJlYm91bmQgaXMgNC42JSBhZnRlciBhbnkgcmFpbjwvdGV4dD48cmVjdCB4PSIxOTEuOSIgeT0iNzAiIHdpZHRoPSI0NC44IiBoZWlnaHQ9IjIzNC4wIiBmaWxsPSIjZjBlZmVjIi8+PHRleHQgeD0iMjE0LjIiIHk9IjY0LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzUyNTE0ZSIgPlJhaW4gZGF5PC90ZXh0PjxsaW5lIHgxPSI2NiIgeDI9IjQ0MiIgeTE9IjI3MS4xIiB5Mj0iMjcxLjEiIHN0cm9rZT0iI2UxZTBkOSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHRleHQgeD0iNTYuMCIgeT0iMjc1LjEiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM1MjUxNGUiID7iiJIyMCU8L3RleHQ+PGxpbmUgeDE9IjY2IiB4Mj0iNDQyIiB5MT0iMjA1LjQiIHkyPSIyMDUuNCIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz48dGV4dCB4PSI1Ni4wIiB5PSIyMDkuNCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzUyNTE0ZSIgPuKIkjEwJTwvdGV4dD48bGluZSB4MT0iNjYiIHgyPSI0NDIiIHkxPSIxMzkuNyIgeTI9IjEzOS43IiBzdHJva2U9IiNjM2MyYjciIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNTYuMCIgeT0iMTQzLjciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM1MjUxNGUiID4wJTwvdGV4dD48bGluZSB4MT0iNjYiIHgyPSI0NDIiIHkxPSI3NC4wIiB5Mj0iNzQuMCIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz48dGV4dCB4PSI1Ni4wIiB5PSI3OC4wIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+MTAlPC90ZXh0Pjx0ZXh0IHg9IjgwLjAiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+LTM8L3RleHQ+PHRleHQgeD0iMTI0LjgiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+LTI8L3RleHQ+PHRleHQgeD0iMTY5LjUiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+LTE8L3RleHQ+PHRleHQgeD0iMjE0LjIiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGIwYjBiIiA+MDwvdGV4dD48dGV4dCB4PSIyNTkuMCIgeT0iMzI2LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM1MjUxNGUiID4xPC90ZXh0Pjx0ZXh0IHg9IjMwMy44IiB5PSIzMjYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzUyNTE0ZSIgPjI8L3RleHQ+PHRleHQgeD0iMzQ4LjUiIHk9IjMyNi4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+MzwvdGV4dD48dGV4dCB4PSIzOTMuMiIgeT0iMzI2LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM1MjUxNGUiID40PC90ZXh0Pjx0ZXh0IHg9IjQzOC4wIiB5PSIzMjYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzUyNTE0ZSIgPjU8L3RleHQ+PHRleHQgeD0iMjU0LjAiIHk9IjM0OC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNTI1MTRlIiA+RGF5cyBzaW5jZSB0aGUgcmFpbiBkYXk8L3RleHQ+PHBvbHlsaW5lIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzNDk0OCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgcG9pbnRzPSI4MC4wLDEzOS4xIDEyNC44LDE0MS4wIDE2OS41LDE0My4wIDIxNC4yLDI4OS41IDI1OS4wLDEwNS41IDMwMy44LDEyMi42IDM0OC41LDEzMC41IDM5My4yLDEzNS44IDQzOC4wLDEzOC40Ii8+PGNpcmNsZSBjeD0iODAuMCIgY3k9IjEzOS4xIiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIxMjQuOCIgY3k9IjE0MS4wIiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIxNjkuNSIgY3k9IjE0My4wIiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyMTQuMiIgY3k9IjI4OS41IiByPSI0LjUiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyNTkuMCIgY3k9IjEwNS41IiByPSI0LjUiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzMDMuOCIgY3k9IjEyMi42IiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzNDguNSIgY3k9IjEzMC41IiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzOTMuMiIgY3k9IjEzNS44IiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSI0MzguMCIgY3k9IjEzOC40IiByPSIzLjIiIGZpbGw9IiNlMzQ5NDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48bGluZSB4MT0iNDQ4LjAiIHgyPSI0NjQuMCIgeTE9IjE2Mi40IiB5Mj0iMTYyLjQiIHN0cm9rZT0iI2UzNDk0OCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSI0NzAuMCIgeT0iMTY2LjQiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgPkhlYXZ5IHJhaW48L3RleHQ+PHBvbHlsaW5lIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhNzhkNiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgcG9pbnRzPSI4MC4wLDEzOC40IDEyNC44LDE0Mi4zIDE2OS41LDE0MS43IDIxNC4yLDIyNy4xIDI1OS4wLDEwOS41IDMwMy44LDEyNS45IDM0OC41LDEzMy4xIDM5My4yLDEzNy4xIDQzOC4wLDEzOS4xIi8+PGNpcmNsZSBjeD0iODAuMCIgY3k9IjEzOC40IiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIxMjQuOCIgY3k9IjE0Mi4zIiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIxNjkuNSIgY3k9IjE0MS43IiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyMTQuMiIgY3k9IjIyNy4xIiByPSI0LjUiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyNTkuMCIgY3k9IjEwOS41IiByPSI0LjUiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzMDMuOCIgY3k9IjEyNS45IiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzNDguNSIgY3k9IjEzMy4xIiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzOTMuMiIgY3k9IjEzNy4xIiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSI0MzguMCIgY3k9IjEzOS4xIiByPSIzLjIiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48bGluZSB4MT0iNDQ4LjAiIHgyPSI0NjQuMCIgeTE9IjEzMS4xIiB5Mj0iMTMxLjEiIHN0cm9rZT0iIzJhNzhkNiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSI0NzAuMCIgeT0iMTM1LjEiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgPkFueSByYWluPC90ZXh0Pjx0ZXh0IHg9IjIyNi4yIiB5PSIyOTQuNSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwYjBiMGIiID7iiJIyMi44PC90ZXh0Pjx0ZXh0IHg9IjIyOC4yIiB5PSIyMzIuMSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwYjBiMGIiID7iiJIxMy4zPC90ZXh0Pjx0ZXh0IHg9IjI2OS4wIiB5PSIxMDEuNSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwYjBiMGIiID4rNC42PC90ZXh0Pjwvc3ZnPgo="></div><div class="blk-orig"></div><p class="tnote">Note: Day 0 is the rain day. Lines show the percent deviation from the market mean.</p></div></div></div></section>
+<script type="application/json" id="hunk-data">[{"id": "436dd979ba", "file": "", "line": 7, "kind": "prose", "where": "1. Introduction", "old": "13.4", "new": "13.3", "context": "mm rain day lowers sales by […] log points, about 12.5 percent."}, {"id": "b5f659eb5c", "file": "", "line": 11, "kind": "prose", "where": "1. Introduction", "old": "In order to", "new": "To", "context": "[…] understand the mechanism, we look "}, {"id": "fc55d52e69", "file": "", "line": 11, "kind": "prose", "where": "1. Introduction", "old": "at the number of vendors who set up on the day, and we", "new": "vendor attendance, and", "context": "we look at foot traffic and […] find that most of the drop"}, {"id": "20b2a6870d", "file": "", "line": 11, "kind": "prose", "where": "1. Introduction", "old": "from", "new": "", "context": "comes from fewer shoppers rather than […]smaller baskets."}, {"id": "a2c3d84e80", "file": "", "line": 15, "kind": "prose", "where": "2. Data", "old": "55,212", "new": "55,118", "context": "from January 2019 to December 2023, […] market-days in total. Sales "}, {"id": "b2b2b36c23", "file": "", "line": 19, "kind": "prose", "where": "2. Data", "old": "$4,820", "new": "$4,806", "context": " statistics. Mean daily sales are […] with a standard deviation of $2,298,"}, {"id": "78def9f5b7", "file": "", "line": 19, "kind": "prose", "where": "2. Data", "old": "$2,310,", "new": "$2,298,", "context": "$4,806 with a standard deviation of […] and rain falls on 23 percent"}, {"id": "6773937139", "file": "", "line": 21, "where": "2. Data", "kind": "table", "old": "(whole table as in the left column)", "new": "(whole table as in the right column)", "context": ""}, {"id": "fedd224eb9", "file": "", "line": 35, "kind": "equation", "where": "3. Empirical Strategy", "old": "\\[\\ln(\\text{Sales}_{mt}) = \\alpha_m + \\gamma_{s(t)} + \\beta\\,\\text{Rain}_{mt} + \\delta\\,\\text{Temp}_{mt} + \\varepsilon_{mt}\\]", "new": "\\[\\ln(\\text{Sales}_{mt}) = \\alpha_m + \\gamma_{s(t)} + \\beta\\,\\text{Rain}_{mt} + \\delta\\,\\text{Temp}_{mt} + \\theta\\,\\text{Holiday}_{t} + \\varepsilon_{mt}\\]", "context": "[…]"}, {"id": "7ba94fe51b", "file": "", "line": 37, "kind": "prose", "where": "3. Empirical Strategy", "old": "and", "new": "", "context": " in units of 10 mm, […]\\(\\text{Temp}_{mt}\\) is temperature in units of "}, {"id": "bd50208d1f", "file": "", "line": 37, "kind": "prose", "where": "3. Empirical Strategy", "old": "", "new": ", and \\(\\text{Holiday}_{t}\\) marks national holidays", "context": " in units of 10 degrees Celsius[…]. Standard errors are clustered by "}, {"id": "00d65ab68e", "file": "", "line": 39, "kind": "footnote", "where": "3. Empirical Strategy", "old": "similar t-statistics", "new": "t-statistics within two points of those reported", "context": "by county instead of market gives […]."}, {"id": "5a6fb3bb35", "file": "", "line": 43, "kind": "prose", "where": "4. Results", "old": "−0.134,", "new": "−0.133,", "context": "estimate in column (3) is […] so a 10 mm rain day"}, {"id": "436dd979ba-2", "file": "", "line": 43, "kind": "prose", "where": "4. Results", "old": "13.4", "new": "13.3", "context": "mm rain day lowers sales by […] log points, about 12.5 percent."}, {"id": "9ad3e9ae11", "file": "", "line": 43, "kind": "prose", "where": "4. Results", "old": "−0.129.", "new": "−0.128.", "context": "the coefficient only from −0.141 to […]"}, {"id": "38a6607f27", "file": "", "line": 45, "where": "4. Results", "kind": "table", "old": "(whole table as in the left column)", "new": "(whole table as in the right column)", "context": ""}, {"id": "6778ddc936", "file": "", "line": 45, "kind": "caption", "where": "4. Results, caption", "old": "T-statistics are in parentheses. Stars mark significance at the 10, 5 and 1 percent levels.", "new": "Coefficients are market fixed effects estimates with t-statistics in parentheses; * p<0.10, ** p<0.05, *** p<0.01. Standard errors are clustered by market.", "context": " the log of daily sales. […]"}, {"id": "a1cb461fae", "file": "", "line": 66, "kind": "prose", "where": "4. Results", "old": "4.1", "new": "4.6", "context": "on the next market day are […] percent above normal, which offsets "}, {"id": "548c4e8d80", "file": "", "line": 68, "where": "4. Results", "kind": "figure", "old": "(whole figure as in the left column)", "new": "(whole figure as in the right column)", "context": ""}, {"id": "89cf16947f", "file": "", "line": 72, "kind": "prose", "where": "4. Results", "old": "−0.121 and −0.139.", "new": "−0.122 and −0.138.", "context": " designs, with rain coefficients between […]"}, {"id": "d8380dc7e8", "file": "", "line": 74, "where": "4. Results", "kind": "table", "old": "(whole table as in the left column)", "new": "(whole table as in the right column)", "context": ""}, {"id": "391b24706a", "file": "", "line": 74, "kind": "caption", "where": "4. Results, caption", "old": "Stars mark significance at the 10, 5 and 1 percent levels.", "new": "Columns (2) to (4) drop the top 1 percent of sales, cluster by county and use a second weather source, in that order. Stars as in Table 2.", "context": " regression of sales in levels. […]"}, {"id": "436dd979ba-3", "file": "", "line": 84, "kind": "prose", "where": "5. Conclusion", "old": "13.4", "new": "13.3", "context": "A rainy day cuts sales by […] log points, about 12.5 percent,"}]</script>
+<script type="application/json" id="edit-data">[{"id": "379ada2ba2", "file": "", "line": 7, "kind": "prose", "where": "1. Introduction", "old": "Farmers' markets run outdoors, and a rainy Saturday can empty a market. We ask how much daily sales fall when it rains and whether vendors win the loss back on later days. Using 214 markets over 2019 to 2023, we find that a 10 mm rain day lowers sales by 13.4 log points, about 12.5 percent.", "new": "Farmers' markets run outdoors, and a rainy Saturday can empty a market. We ask how much daily sales fall when it rains and whether vendors win the loss back on later days. Using 214 markets over 2019 to 2023, we find that a 10 mm rain day lowers sales by 13.3 log points, about 12.5 percent.", "hunks": [{"id": "436dd979ba", "s": 255, "e": 259, "old": "13.4"}]}, {"id": "cca9f33c2a", "file": "", "line": 11, "kind": "prose", "where": "1. Introduction", "old": "In order to understand the mechanism, we look at foot traffic and at the number of vendors who set up on the day, and we find that most of the drop comes from fewer shoppers rather than from smaller baskets.", "new": "To understand the mechanism, we look at foot traffic and vendor attendance, and find that most of the drop comes from fewer shoppers rather than smaller baskets.", "hunks": [{"id": "b5f659eb5c", "s": 0, "e": 2, "old": "In order to"}, {"id": "fc55d52e69", "s": 57, "e": 79, "old": "at the number of vendors who set up on the day, and we"}, {"id": "20b2a6870d", "s": 145, "e": 145, "old": "from "}]}, {"id": "f849b820d7", "file": "", "line": 15, "kind": "prose", "where": "2. Data", "old": "Our sample covers 214 markets in 9 states from January 2019 to December 2023, 55,212 market-days in total. Sales come from the point-of-sale app that most vendors use to take card payments, and we add cash sales that vendors report at closing.", "new": "Our sample covers 214 markets in 9 states from January 2019 to December 2023, 55,118 market-days in total. Sales come from the point-of-sale app that most vendors use to take card payments, and we add cash sales that vendors report at closing.", "hunks": [{"id": "a2c3d84e80", "s": 78, "e": 84, "old": "55,212"}]}, {"id": "e6a96106dc", "file": "", "line": 19, "kind": "prose", "where": "2. Data", "old": "Table 1 reports summary statistics. Mean daily sales are $4,820 with a standard deviation of $2,310, and rain falls on 23 percent of market-days.", "new": "Table 1 reports summary statistics. Mean daily sales are $4,806 with a standard deviation of $2,298, and rain falls on 23 percent of market-days.", "hunks": [{"id": "b2b2b36c23", "s": 57, "e": 63, "old": "$4,820"}, {"id": "78def9f5b7", "s": 93, "e": 100, "old": "$2,310,"}]}, {"id": "cd4a435258", "file": "", "line": 35, "kind": "equation", "where": "3. Empirical Strategy", "old": "\\[\\ln(\\text{Sales}_{mt}) = \\alpha_m + \\gamma_{s(t)} + \\beta\\,\\text{Rain}_{mt} + \\delta\\,\\text{Temp}_{mt} + \\varepsilon_{mt}\\]", "new": "\\[\\ln(\\text{Sales}_{mt}) = \\alpha_m + \\gamma_{s(t)} + \\beta\\,\\text{Rain}_{mt} + \\delta\\,\\text{Temp}_{mt} + \\theta\\,\\text{Holiday}_{t} + \\varepsilon_{mt}\\]", "hunks": [{"id": "fedd224eb9", "s": 0, "e": 154, "old": "\\[\\ln(\\text{Sales}_{mt}) = \\alpha_m + \\gamma_{s(t)} + \\beta\\,\\text{Rain}_{mt} + \\delta\\,\\text{Temp}_{mt} + \\varepsilon_{mt}\\]"}]}, {"id": "414523485f", "file": "", "line": 37, "kind": "prose", "where": "3. Empirical Strategy", "old": "where \\(\\alpha_m\\) is a market fixed effect, \\(\\gamma_{s(t)}\\) is a month-of-year effect, \\(\\text{Rain}_{mt}\\) is rainfall in units of 10 mm, and \\(\\text{Temp}_{mt}\\) is temperature in units of 10 degrees Celsius. Standard errors are clustered by market.[^1]", "new": "where \\(\\alpha_m\\) is a market fixed effect, \\(\\gamma_{s(t)}\\) is a month-of-year effect, \\(\\text{Rain}_{mt}\\) is rainfall in units of 10 mm, \\(\\text{Temp}_{mt}\\) is temperature in units of 10 degrees Celsius, and \\(\\text{Holiday}_{t}\\) marks national holidays. Standard errors are clustered by market.[^1]", "hunks": [{"id": "7ba94fe51b", "s": 142, "e": 142, "old": "and "}, {"id": "bd50208d1f", "s": 208, "e": 260, "old": ""}]}, {"id": "669b4b9dff", "file": "", "line": 39, "kind": "footnote", "where": "3. Empirical Strategy", "old": "Clustering by county instead of market gives similar t-statistics.", "new": "Clustering by county instead of market gives t-statistics within two points of those reported.", "hunks": [{"id": "00d65ab68e", "s": 45, "e": 93, "old": "similar t-statistics"}]}, {"id": "00b0f4a390", "file": "", "line": 43, "kind": "prose", "where": "4. Results", "old": "Table 2 shows that rain lowers sales in every specification. The preferred estimate in column (3) is −0.134, so a 10 mm rain day lowers sales by 13.4 log points, about 12.5 percent. Adding controls moves the coefficient only from −0.141 to −0.129.", "new": "Table 2 shows that rain lowers sales in every specification. The preferred estimate in column (3) is −0.133, so a 10 mm rain day lowers sales by 13.3 log points, about 12.5 percent. Adding controls moves the coefficient only from −0.141 to −0.128.", "hunks": [{"id": "5a6fb3bb35", "s": 101, "e": 108, "old": "−0.134,"}, {"id": "436dd979ba-2", "s": 145, "e": 149, "old": "13.4"}, {"id": "9ad3e9ae11", "s": 240, "e": 247, "old": "−0.129."}]}, {"id": "2c674b76d2", "file": "", "line": 45, "kind": "caption", "where": "4. Results, caption", "old": "Note: The dependent variable is the log of daily sales. T-statistics are in parentheses. Stars mark significance at the 10, 5 and 1 percent levels.", "new": "Note: The dependent variable is the log of daily sales. Coefficients are market fixed effects estimates with t-statistics in parentheses; * p<0.10, ** p<0.05, *** p<0.01. Standard errors are clustered by market.", "hunks": [{"id": "6778ddc936", "s": 56, "e": 211, "old": "T-statistics are in parentheses. Stars mark significance at the 10, 5 and 1 percent levels."}]}, {"id": "193f56284f", "file": "", "line": 66, "kind": "prose", "where": "4. Results", "old": "Sales recover after a rainy day only in part. Figure 2 shows that sales on the next market day are 4.1 percent above normal, which offsets about a third of the loss.", "new": "Sales recover after a rainy day only in part. Figure 2 shows that sales on the next market day are 4.6 percent above normal, which offsets about a third of the loss.", "hunks": [{"id": "a1cb461fae", "s": 99, "e": 102, "old": "4.1"}]}, {"id": "d566a59c66", "file": "", "line": 72, "kind": "prose", "where": "4. Results", "old": "Table 3 shows that the estimate holds under other designs, with rain coefficients between −0.121 and −0.139.", "new": "Table 3 shows that the estimate holds under other designs, with rain coefficients between −0.122 and −0.138.", "hunks": [{"id": "89cf16947f", "s": 90, "e": 108, "old": "−0.121 and −0.139."}]}, {"id": "2e509eb651", "file": "", "line": 74, "kind": "caption", "where": "4. Results, caption", "old": "Note: Column (1) is a Poisson pseudo-maximum likelihood regression of sales in levels. Stars mark significance at the 10, 5 and 1 percent levels.", "new": "Note: Column (1) is a Poisson pseudo-maximum likelihood regression of sales in levels. Columns (2) to (4) drop the top 1 percent of sales, cluster by county and use a second weather source, in that order. Stars as in Table 2.", "hunks": [{"id": "391b24706a", "s": 87, "e": 225, "old": "Stars mark significance at the 10, 5 and 1 percent levels."}]}, {"id": "32ea22acf6", "file": "", "line": 84, "kind": "prose", "where": "5. Conclusion", "old": "Weather shocks are costly for open-air retail. A rainy day cuts sales by 13.4 log points, about 12.5 percent, and vendors win back only a third of it the next day. Market managers could cushion the loss with covered stalls or flexible stall fees.", "new": "Weather shocks are costly for open-air retail. A rainy day cuts sales by 13.3 log points, about 12.5 percent, and vendors win back only a third of it the next day. Market managers could cushion the loss with covered stalls or flexible stall fees.", "hunks": [{"id": "436dd979ba-3", "s": 73, "e": 77, "old": "13.4"}]}]</script>
+<script type="application/json" id="fx-data">{}</script>
+<script type="application/json" id="page-data">{"key": "5e5cc47c0765", "fmt": "md", "old": "Base version", "new": "Proposed update", "page": "paper.html"}</script>
+<script type="application/json" id="doc-data">{"fmt": "md", "old_fmt": "md", "old": "paper.md", "new": "paper.md", "dir": false, "entries": [{"t": "same", "file": "", "raw": "# Rain and Retail: Weather Shocks and Farmers' Market Sales\n\nA. Rivera and S. Chen\n\n## 1. Introduction\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "379ada2ba2"}, "fns": [], "sep": "\n"}, {"t": "same", "file": "", "raw": "Most of the literature on weather and retail studies shopping malls and online sellers. Open-air markets differ because vendors cannot move indoors, shoppers cannot browse from home, and many sales are small cash purchases that a shopper can skip without a second thought.\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "cca9f33c2a"}, "fns": [], "sep": "\n"}, {"t": "same", "file": "", "raw": "## 2. Data\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "f849b820d7"}, "fns": [], "sep": "\n"}, {"t": "same", "file": "", "raw": "Daily rainfall and temperature come from the nearest weather station within 15 km of each market. Markets with no station inside that radius are dropped before estimation.\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "e6a96106dc"}, "fns": [], "sep": "\n"}, {"t": "blk", "file": "", "fmt": "md", "h": "6773937139", "cap": null, "old": "Table 1: Summary statistics\n| Variable | Mean | SD | Min | Max | N |\n|---|---|---|---|---|---|\n| Daily sales (USD) | 4,820 | 2,310 | 120 | 21,400 | 55,212 |\n| Rain (mm) | 2.6 | 6.8 | 0.0 | 94.0 | 55,212 |\n| Temperature (C) | 17.4 | 8.9 | −12.0 | 41.0 | 55,212 |\n| Vendors on site | 31.2 | 12.5 | 4 | 88 | 55,212 |\n| Foot traffic (visitors) | 1,540 | 780 | 40 | 6,900 | 15,734 |\nNote: Unit of observation is a market-day. Foot traffic comes from the 61 markets with gate counters.\n\n", "new": "Table 1: Summary statistics\n| Variable | Mean | SD | Min | Max | N |\n|---|---|---|---|---|---|\n| Daily sales (USD) | 4,806 | 2,298 | 120 | 21,400 | 55,118 |\n| Rain (mm) | 2.6 | 6.8 | 0.0 | 94.0 | 55,118 |\n| Temperature (C) | 17.4 | 8.9 | −12.0 | 41.0 | 55,118 |\n| Vendors on site | 31.2 | 12.5 | 4 | 88 | 55,118 |\n| Foot traffic (visitors) | 1,540 | 780 | 40 | 6,900 | 15,734 |\nNote: Unit of observation is a market-day. Foot traffic comes from the 61 markets with gate counters.\n\n"}, {"t": "same", "file": "", "raw": "## 3. Empirical Strategy\n\nWe estimate how daily sales respond to rain with a market fixed effects regression:\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "equation", "pre": "", "suf": "\n", "body": {"unit": "cd4a435258"}, "fns": [], "sep": "\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "414523485f"}, "fns": [], "sep": "\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "footnote", "pre": "[^1]: ", "suf": "\n", "body": {"unit": "669b4b9dff"}, "fns": [], "sep": "\n"}, {"t": "same", "file": "", "raw": "## 4. Results\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "00b0f4a390"}, "fns": [], "sep": "\n"}, {"t": "blk", "file": "", "fmt": "md", "h": "38a6607f27", "cap": "2c674b76d2", "old": "Table 2: Rain and log daily sales\n| | (1) Rain only | (2) + Temperature | (3) + Holiday | (4) + Market trends |\n|---|---|---|---|---|\n| Rain (10 mm) | −0.141*** | −0.138*** | −0.134*** | −0.129*** |\n| | (−38.20) | (−37.51) | (−36.02) | (−31.77) |\n| Heavy rain (above 25 mm) | −0.062*** | −0.060*** | −0.058*** | −0.055*** |\n| | (−11.40) | (−11.05) | (−10.62) | (−9.88) |\n| Temperature (10 C) | | 0.071*** | 0.069*** | 0.064*** |\n| | | (22.14) | (21.60) | (19.35) |\n| Market and month effects | Yes | Yes | Yes | Yes |\n| Market-specific trends | No | No | No | Yes |\n| Observations | 55,212 | 55,212 | 55,212 | 55,212 |\n| R-squared | 0.412 | 0.431 | 0.437 | 0.452 |\nNote: The dependent variable is the log of daily sales. T-statistics are in parentheses. Stars mark significance at the 10, 5 and 1 percent levels.\n\n", "new": "Table 2: Rain and log daily sales\n| | (1) Rain only | (2) + Temperature | (3) + Holiday | (4) + Market trends |\n|---|---|---|---|---|\n| Rain (10 mm) | −0.141*** | −0.137*** | −0.133*** | −0.128*** |\n| | (−38.20) | (−37.12) | (−35.48) | (−31.02) |\n| Heavy rain (above 25 mm) | −0.062*** | −0.060*** | −0.058*** | −0.055*** |\n| | (−11.40) | (−11.05) | (−10.62) | (−9.88) |\n| Temperature (10 C) | | 0.071*** | 0.069*** | 0.064*** |\n| | | (22.14) | (21.60) | (19.35) |\n| Market and month effects | Yes | Yes | Yes | Yes |\n| Market-specific trends | No | No | No | Yes |\n| Observations | 55,118 | 55,118 | 55,118 | 55,118 |\n| R-squared | 0.412 | 0.431 | 0.437 | 0.452 |\nNote: The dependent variable is the log of daily sales. Coefficients are market fixed effects estimates with t-statistics in parentheses; * p<0.10, ** p<0.05, *** p<0.01. Standard errors are clustered by market.\n\n"}, {"t": "same", "file": "", "raw": "Figure 1 plots average log sales by rainfall bin. Sales fall steadily with rain, and the drop in the heaviest bin is about four times the drop in the lightest.\n\nFigure 1: Sales by rainfall bin\n![Sales by rainfall bin](figures/fig1_bins.svg)\nNote: Bars show mean log sales relative to dry days.\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "193f56284f"}, "fns": [], "sep": "\n"}, {"t": "blk", "file": "", "fmt": "md", "h": "548c4e8d80", "cap": null, "old": "Figure 2: Sales around a rain day\n![Sales around a rain day](figures/fig2_recovery.svg)\nNote: Day 0 is the rain day. Lines show the percent deviation from the market mean.\n\n", "new": "Figure 2: Sales around a rain day\n![Sales around a rain day](figures/fig2_recovery.svg)\nNote: Day 0 is the rain day. Lines show the percent deviation from the market mean.\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "d566a59c66"}, "fns": [], "sep": "\n"}, {"t": "blk", "file": "", "fmt": "md", "h": "d8380dc7e8", "cap": "2e509eb651", "old": "Table 3: Robustness\n| | (1) Poisson | (2) Drop top 1% | (3) County clusters | (4) Second weather source |\n|---|---|---|---|---|\n| Rain (10 mm) | −0.131*** | −0.139*** | −0.134*** | −0.121*** |\n| | (−33.18) | (−37.40) | (−29.86) | (−30.04) |\n| Observations | 55,212 | 54,660 | 55,212 | 53,340 |\nNote: Column (1) is a Poisson pseudo-maximum likelihood regression of sales in levels. Stars mark significance at the 10, 5 and 1 percent levels.\n\n", "new": "Table 3: Robustness\n| | (1) Poisson | (2) Drop top 1% | (3) County clusters | (4) Second weather source |\n|---|---|---|---|---|\n| Rain (10 mm) | −0.130*** | −0.138*** | −0.133*** | −0.122*** |\n| | (−32.74) | (−36.95) | (−29.41) | (−29.77) |\n| Observations | 55,118 | 54,567 | 55,118 | 53,340 |\nNote: Column (1) is a Poisson pseudo-maximum likelihood regression of sales in levels. Columns (2) to (4) drop the top 1 percent of sales, cluster by county and use a second weather source, in that order. Stars as in Table 2.\n\n"}, {"t": "same", "file": "", "raw": "## 5. Conclusion\n\n"}, {"t": "units", "file": "", "fmt": "md", "kind": "prose", "pre": "", "suf": "\n", "body": {"unit": "32ea22acf6"}, "fns": [], "sep": ""}]}</script>
+<p class="foot">Built by build_paper_diff.py from base/paper.md and proposed/paper.md.</p></main>
+<script>
+document.documentElement.classList.add('js');
+/* page settings written by build_paper_diff.py: storage key, source format, column labels */
+var PD={key:'pd',fmt:'md',old:'Base',new:'Proposed'};try{PD=JSON.parse(document.getElementById('page-data').textContent)}catch(e){}
+/* KaTeX (loaded deferred from cdnjs): renders every \(..\) and \[..\] in el; without KaTeX the raw LaTeX stays visible */
+var KMAC={'\\ensuremath':'#1'};
+window.pdMath=function(el){if(!el||!window.renderMathInElement)return;
+  try{window.renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],
+    ignoredClasses:['cm-t'],macros:KMAC,throwOnError:false,strict:'ignore'})}catch(e){}};
+(function(){var b=document.getElementById('theme');if(!b)return;b.addEventListener('click',function(){
+var r=document.documentElement,d=r.getAttribute('data-theme');
+var dark=d?d==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
+r.setAttribute('data-theme',dark?'light':'dark');try{localStorage.setItem('pd-theme',r.getAttribute('data-theme'))}catch(e){}});
+try{var s=localStorage.getItem('pd-theme');if(s)document.documentElement.setAttribute('data-theme',s)}catch(e){}})();
+(function(){
+var KEY='pd-rejected:'+PD.key,rej={},meta=[];
+try{meta=JSON.parse(document.getElementById('hunk-data').textContent)}catch(e){meta=[]}
+try{rej=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){rej={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rej))}catch(e){}}
+function nodes(id){return document.querySelectorAll('[data-h="'+id+'"]')}
+function apply(id){var on=!!rej[id];nodes(id).forEach(function(el){el.classList.toggle('rej',on);
+  if(on&&el.classList.contains('blk')){var o=el.querySelector('.blk-orig'),src=el.querySelector('.blk-src');
+    if(o&&src&&!o.hasChildNodes()){o.innerHTML=src.innerHTML}}})}
+function count(){}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.hk-x,.hk-undo');if(!b)return;
+  var h=b.closest('[data-h]');if(!h)return;var id=h.getAttribute('data-h');var reject=b.classList.contains('hk-x');
+  if(reject)rej[id]=true;else delete rej[id];save();apply(id);count();tell([id],reject);
+  var t=h.querySelector(reject?'.hk-undo':'.hk-x');if(t)t.focus()});
+/* the edits doc (EDIT_JS) keeps every rejection on disk as doc.rejected */
+function tell(ids,on){try{document.dispatchEvent(new CustomEvent('pd-rej',{detail:{ids:ids,on:on}}))}catch(e){}}
+var rs=document.getElementById('reset');if(rs)rs.addEventListener('click',function(){
+  if(!Object.keys(rej).length)return;if(!window.confirm('Restore every rejected change?'))return;
+  var ids=Object.keys(rej);rej={};save();ids.forEach(apply);count();tell(ids,false)});
+meta.forEach(function(h){if(rej[h.id])apply(h.id)});count();
+window.__pd={rej:function(){return rej},meta:meta,set:function(id,on){if(on)rej[id]=true;else delete rej[id];save();apply(id)}};
+})();
+(function(){var PAGES=[].map.call(document.querySelectorAll('.panel-tab'),function(p){return p.id});
+var menus=[].slice.call(document.querySelectorAll('details.menu'));if(!menus.length)return;
+function hdr(){var t=document.querySelector('header.top');var h=t?t.offsetHeight:0;
+  document.documentElement.style.setProperty('--hdr',h+'px');return h}
+function pageOf(el){var p=el&&el.closest?el.closest('.panel-tab'):null;return p&&PAGES.indexOf(p.id)>=0?p.id:null}
+function show(id){if(PAGES.indexOf(id)<0||!document.getElementById(id))id=PAGES[0];
+  [].forEach.call(document.querySelectorAll('.panel-tab'),function(p){p.classList.toggle('on',p.id===id)});
+  menus.forEach(function(m){var on=m.getAttribute('data-page')===id;m.classList.toggle('cur',on);
+    var s=m.querySelector('summary');if(s){if(on)s.setAttribute('aria-current','page');else s.removeAttribute('aria-current')}});
+  try{localStorage.setItem('pd-tab:'+PD.key,id)}catch(e){}return id}
+function scrollToEl(el){var off=hdr()+8;var d=el.closest&&el.closest('.diff');
+  if(d&&el!==d){var ch=d.querySelector('.colhead');if(ch&&ch.offsetHeight)off+=ch.offsetHeight}
+  window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.pageYOffset-off))}
+function jump(target,push){var el=target?document.getElementById(target):null;
+  var isPage=PAGES.indexOf(target)>=0;var pg=isPage?target:pageOf(el);var shown=show(pg||PAGES[0]);
+  if(push){try{history.replaceState(null,'','#'+(el?target:shown))}catch(e){}}
+  if(el&&!isPage){scrollToEl(el);requestAnimationFrame(function(){scrollToEl(el)})}
+  else{window.scrollTo(0,0);setTimeout(function(){window.scrollTo(0,0)},0)}}
+function closeAll(except){menus.forEach(function(m){if(m!==except&&m.open)m.open=false})}
+menus.forEach(function(m){m.addEventListener('toggle',function(){if(m.open)closeAll(m)})});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-jump]');
+  if(a){e.preventDefault();closeAll(null);jump(a.getAttribute('data-jump'),true);return}
+  menus.forEach(function(m){if(m.open&&!m.contains(e.target))m.open=false})});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=menus.filter(function(m){return m.open});
+  if(!o.length)return;o.forEach(function(m){m.open=false});var s=o[0].querySelector('summary');if(s)s.focus()});
+window.addEventListener('resize',hdr);
+window.addEventListener('hashchange',function(){var x=location.hash.slice(1);if(x&&document.getElementById(x))jump(x,false)});
+hdr();
+var h=decodeURIComponent((location.hash||'').slice(1)),s=null;try{s=localStorage.getItem('pd-tab:'+PD.key)}catch(e){}
+if(h&&document.getElementById(h)){jump(h,false);if(PAGES.indexOf(h)<0)setTimeout(function(){jump(h,false)},60);
+  else setTimeout(function(){window.scrollTo(0,0)},0)}
+else{var el=s?document.getElementById(s):null;show(PAGES.indexOf(s)>=0?s:(pageOf(el)||PAGES[0]));setTimeout(function(){window.scrollTo(0,0)},0)}
+window.__pdNav={jump:jump,show:show};
+})();
+(function(){
+var EK='pd-edits:'+PD.key,PAGE=decodeURIComponent(location.pathname.split('/').pop()||'')||PD.page;
+if(!/\.html?$/.test(PAGE))PAGE=PD.page;var FILE=PAGE.replace(/\.html?$/,'')+'.edits.json';
+var units=[];try{units=JSON.parse(document.getElementById('edit-data').textContent)}catch(e){units=[]}
+var FX={};try{FX=JSON.parse(document.getElementById('fx-data').textContent)||{}}catch(e){FX={}}
+var IC={"pencil": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z\"/><path d=\"m15 5 4 4\"/></svg>", "check": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>", "undo": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>", "comment": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg>", "trash": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/></svg>", "eraser": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21\"/><path d=\"M22 21H7\"/><path d=\"m5 11 9 9\"/></svg>", "saved": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8.5 12 2.5 2.5 4.5-5\"/></svg>", "saving": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-6.22-8.56\"/></svg>", "offline": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 2 20 20\"/><path d=\"M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.19\"/><path d=\"M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 10 5.07\"/></svg>", "done": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8.5 12 2.5 2.5 4.5-5\"/></svg>", "x": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>"};
+var U={},R={},L={},BAR={},snapR={},snapL={},swapped={},openId=null,openSide=null;
+units.forEach(function(u){U[u.id]=u});
+[].forEach.call(document.querySelectorAll('.eu-r[data-e]'),function(el){var id=el.getAttribute('data-e');
+  if(!U[id]||R[id])return;R[id]=el;snapR[id]=el.innerHTML});
+[].forEach.call(document.querySelectorAll('.eu-l[data-e]'),function(el){var id=el.getAttribute('data-e');
+  if(!U[id]||L[id])return;L[id]=el;snapL[id]=el.innerHTML});
+/* the edits document (v2): units {id: {text, discarded?, deleted?, ...}}, comments {key: [{id,text,created,updated}]},
+   archived [{id, entry, reason}] (older entries whose intent the current proposal already meets; kept, never dropped) */
+var doc={v:2,page:PAGE,updated:null,units:{},comments:{},archived:[],done:{},applied:{},rejected:{}};
+var AFILE=PAGE.replace(/\.html?$/,'')+'.agent.json',SUGG={};
+function isDone(k){return !!(doc.done&&doc.done[k])}
+function has(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+function nowIso(){return new Date().toISOString()}
+function hms(iso){var d=iso?new Date(iso):new Date();return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+function hm(iso){var d=iso?new Date(iso):new Date();return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false})}
+function stamp(iso){var d=new Date(iso);return d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+hm(iso)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function math(el){try{if(el&&window.pdMath)window.pdMath(el)}catch(e){}}
+function setHTML(el,h){el.innerHTML=h;math(el)}
+/* Display of source markup (raw only in the editor): \footnote{X} in the reader's text becomes a superscript marker with the
+   note in a small line below the paragraph; emphasis, citations, references, links and LaTeX quotes and dashes render
+   lightly. Formulas are left to KaTeX. Every rule matches inside one token of TOKRE, so a diff never splits it. */
+var FNRE=/\\footnote\{((?:[^{}]|\{[^{}]*\})*)\}/g;
+var MD=PD.fmt==='md';
+var PRETTY=[[/\\(?:emph|textit)\{([^{}]*)\}/g,'<i>$1</i>'],[/\\textbf\{([^{}]*)\}/g,'<b>$1</b>'],[/\\texttt\{([^{}]*)\}/g,'<code>$1</code>'],
+  [/\\(?:cite[pt]?|citeauthor|citeyear|parencite|textcite)\*?(?:\[[^\]]*\])*\{([^{}]*)\}/g,'<span class="ref">[$1]</span>'],
+  [/\\(?:ref|eqref|[cC]ref|autoref|pageref)\{([^{}]*)\}/g,'<span class="ref">$1</span>'],[/\\url\{([^{}]*)\}/g,'$1'],[/\\label\{[^{}]*\}/g,''],
+  [/\[\^(\w+)\]/g,'<sup class="fn">$1</sup>']].concat(MD?[[/\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*/g,'<b>$1</b>'],
+  [/\[([^\]\n]+)\]\(([^)\s]+)\)/g,'<span class="lnk" title="$2">$1</span>']]:
+  [[/\\%/g,'%'],[/\\&amp;/g,'&amp;'],[/\\\$/g,'$'],[/\\([#_])/g,'$1'],[/~/g,'\u00a0'],[/``/g,'\u201c'],[/''/g,'\u201d'],[/---/g,'\u2014'],[/--/g,'\u2013']]);
+var SKIP=MD?/(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|`[^`\n]+`)/:/(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/;
+function pretty(h){return h.split(SKIP).map(function(x,i){if(i%2)return x[0]==='`'?'<code>'+x.slice(1,-1)+'</code>':x;
+  PRETTY.forEach(function(r){x=x.replace(r[0],r[1])});return x}).join('')}
+function fnx(h,notes,raw){var list=[];if(!raw)h=pretty(h);h=h.replace(FNRE,function(m,x){list.push(x);
+    return '<sup class="fnx" title="Footnote: '+x.replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')+'">'+(notes?list.length:'fn')+'</sup>'});
+  if(notes&&list.length)h+='<span class="fnx-notes">'+list.map(function(x,i){return '<span class="fnx-n"><sup>'+(i+1)+'</sup>'+x+'</span>'}).join('')+'</span>';
+  return h}
+function ibtn(cls,ic,label){return '<button type="button" class="eu-btn '+cls+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+(IC[ic]||'')+'</button>'}
+function rejMap(){try{return window.__pd&&window.__pd.rej?window.__pd.rej():{}}catch(e){return {}}}
+function baseline(u){var rej=rejMap(),t=u['new'];
+  u.hunks.slice().sort(function(x,y){return y.s-x.s}).forEach(function(h){if(rej[h.id])t=t.slice(0,h.s)+h.old+t.slice(h.e)});return t}
+function edited(id){return has(doc.units,id)}
+function isDisc(id){var e=doc.units[id];return !!(e&&e.discarded)}
+function isDel(id){var e=doc.units[id];return !!(e&&!e.discarded&&e.text==='')}
+function current(id){return edited(id)?doc.units[id].text:baseline(U[id])}
+/* ---- word diff: tokens as the Python TOK regex (a formula \(..\) or \[..\] is one token); Myers O(ND) on tokens ---- */
+/* atoms that must never be split: formulas, \cmd[opt]{arg} (footnotes, citations, emphasis), [^n] footnote marks; in
+   Markdown also **bold**, `code` and [links](url). Same tokens as TOK in build_paper_diff.py. */
+var TOKRE=new RegExp('\\\\\\([\\s\\S]*?\\\\\\)|\\\\\\[[\\s\\S]*?\\\\\\]|\\\\[A-Za-z]+\\*?(?:\\[[^\\]]*\\])*\\{(?:[^{}]|\\{[^{}]*\\})*\\}|\\[\\^\\w+\\]|'
+  +(MD?'\\*\\*[^*\\n]+?\\*\\*|`[^`\\n]+`|\\[[^\\]\\n]+\\]\\([^)\\s]+\\)|':'')+'\\s+|[A-Za-z]+|[\u2212+\\-]?(?:\\\\?\\$)?\\d[\\d,.]*%?|[\\s\\S]','gu');
+function tok(s){return s.match(TOKRE)||[]}
+function myers(a,b){var n=a.length,m=b.length,i,out=[];
+  if(!n){for(i=0;i<m;i++)out.push(['+',b[i]]);return out}
+  if(!m){for(i=0;i<n;i++)out.push(['-',a[i]]);return out}
+  var max=n+m,off=max+1,v=new Int32Array(2*max+3),trace=[],x,y,d,k,done=false;
+  for(d=0;d<=max&&!done;d++){trace.push(v.slice());
+    for(k=-d;k<=d;k+=2){x=(k===-d||(k!==d&&v[off+k-1]<v[off+k+1]))?v[off+k+1]:v[off+k-1]+1;y=x-k;
+      while(x<n&&y<m&&a[x]===b[y]){x++;y++}v[off+k]=x;if(x>=n&&y>=m){done=true;break}}}
+  d--;x=n;y=m;
+  for(;d>0;d--){var vv=trace[d];k=x-y;var down=(k===-d||(k!==d&&vv[off+k-1]<vv[off+k+1]));var pk=down?k+1:k-1;
+    var px=vv[off+pk],py=px-pk;
+    while(x>px+(down?0:1)&&y>py+(down?1:0)){out.push(['=',a[x-1]]);x--;y--}
+    if(down){out.push(['+',b[y-1]]);y--}else{out.push(['-',a[x-1]]);x--}}
+  while(x>0&&y>0){out.push(['=',a[x-1]]);x--;y--}
+  return out.reverse()}
+function diff(sa,sb){var a=tok(sa),b=tok(sb),p=0,q=0,ops=[],i;
+  while(p<a.length&&p<b.length&&a[p]===b[p])p++;
+  while(q<a.length-p&&q<b.length-p&&a[a.length-1-q]===b[b.length-1-q])q++;
+  for(i=0;i<p;i++)ops.push(['=',a[i]]);
+  ops=ops.concat(myers(a.slice(p,a.length-q),b.slice(p,b.length-q)));
+  for(i=a.length-q;i<a.length;i++)ops.push(['=',a[i]]);
+  var runs=[];ops.forEach(function(o){var r=runs[runs.length-1];if(r&&r[0]===o[0])r[1]+=o[1];else runs.push([o[0],o[1]])});
+  /* a whitespace-only unchanged run between two changes joins them, so phrases read whole (as word_diff in Python) */
+  for(i=1;i<runs.length-1;i++)if(runs[i][0]==='='&&!runs[i][1].trim()&&runs[i-1][0]!=='='&&runs[i+1][0]!=='=')runs[i][0]='x';
+  return runs}
+var KEEP=10,MAXW=25;
+function trimEq(t,before,after){var ws=[],p=0,w=null;  /* words: runs of non-space tokens, so an atom is never cut */
+  tok(t).forEach(function(x){if(/^\s+$/.test(x))w=null;else if(w)w[1]=p+x.length;else{w=[p,p+x.length];ws.push(w)}p+=x.length});
+  if(ws.length<=MAXW||!(before||after))return esc(t);
+  if(before&&after)return esc(t.slice(0,ws[KEEP-1][1]))+' … '+esc(t.slice(ws[ws.length-KEEP][0]));
+  if(after)return '… '+esc(t.slice(ws[ws.length-KEEP][0]));
+  return esc(t.slice(0,ws[KEEP-1][1]))+' …'}
+function renderRuns(runs,side){var ch=runs.map(function(r){return r[0]!=='='});var first=ch.indexOf(true),last=ch.lastIndexOf(true);
+  return runs.map(function(r,i){var t=r[1];
+    if(r[0]==='=')return first<0?esc(t):trimEq(t,i>first,i<last);
+    if(r[0]==='x')return side==='both'?esc(t):side==='l'?'<del>'+esc(t)+'</del>':'<ins>'+esc(t)+'</ins>';
+    if(r[0]==='-')return side==='r'?'':'<del>'+esc(t)+'</del>';
+    return side==='l'?'':'<ins>'+esc(t)+'</ins>'}).join('')}
+/* ---- per-unit buttons (icons; hover only, always visible on touch) ---- */
+document.addEventListener('mouseout',function(e){var h=e.target.closest&&e.target.closest('.eu-host');if(!h||h.contains(e.relatedTarget))return;
+  [].forEach.call(h.querySelectorAll(':scope>.eu-bar'),function(b){b.classList.add('linger');clearTimeout(b._lt);b._lt=setTimeout(function(){b.classList.remove('linger')},900)})});
+function mkBar(id){var host=R[id].parentNode;host.classList.add('eu-host');var b=document.createElement('span');b.className='eu-bar';
+  b.setAttribute('data-e',id);
+  b.innerHTML=ibtn('eu-edit','pencil','Edit the '+PD.new+' text')+ibtn('eu-done','check','Done (Esc)')
+    +ibtn('eu-dn','done','Mark finished')+ibtn('eu-keep','undo','Keep the '+PD.old+' text (discard this change)')+ibtn('eu-cm','comment','Add a comment')
+    +ibtn('eu-del','trash','Delete this paragraph from the '+PD.new+' text')+ibtn('eu-rev','eraser','Back to the '+PD.new+' text (remove your edit)');
+  host.insertBefore(b,host.firstChild);BAR[id]=b}
+function syncBar(id){var b=BAR[id];if(!b)return;var ed=edited(id),op=openId===id,disc=isDisc(id),dl=isDel(id),u=U[id];
+  b.querySelector('.eu-edit').hidden=op;b.querySelector('.eu-done').hidden=!op;
+  b.querySelector('.eu-keep').hidden=op||disc||!u.old;b.querySelector('.eu-del').hidden=op||dl;
+  b.querySelector('.eu-rev').hidden=!ed;b.classList.toggle('on',op);
+  var dn=b.querySelector('.eu-dn'),isd=isDone(id);dn.hidden=op;dn.setAttribute('aria-pressed',isd?'true':'false');
+  dn.title=isd?'Finished; click to reopen':'Mark finished';dn.setAttribute('aria-label',dn.title);
+  R[id].classList.toggle('edited',ed);R[id].classList.toggle('disc',disc);if(L[id])L[id].classList.toggle('disc',disc)}
+/* ---- the rendered text of a unit. Her text stays source (doc.units[id].text). On screen it is drawn from segments:
+   plain words, numbers and spaces as they are, everything else (formulas, \cmd{..}, escapes, quotes, dashes, line breaks)
+   as one locked segment. Green: the proposal's (or an applied agent patch's) insertions; pink: the reader's; pink struck: words
+   of the proposal the reader deleted. ---- */
+var SEGRE=MD?/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\\[A-Za-z]+\*?(?:\[[^\]]*\])*\{(?:[^{}]|\{[^{}]*\})*\}|\[\^\w+\]|\*\*(?=\S)[^*\n]+?(?<=\S)\*\*|`[^`\n]+`|\[[^\]\n]+\]\([^)\s]+\)|[ \t]*\n\s*|[ \t]+|[A-Za-z]+|\d[\d,.]*%?|[\s\S]/gu
+  :/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\\[A-Za-z]+\*?(?:\[[^\]]*\])*\{(?:[^{}]|\{[^{}]*\})*\}|\[\^\w+\]|\\[A-Za-z]+\*?|\\[^A-Za-z]|\$[^$\n]+\$|~|``|''|---|--|[ \t]*\n\s*|[ \t]+|[A-Za-z]+|\d[\d,.]*|[\s\S]/gu;
+var SPECIAL=MD?/\n/:/[\\$%&#^_{}~\n]/;
+function segs(s){var out=[],m;SEGRE.lastIndex=0;while((m=SEGRE.exec(s)))out.push({t:m[0],s:m.index});return out}
+function isPlain(t){return /^(?:[ \t]+|[A-Za-z]+|\d[\d,.]*)$/.test(t)||(Array.from(t).length===1&&!SPECIAL.test(t))}
+/* text the reader types, as source */
+function typed(d){return MD?d:d.replace(/[\\%$&#_{}~^]/g,function(c){
+  return {'\\':'\\textbackslash{}','~':'\\textasciitilde{}','^':'\\textasciicircum{}'}[c]||'\\'+c})}
+var KX={};
+function kx(t){if(has(KX,t))return KX[t];var d=t[1]==='[',body=t.slice(2,-2),h=null;
+  if(window.katex){try{h=window.katex.renderToString(body,{displayMode:d,macros:KMAC,throwOnError:false,strict:'ignore'})}catch(e){h=null}}
+  return h==null?'<span class="mx">'+esc(body)+'</span>':(KX[t]=h)}
+var BARE={ldots:'…',dots:'…',textellipsis:'…',textendash:'–',textemdash:'—',S:'§',textbackslash:'\\',
+  textasciitilde:'~',textasciicircum:'^',newline:' ',linebreak:' ',quad:' ',qquad:'  ',enspace:' ',thinspace:' '};
+var ESCD={',':' ',' ':' ','\\':' ',';':' ',':':' ','!':'','@':'','/':'','-':''};
+var PUNC={'~':' ','``':'“',"''":'”','---':'—','--':'–','{':'','}':''};
+/* display HTML of one locked segment; never its source */
+function show(t){var m;
+  if(/^\\[(\[]/.test(t))return kx(t);
+  if(t[0]==='$'&&t.length>1)return kx('\\('+t.slice(1,-1)+'\\)');
+  if(/\n/.test(t))return ' ';
+  if(has(PUNC,t))return PUNC[t];
+  if((m=/^\\([A-Za-z]+)\*?$/.exec(t)))return esc(BARE[m[1]]||'');
+  if(/^\\[^A-Za-z]$/.test(t))return esc(has(ESCD,t[1])?ESCD[t[1]]:t[1]);
+  var h=fnx(esc(t),false);if(h!==esc(t))return h;
+  if((m=/^\\[A-Za-z]+\*?(?:\[[^\]]*\])*\{([\s\S]*)\}$/.exec(t)))return segs(m[1]).map(function(x){return isPlain(x.t)?esc(x.t):show(x.t)}).join('');
+  return esc(t)}
+/* token-level diff ops ('=', '-', '+') of two token lists */
+function tdiff(a,b){var n=a.length,m=b.length,p=0,q=0,i,out=[];
+  while(p<n&&p<m&&a[p]===b[p])p++;
+  while(q<n-p&&q<m-p&&a[n-1-q]===b[m-1-q])q++;
+  for(i=0;i<p;i++)out.push('=');
+  myers(a.slice(p,n-q),b.slice(p,m-q)).forEach(function(o){out.push(o[0])});
+  for(i=0;i<q;i++)out.push('=');return out}
+function tx(a){return a.map(function(x){return x.t})}
+/* items of the reader's text S against the reference (proposal or agent text) and the base: {c: ''|'pi'|'hi'|'hd', x: segment, at} */
+function layers(old,ref,S){var R0=segs(ref),H=segs(S),green=[],i=0,r=0,h=0,items=[];
+  if(old!==ref)tdiff(tx(segs(old)),tx(R0)).forEach(function(o){if(o==='=')i++;else if(o==='+')green[i++]=true});
+  tdiff(tx(R0),tx(H)).forEach(function(o){
+    if(o==='='){items.push({c:green[r]?'pi':'',x:H[h]});r++;h++}
+    else if(o==='-'){items.push({c:'hd',x:R0[r],at:h<H.length?H[h].s:S.length});r++}
+    else{items.push({c:'hi',x:H[h]});h++}});
+  return items}
+/* long unchanged stretches between changes shortened to KEEP words around each change (closed view only) */
+function trimItems(items){var ch=items.map(function(x){return x.c!==''}),first=ch.indexOf(true),last=ch.lastIndexOf(true),out=[],i=0,j;
+  if(first<0)return items;
+  while(i<items.length){if(items[i].c!==''){out.push(items[i++]);continue}
+    for(j=i;j<items.length&&items[j].c==='';j++);
+    var run=items.slice(i,j),w=[],before=i>first,after=j<=last;
+    run.forEach(function(x,k){if(/\S/.test(x.x.t))w.push(k)});
+    if(w.length>MAXW&&(before||after))out=out.concat(before?run.slice(0,w[KEEP-1]+1):[],[{c:'gap'}],after?run.slice(w[w.length-KEEP]):[]);
+    else out=out.concat(run);
+    i=j}
+  return out}
+function drawItems(items){var html='',i=0,j;
+  function sp(s,t){return '<span data-s="'+s+'">'+esc(t)+'</span>'}
+  while(i<items.length){var c=items[i].c;for(j=i;j<items.length&&items[j].c===c;j++);
+    var part=items.slice(i,j),inner='',buf='',bs=0;
+    if(c==='gap')inner=' … ';
+    else if(c==='hd')inner=part.map(function(x){return isPlain(x.x.t)?esc(x.x.t):show(x.x.t)}).join('');
+    else{part.forEach(function(x){var t=x.x.t;if(isPlain(t)){if(!buf)bs=x.x.s;buf+=t;return}
+        if(buf){inner+=sp(bs,buf);buf=''}
+        inner+='<span class="lk" contenteditable="false" data-s="'+x.x.s+'" data-end="'+(x.x.s+t.length)+'">'+show(t)+'</span>'});
+      if(buf)inner+=sp(bs,buf)}
+    html+=c==='hd'?'<del class="me" contenteditable="false" data-at="'+part[0].at+'">'+inner+'</del>':
+      c==='hi'?'<ins class="me">'+inner+'</ins>':c==='pi'?'<ins>'+inner+'</ins>':inner;
+    i=j}
+  return html}
+function plainHTML(src){return drawItems(layers(src,src,src))}
+function refOf(id){var e=doc.units[id];return e&&e.agentText!=null?e.agentText:baseline(U[id])}
+/* ---- render one unit (closed) ---- */
+function syncRej(el){var rej=rejMap();[].forEach.call(el.querySelectorAll('[data-h]'),function(h){h.classList.toggle('rej',!!rej[h.getAttribute('data-h')])})}
+function render(id){var u=U[id],r=R[id],l=L[id];if(!r)return;
+  if(openId===id){syncBar(id);return}
+  r.classList.remove('open');if(l)l.classList.remove('open');
+  if(!edited(id)){if(swapped[id]){setHTML(r,snapR[id]);syncRej(r);if(l){setHTML(l,snapL[id]);syncRej(l)}swapped[id]=false}
+    syncBar(id);return}
+  var e=doc.units[id];swapped[id]=true;
+  if(e.discarded){if(l)l.innerHTML=plainHTML(u.old);r.innerHTML=plainHTML(u.old)+' <span class="eu-mark">original kept</span>'}
+  else if(e.text===''){if(l)l.innerHTML=u.old?'<del>'+plainHTML(u.old)+'</del>':'';r.innerHTML='<span class="eu-none">Deleted by you</span>'}
+  else{if(l){setHTML(l,snapL[id]);syncRej(l)}r.innerHTML=drawItems(trimItems(layers(u.old,refOf(id),e.text)))}
+  syncBar(id);syncDone()}
+/* ---- the editor: a click edits the rendered paragraph in place. Each keystroke changes the source S at the caret's
+   source position, and the paragraph is drawn again with the caret put back. ---- */
+var ED=null;
+function edEnd(el){if(el.tagName==='DEL')return +el.getAttribute('data-at');if(el.classList.contains('lk'))return +el.getAttribute('data-end');
+  return +el.getAttribute('data-s')+(el.firstChild?el.firstChild.length:0)}
+function sAt(node,off){var box=ED.host,el=node.nodeType===3?node.parentNode:node;
+  if(el!==box&&box.contains(el)){var lk=el.closest('.lk,del.me');
+    if(lk&&box.contains(lk))return lk.tagName==='DEL'?+lk.getAttribute('data-at'):+lk.getAttribute(off>0?'data-end':'data-s');
+    if(el.hasAttribute('data-s'))return +el.getAttribute('data-s')+(node.nodeType===3?Math.min(off,node.length):off>0?el.textContent.length:0)}
+  var pt=document.createRange(),p=0;try{pt.setStart(node,off)}catch(e){return ED.S.length}
+  [].some.call(box.querySelectorAll('[data-s],del.me'),function(x){if(pt.comparePoint(x,0)>0)return true;p=edEnd(x);return false});
+  return p}
+function place(p,bias){var box=ED.host,c=[];
+  [].forEach.call(box.querySelectorAll('[data-s],del.me'),function(el){
+    if(el.tagName==='DEL'){if(+el.getAttribute('data-at')===p){c.push([el,'b']);c.push([el,'a'])}return}
+    var s=+el.getAttribute('data-s');
+    if(el.classList.contains('lk')){if(s===p)c.push([el,'b']);if(+el.getAttribute('data-end')===p)c.push([el,'a']);return}
+    var tn=el.firstChild,n=tn?tn.length:0;if(tn&&p>=s&&p<=s+n)c.push([tn,p-s])});
+  var rg=document.createRange(),k=null;
+  if(bias==='back')k=c[0];else if(bias==='fwd')k=c[c.length-1];else k=c.filter(function(x){return typeof x[1]==='number'})[0]||c[c.length-1];
+  if(!k){rg.selectNodeContents(box);rg.collapse(p===0)}
+  else if(k[1]==='b')rg.setStartBefore(k[0]);else if(k[1]==='a')rg.setStartAfter(k[0]);else rg.setStart(k[0],k[1]);
+  rg.collapse(true);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(rg)}
+function drawEd(p,bias){ED.host.innerHTML=drawItems(layers(ED.old,ED.ref,ED.S));if(p!=null)place(p,bias)}
+function commitEd(){var E=ED;if(E.S===E.init){if(E.prior)doc.units[E.id]=E.prior;else delete doc.units[E.id];touch();syncBar(E.id)}
+  else setEdit(E.id,E.S)}
+function caretAfter(a,b){var p=0,s=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;
+  while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s])s++;return b.length-s}
+function edSet(S,caret,bias,kind){var E=ED,now=Date.now();
+  if(!(kind==='type'&&E.lk==='type'&&now-E.lt<1200))E.undo.push(E.S);E.redo=[];E.lk=kind;E.lt=now;
+  E.S=S;commitEd();drawEd(caret,bias)}
+function edEdit(a,b,ins,bias,kind){var S=ED.S;edSet(S.slice(0,a)+ins+S.slice(b),a+ins.length,bias,kind)}
+function edHist(back){var E=ED,from=back?E.undo:E.redo,to=back?E.redo:E.undo;if(!from.length)return;
+  var prev=E.S;to.push(prev);E.S=from.pop();E.lk='';commitEd();drawEd(caretAfter(prev,E.S),'type')}
+/* the next character, or the whole locked segment, before or after source position p */
+function near(S,p,back){var T=segs(S),i,x,e,q;
+  for(i=0;i<T.length;i++){x=T[i];e=x.s+x.t.length;
+    if(back?!(x.s<p&&p<=e):!(x.s<=p&&p<e))continue;
+    if(!isPlain(x.t))return [x.s,e];
+    if(back){q=p-1;if(q>x.s&&/[\uDC00-\uDFFF]/.test(S[q]))q--;return [q,p]}
+    q=p+1;if(q<e&&/[\uDC00-\uDFFF]/.test(S[q]))q++;return [p,q]}
+  return [p,p]}
+/* the reader's text read back from the page, for input the editor did not handle itself (IME composition) */
+function fromDom(){var E=ED,sel=window.getSelection(),fn=sel.focusNode,fo=sel.focusOffset,out='',caret=null;
+  (function walk(n){var kids=n.childNodes;
+    for(var i=0;i<kids.length;i++){if(n===fn&&i===fo&&caret==null)caret=out.length;var c=kids[i];
+      if(c.nodeType===3){var t=c.data.replace(/​/g,'');if(c===fn&&caret==null)caret=out.length+typed(t.slice(0,fo)).length;out+=typed(t)}
+      else if(c.nodeType===1){if(c.tagName==='DEL'&&c.classList.contains('me'))continue;
+        if(c.classList.contains('lk')){out+=E.S.slice(+c.getAttribute('data-s'),+c.getAttribute('data-end'));continue}
+        walk(c)}}
+    if(n===fn&&fo>=kids.length&&caret==null)caret=out.length})(E.host);
+  return {S:out,caret:caret==null?out.length:caret}}
+function edResync(){var r=fromDom();if(r.S!==ED.S)edSet(r.S,r.caret,'type','type');else drawEd(r.caret,'type')}
+function edBefore(e){var t=e.inputType||'';
+  if(/Composition/.test(t))return;
+  e.preventDefault();var sel=window.getSelection();if(!sel.rangeCount)return;
+  if(t==='historyUndo'||t==='historyRedo'){edHist(t==='historyUndo');return}
+  var rg=sel.getRangeAt(0),a=sAt(rg.startContainer,rg.startOffset),b=sAt(rg.endContainer,rg.endOffset),x,tr=e.getTargetRanges?e.getTargetRanges()[0]:null;
+  if(b<a){x=a;a=b;b=x}
+  if(t.indexOf('insert')===0){if(t==='insertParagraph'||t==='insertLineBreak')return;
+    if(t==='insertReplacementText'&&tr){a=sAt(tr.startContainer,tr.startOffset);b=sAt(tr.endContainer,tr.endOffset)}
+    var d=e.data!=null?e.data:(e.dataTransfer?e.dataTransfer.getData('text/plain'):'');d=(d||'').replace(/\s*\n\s*/g,' ');
+    if(d||a!==b)edEdit(a,b,typed(d),'type',t==='insertText'?'type':'paste');return}
+  if(t.indexOf('delete')!==0)return;
+  var back=!/Forward/.test(t);
+  if(a===b&&tr&&!/^deleteContent(Backward|Forward)$/.test(t)){a=sAt(tr.startContainer,tr.startOffset);b=sAt(tr.endContainer,tr.endOffset);if(b<a){x=a;a=b;b=x}}
+  if(a===b){x=near(ED.S,a,back);a=x[0];b=x[1]}
+  if(a!==b)edEdit(a,b,'',back?'back':'fwd','del')}
+function edCopy(e,cut){var sel=window.getSelection();if(!sel.rangeCount||sel.isCollapsed)return;e.preventDefault();var rg=sel.getRangeAt(0);
+  var f=rg.cloneContents();[].forEach.call(f.querySelectorAll('del.me,.katex-mathml'),function(n){n.remove()});
+  try{e.clipboardData.setData('text/plain',f.textContent.replace(/ /g,' '))}catch(err){}
+  if(cut){var a=sAt(rg.startContainer,rg.startOffset),b=sAt(rg.endContainer,rg.endOffset);if(a!==b)edEdit(Math.min(a,b),Math.max(a,b),'','back','del')}}
+document.addEventListener('beforeinput',function(e){if(ED&&ED.host.contains(e.target))edBefore(e)},true);
+document.addEventListener('compositionstart',function(e){if(ED&&ED.host.contains(e.target))ED.comp=true},true);
+document.addEventListener('compositionend',function(e){if(ED&&ED.host.contains(e.target)){ED.comp=false;edResync()}},true);
+document.addEventListener('input',function(e){if(ED&&ED.host.contains(e.target)&&!ED.comp)edResync()},true);
+document.addEventListener('copy',function(e){if(ED&&ED.host.contains(e.target))edCopy(e,false)},true);
+document.addEventListener('cut',function(e){if(ED&&ED.host.contains(e.target))edCopy(e,true)},true);
+document.addEventListener('drop',function(e){if(ED&&ED.host.contains(e.target))e.preventDefault()},true);
+document.addEventListener('keydown',function(e){if(!ED||!ED.host.contains(e.target)||!(e.metaKey||e.ctrlKey))return;var k=e.key.toLowerCase();
+  if(k==='z'||k==='y'){e.preventDefault();edHist(k==='z'&&!e.shiftKey)}},true);
+/* where the click landed: a little text on each side, found again in the drawn paragraph */
+function caretFrom(e){var n=null,o=0;
+  if(document.caretRangeFromPoint){var rg=document.caretRangeFromPoint(e.clientX,e.clientY);if(rg){n=rg.startContainer;o=rg.startOffset}}
+  else if(document.caretPositionFromPoint){var cp=document.caretPositionFromPoint(e.clientX,e.clientY);if(cp){n=cp.offsetNode;o=cp.offset}}
+  if(!n||n.nodeType!==3||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.katex')))return null;
+  var t=n.textContent;return {before:t.slice(Math.max(0,o-30),o),after:t.slice(o,o+30)}}
+function placeAt(c){var spans=[].slice.call(ED.host.querySelectorAll('[data-s]:not(.lk)')),all='',at=[],k,i;
+  spans.forEach(function(s){at.push(all.length);all+=s.textContent});
+  function put(pos){for(var j=spans.length-1;j>=0;j--)if(at[j]<=pos){place(+spans[j].getAttribute('data-s')+pos-at[j],'type');return true}return false}
+  if(c)for(k=Math.min(30,c.before.length);k>=3;k-=3){i=all.indexOf(c.before.slice(-k));if(i>=0&&put(i+k))return}
+  if(c)for(k=Math.min(30,c.after.length);k>=3;k-=3){i=all.indexOf(c.after.slice(0,k));if(i>=0&&put(i))return}
+  place(ED.S.length,'type')}
+function openU(id,c,side){side=side==='l'&&L[id]?'l':'r';var u=U[id];if(u.kind==='equation')return;
+  if(openId&&(openId!==id||openSide!==side))closeU(openId,false);
+  var e=doc.units[id],host=side==='l'?L[id]:R[id];openId=id;openSide=side;
+  var S=side==='r'?current(id):((e&&!e.discarded&&e.text!=='')?e.text:u.old);
+  ED={id:id,side:side,host:host,old:u.old,ref:side==='r'?refOf(id):u.old,S:S,init:S,prior:e?JSON.parse(JSON.stringify(e)):null,undo:[],redo:[]};
+  swapped[id]=true;host.classList.add('open');host.contentEditable='true';host.spellcheck=true;host.setAttribute('role','textbox');
+  host.setAttribute('aria-multiline','true');host.setAttribute('aria-label',(side==='l'?PD.old:PD.new)+' text ('+(u.where||u.kind)+'), editable; Esc to close');
+  drawEd(null);host.focus();placeAt(c);syncBar(id)}
+function closeU(id,refocus){if(openId!==id)return;var h=ED.host;openId=null;openSide=null;ED=null;
+  ['contenteditable','role','aria-multiline','aria-label','spellcheck'].forEach(function(a){h.removeAttribute(a)});
+  if(h===L[id]){setHTML(h,snapL[id]);syncRej(h);h.classList.remove('open')}
+  render(id);
+  if(refocus){var b=BAR[id]&&BAR[id].querySelector('.eu-edit');if(b)b.focus()}flush()}
+/* ---- the edits document ---- */
+function entry(u,extra){var o={file:u.file,line:u.line,where:u.where||'',kind:u.kind,old:u.old,proposed:u['new'],updated:nowIso()};
+  for(var k in extra)if(extra[k]!==undefined)o[k]=extra[k];return o}
+function setText(id,text,extra){var u=U[id],prev=doc.units[id];
+  if(text===u['new']||(text!==''&&text===baseline(u))){if(!edited(id))return false;delete doc.units[id];return true}
+  if(text===u.old&&u.old!=='')doc.units[id]=entry(u,{text:u.old,discarded:true});
+  else doc.units[id]=entry(u,{text:text,deleted:text===''?true:undefined});
+  if(prev&&prev.agentText!=null&&!extra)doc.units[id].agentText=prev.agentText;
+  if(extra)for(var k in extra)doc.units[id][k]=extra[k];return true}
+function setEdit(id,text){if(setText(id,text)){touch();syncBar(id)}}
+function touch(){doc.updated=nowIso();doc.page=PAGE;doc.v=2;writeLocal();counts();schedule()}
+function writeLocal(){try{localStorage.setItem(EK,JSON.stringify(doc))}catch(e){}}
+var st=document.getElementById('save');
+function status(kind,msg,iso){if(!st)return;st.className='st-'+kind;st.title=msg;st.setAttribute('aria-label',msg);
+  st.innerHTML=(IC[kind==='ok'?'saved':kind==='off'?'offline':'saving']||'')
+    +(kind==='ok'?'<span>'+hm(iso)+'</span>':kind==='off'?'<span>not on disk</span>':'')}
+function offline(){status('off','Not saved to disk (server offline); kept in this browser')}
+var timer=null,dirty=false,busy=false,again=false;
+function schedule(){dirty=true;status('busy','Saving…');clearTimeout(timer);timer=setTimeout(flush,600)}
+function flush(){clearTimeout(timer);timer=null;if(!dirty)return;if(busy){again=true;return}
+  dirty=false;busy=true;var body=JSON.stringify(doc,null,1);
+  if(location.protocol==='file:'){busy=false;offline();return}
+  fetch(FILE,{method:'PUT',headers:{'Content-Type':'application/json'},body:body,cache:'no-store'})
+    .then(function(r){return r.json().then(function(j){if(!r.ok||!j||!j.ok)throw new Error('save');status('ok','Saved to disk '+hms())})})
+    .catch(function(){dirty=true;offline()})
+    .then(function(){busy=false;if(again){again=false;flush()}})}
+function flushNow(){if(!dirty||location.protocol==='file:')return;clearTimeout(timer);dirty=false;
+  try{fetch(FILE,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(doc),keepalive:true,cache:'no-store'})
+    .catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushNow()});
+window.addEventListener('pagehide',flushNow);
+/* ---- comments: per unit (key = unit id) and per table or figure block (key = 'h:' + block id), shown in a card
+   below the whole change block, across both columns ---- */
+var ANCH={},AREA={};
+function contOf(el){return el.closest('.change,.tnotes,.gridblk,.tabsec')||el.parentNode}
+var KLAB={prose:'Paragraph',footnote:'Footnote',heading:'Heading',equation:'Equation',list:'List',quote:'Quote',code:'Code',
+  caption:'Caption',source:'Source',table:'Table',figure:'Figure'};
+Object.keys(R).forEach(function(id){var u=U[id],fl=R[id].closest('.fnote');var fnl=fl&&fl.querySelector('.fnl');
+  ANCH[id]={c:contOf(R[id]),file:u.file,kind:u.kind,where:u.where||'',old:u.old,
+    label:fnl?fnl.textContent.trim():(KLAB[u.kind]||u.kind)}});
+/* a paragraph with only a base side (no editable proposed side): it still gets a done mark and comments (small bar on the left) */
+Object.keys(L).forEach(function(id){if(R[id])return;var u=U[id],fl=L[id].closest('.fnote');var fnl=fl&&fl.querySelector('.fnl');
+  ANCH[id]={c:contOf(L[id]),file:u.file,kind:u.kind,where:u.where||'',old:u.old,label:fnl?fnl.textContent.trim():(KLAB[u.kind]||u.kind)};
+  var host=L[id].parentNode;host.classList.add('eu-host');var b=document.createElement('span');b.className='eu-bar';b.setAttribute('data-e',id);
+  b.innerHTML=ibtn('eu-dn','done','Mark finished')+ibtn('eu-cm','comment','Add a comment');host.insertBefore(b,host.firstChild);BAR[id]=b});
+[].forEach.call(document.querySelectorAll('.blk[data-h]'),function(el){var k='h:'+el.getAttribute('data-h'),w=el.querySelector('.where');
+  var sec=el.closest('.tabsec'),h2=sec&&sec.querySelector('h2');
+  var where=h2?h2.textContent.trim():(w&&w.firstChild&&w.firstChild.nodeType===3?w.firstChild.textContent.trim():'');
+  var kind=el.classList.contains('gridblk')||el.querySelector('table')?'table':'figure';
+  ANCH[k]={c:el,file:'',kind:kind,where:where,old:'',label:KLAB[kind]};
+  if(w){var s=document.createElement('span');s.innerHTML=ibtn('dn-tog','done','Mark finished')+ibtn('cm-add','comment','Add a comment');
+    [].slice.call(s.children).forEach(function(b){b.setAttribute('data-k',k);w.appendChild(b)})}});
+var NIN=new Map();Object.keys(ANCH).forEach(function(k){var c=ANCH[k].c;NIN.set(c,(NIN.get(c)||0)+1)});
+function cmCard(k,c){var an=ANCH[k],lab=an&&NIN.get(an.c)>1?an.label:'';
+  return '<div class="cm" data-c="'+esc(c.id)+'"><div class="cm-head">'+(IC.comment||'')
+    +(lab?'<span class="cm-lab">'+esc(lab)+'</span>':'')+'<time datetime="'+esc(c.created)+'" title="Last change '+esc(stamp(c.updated||c.created))+'">'
+    +esc(stamp(c.created))+'</time>'+ibtn('cm-del','trash','Delete this comment')+'</div>'
+    +'<textarea class="cm-t" rows="'+Math.max(1,(c.text.match(/\n/g)||[]).length+1)+'" aria-label="Comment" placeholder="Write a comment">'+esc(c.text)+'</textarea></div>'}
+function fit(ta){if(!ta)return;ta.style.height='auto';if(ta.scrollHeight)ta.style.height=ta.scrollHeight+'px'}
+function renderCm(k){var an=ANCH[k];if(!an)return;var list=doc.comments[k]||[],a=AREA[k];
+  if(!list.length){if(a){a.remove();delete AREA[k]}return}
+  if(!a){a=document.createElement('div');a.className='cm-area';a.setAttribute('data-k',k);an.c.appendChild(a);AREA[k]=a}
+  a.innerHTML=list.map(function(c){return cmCard(k,c)}).join('');
+  [].forEach.call(a.querySelectorAll('.cm-t'),fit)}
+function renderAllCm(){Object.keys(AREA).forEach(function(k){if(!(doc.comments[k]||[]).length){AREA[k].remove();delete AREA[k]}});
+  Object.keys(doc.comments).forEach(renderCm)}
+function cmFind(el){var card=el.closest('.cm'),area=el.closest('.cm-area');if(!card||!area)return null;
+  var k=area.getAttribute('data-k'),list=doc.comments[k]||[],id=card.getAttribute('data-c');
+  for(var i=0;i<list.length;i++)if(list[i].id===id)return {k:k,i:i,c:list[i],list:list};return null}
+function cmRemove(f){f.list.splice(f.i,1);if(!f.list.length)delete doc.comments[f.k];renderCm(f.k)}
+function addComment(k){var an=ANCH[k];if(!an)return;var t=nowIso();
+  var c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:'',created:t,updated:t,
+    file:an.file,kind:an.kind,where:an.where};if(an.old)c.old=an.old;
+  (doc.comments[k]=doc.comments[k]||[]).push(c);renderCm(k);
+  var ta=AREA[k]&&AREA[k].querySelector('.cm[data-c="'+c.id+'"] .cm-t');if(ta){ta.focus();ta.scrollIntoView({block:'nearest'})}}
+document.addEventListener('input',function(e){var ta=e.target;if(!ta.classList||!ta.classList.contains('cm-t'))return;
+  var f=cmFind(ta);if(!f)return;f.c.text=ta.value;f.c.updated=nowIso();fit(ta);touch()});
+document.addEventListener('focusout',function(e){var ta=e.target;if(!ta.classList||!ta.classList.contains('cm-t'))return;
+  var f=cmFind(ta);if(f&&!f.c.text.trim()){var had=f.c.updated!==f.c.created;cmRemove(f);if(had)touch()}else flush()});
+/* ---- done marks: doc.done {key: {at, file, kind, where, old}}; a green check at the block's top-right, always shown ---- */
+function doneEntry(k){var an=ANCH[k]||{},o={at:nowIso(),file:an.file||'',kind:an.kind||'',where:an.where||''};if(an.old)o.old=an.old;
+  if(U[k])o.proposed=U[k]['new'];return o}
+function setDone(k,on){doc.done=doc.done||{};if(on){if(!doc.done[k])doc.done[k]=doneEntry(k)}else delete doc.done[k]}
+var CONT=[];Object.keys(ANCH).forEach(function(k){var c=ANCH[k].c;if(CONT.indexOf(c)<0)CONT.push(c)});
+function keysIn(c){return Object.keys(ANCH).filter(function(k){return ANCH[k].c===c})}
+function syncDone(){CONT.forEach(function(c){var ks=keysIn(c),nd=ks.filter(isDone).length,all=nd===ks.length&&nd>0;
+    c.classList.toggle('is-done',all);var bd=c.__dn;
+    if(!nd){if(bd){bd.remove();c.__dn=null}}
+    else{if(!bd){bd=document.createElement('button');bd.type='button';bd.className='dn-badge';var w=c.querySelector(':scope>.where');
+        if(w)w.appendChild(bd);else{c.classList.add('dn-abs');c.appendChild(bd)}c.__dn=bd}
+      bd.classList.toggle('part',!all);bd.innerHTML=(IC.done||'')+(all?'':'<span>'+nd+'/'+ks.length+'</span>');
+      bd.title=all?'Finished; click to reopen':nd+' of '+ks.length+' parts finished';bd.setAttribute('aria-label',bd.title)}
+    ks.forEach(function(k){if(k.slice(0,2)==='h:'){var t=c.querySelector(':scope>.where .dn-tog');if(t)t.hidden=isDone(k)}})});
+  Object.keys(BAR).forEach(function(id){var dn=BAR[id].querySelector('.eu-dn');if(dn){var d=isDone(id);dn.setAttribute('aria-pressed',d?'true':'false');
+    dn.title=d?'Finished; click to reopen':'Mark finished';dn.setAttribute('aria-label',dn.title)}});
+  syncMenus()}
+function menuCnt(a,d,n){var c=a.querySelector('.cnt');if(!c)return;if(!c.hasAttribute('data-n'))c.setAttribute('data-n',c.textContent);
+  var base=c.getAttribute('data-n');c.textContent=d?d+'/'+n:base;c.classList.toggle('dn-part',d>0&&d<n);c.classList.toggle('dn-all',d>0&&d===n);
+  c.title=d?d+' of '+n+' finished':''}
+function menuIc(a,on){var i=a.querySelector('.dn-ic');if(on&&!i){i=document.createElement('span');i.className='dn-ic';i.innerHTML=IC.done||'';a.appendChild(i)}
+  else if(!on&&i)i.remove()}
+function syncMenus(){
+  [].forEach.call(document.querySelectorAll('details.menu'),function(m){var panel=document.getElementById(m.getAttribute('data-page'));if(!panel)return;
+    var all=panel.querySelectorAll('.change'),N=all.length,D=[].filter.call(all,function(x){return x.classList.contains('is-done')}).length;
+    [].forEach.call(m.querySelectorAll('.mlist a[data-jump^="sec-"]'),function(a){var h=document.getElementById(a.getAttribute('data-jump'));
+      var d=h&&h.nextElementSibling;if(!d)return;var ch=d.querySelectorAll('.change'),n=ch.length,k=[].filter.call(ch,function(x){return x.classList.contains('is-done')}).length;
+      menuCnt(a,k,n)});
+    menuCnt(m.querySelector('summary'),D,N)})}
+/* ---- review ticks: doc.reviewed {key: true} (key = unit id or 'h:' + block id); gray by default, green when ticked.
+   The header filter (#rvf) hides fully ticked blocks and headings left empty; its on/off state is per browser. ---- */
+var RVB={},RVF=false;try{RVF=localStorage.getItem('pd-rvf:'+PD.key)==='1'}catch(e){}
+/* one control: the tick is the finished mark; older 'Mark finished' marks (doc.done) also show green */
+function isRv(k){return !!((doc.reviewed&&doc.reviewed[k])||isDone(k))}
+function rvBtn(k){var b=document.createElement('button');b.type='button';b.className='rv-tick';b.setAttribute('data-rk',k);
+  b.innerHTML=IC.check||'';RVB[k]=b;return b}
+Object.keys(ANCH).forEach(function(k){var host=null,b=rvBtn(k);
+  if(k.slice(0,2)==='h:'){var c=ANCH[k].c,w=c.querySelector(':scope>.where'),sn=c.querySelector(':scope>.side.new');
+    if(sn){host=sn.querySelector('p,div')||sn}else if(w){w.insertBefore(b,w.firstChild);return}else host=c}
+  else host=(R[k]||L[k]).parentNode;
+  if(!host.closest('.side'))b.classList.add('rv-in');host.classList.add('rv-host');host.insertBefore(b,host.firstChild)});
+function syncRv(){var n=0;
+  Object.keys(RVB).forEach(function(k){var on=isRv(k),b=RVB[k];if(!on)n++;b.setAttribute('aria-pressed',on?'true':'false');
+    var w=(ANCH[k]&&ANCH[k].where)||'';b.title=(on?'Reviewed; click to mark not reviewed':'Not reviewed; click to tick')+(w?' ('+w+')':'');
+    b.setAttribute('aria-label',b.title)});
+  CONT.forEach(function(c){var ks=keysIn(c).filter(function(k){return RVB[k]});c.classList.toggle('rv-hide',RVF&&ks.length>0&&ks.every(isRv))});
+  [].forEach.call(document.querySelectorAll('.diff'),function(d){var ch=[].slice.call(d.querySelectorAll(':scope>.change,:scope>.tnotes'));
+    var empty=RVF&&ch.length>0&&ch.every(function(x){return x.classList.contains('rv-hide')});d.classList.toggle('rv-hide',empty);
+    var th=d.previousElementSibling;if(th&&th.classList.contains('topichead'))th.classList.toggle('rv-hide',empty)});
+  [].forEach.call(document.querySelectorAll('.tabsec'),function(s){var cs=CONT.filter(function(c){return c!==s&&s.contains(c)});
+    s.classList.toggle('rv-hide',RVF&&cs.length>0&&cs.every(function(c){return c.classList.contains('rv-hide')})&&
+      keysIn(s).every(function(k){return !RVB[k]||isRv(k)}))});
+  var f=document.getElementById('rvf');if(f){f.setAttribute('aria-pressed',RVF?'true':'false');
+    f.title=(RVF?'Showing only blocks not yet reviewed; click to show all':'Show only blocks not yet reviewed')+' ('+n+' of '+Object.keys(RVB).length+' not reviewed)';
+    f.setAttribute('aria-label',f.title);var nn=document.getElementById('rvn');if(nn)nn.textContent=n}}
+var rvf=document.getElementById('rvf');if(rvf)rvf.addEventListener('click',function(){RVF=!RVF;
+  try{localStorage.setItem('pd-rvf:'+PD.key,RVF?'1':'0')}catch(e){}syncRv()});
+/* ---- agent patches (<page>.agent.json): each applied once, recorded in doc.applied {patchId: {at, how, unit, note}} ---- */
+function resolveKey(k){if(!k)return null;if(ANCH[k])return k;
+  for(var id in doc.units)if(doc.units[id].migratedFrom===k&&ANCH[id])return id;return null}
+function processAgent(A){var P=(A&&A.patches)||[],ch=false;doc.applied=doc.applied||{};doc.done=doc.done||{};SUGG={};
+  P.forEach(function(p){if(!p||!p.id)return;var rec=doc.applied[p.id];
+    if(p.done_ids){if(rec)return;var n=0;p.done_ids.forEach(function(k){var kk=resolveKey(k);if(kk&&!isDone(kk)){setDone(kk,true);n++}});
+      doc.applied[p.id]={at:nowIso(),how:'done marks',n:n};ch=true;return}
+    var uid=resolveKey(p.unit);if(!uid||!U[uid]){if(!rec)console.log('[paper-diff] agent patch '+p.id+': unit '+p.unit+' not on this page');return}
+    var cur=current(uid);
+    /* mode "note": a note card only; mode "suggest": never applied automatically, always a card until Apply or Dismiss */
+    if(p.mode==='note'){if(!rec){doc.applied[p.id]={at:nowIso(),how:'note',unit:uid,note:p.note||''};ch=true}return}
+    if(p.mode==='suggest'){if(!rec&&cur!==p.text)(SUGG[uid]=SUGG[uid]||[]).push(p);return}
+    if(rec){/* a stale tab wrote the old text back: put the applied text back */
+      if(rec.how==='applied'&&p.expect!==p.text&&cur===p.expect){setText(uid,p.text,{agentPatch:p.id,agentText:p.text});ch=true}
+      return}
+    if(cur===p.text){doc.applied[p.id]={at:nowIso(),how:'already',unit:uid,note:p.note||''};if(p.done)setDone(uid,true);ch=true}
+    else if(cur===p.expect){setText(uid,p.text,{agentPatch:p.id,agentText:p.text});if(p.done)setDone(uid,true);
+      doc.applied[p.id]={at:nowIso(),how:'applied',unit:uid,note:p.note||''};ch=true}
+    else (SUGG[uid]=SUGG[uid]||[]).push(p)});
+  return ch}
+var AGA={};
+function renderAg(k){var an=ANCH[k];if(!an)return;var cards=[];
+  Object.keys(doc.applied||{}).forEach(function(pid){var a=doc.applied[pid];if(a.unit===k&&a.note&&!a.noteDismissed)
+    cards.push('<div class="cm ag" data-p="'+esc(pid)+'"><div class="cm-head"><span class="ag-lab">Claude</span><time>'+esc(stamp(a.at))+'</time>'
+      +ibtn('ag-x','x','Dismiss this note')+'</div><div class="ag-t">'+esc(a.note)+'</div></div>')});
+  (SUGG[k]||[]).forEach(function(p){var cur=current(k),moved=p.expect!=null&&cur!==p.expect;
+    cards.push('<div class="cm ag sug" data-p="'+esc(p.id)+'"><div class="cm-head"><span class="ag-lab">Claude suggests</span>'
+      +ibtn('ag-apply','check','Apply this change')+ibtn('ag-dismiss','x','Dismiss this suggestion')+'</div>'
+      +(p.note?'<div class="ag-t">'+esc(p.note)+'</div>':'')+(moved?'<div class="ag-moved">Your text changed since this was written; the diff is from your current text.</div>':'')+'<div class="ag-diff">'+fnx(renderRuns(diff(current(k),p.text),'both'),false)+'</div></div>')});
+  var a=AGA[k];if(!cards.length){if(a){a.remove();delete AGA[k]}return}
+  if(!a){a=document.createElement('div');a.className='cm-area ag-area';a.setAttribute('data-ak',k);an.c.insertBefore(a,AREA[k]||null);AGA[k]=a}
+  setHTML(a,cards.join(''))}
+function renderAllAg(){var ks={};Object.keys(doc.applied||{}).forEach(function(p){if(doc.applied[p].unit)ks[doc.applied[p].unit]=1});
+  Object.keys(SUGG).forEach(function(k){ks[k]=1});Object.keys(AGA).forEach(function(k){ks[k]=1});Object.keys(ks).forEach(renderAg)}
+function findSugg(pid){for(var k in SUGG)for(var i=0;i<SUGG[k].length;i++)if(SUGG[k][i].id===pid)return {k:k,i:i,p:SUGG[k][i]};return null}
+/* ---- rejected changes (the x on a hunk, or a whole table or figure): doc.rejected {hunkId: {at, file, line, kind, where, old, new}};
+   the browser copy (localStorage) stays as the backup and is merged into the doc once ---- */
+var META={};(window.__pd&&window.__pd.meta||[]).forEach(function(h){META[h.id]=h});
+function rejEntry(id){var h=META[id]||{};return {at:nowIso(),file:h.file||'',line:h.line||0,kind:h.kind||'',where:h.where||'',old:h.old==null?'':h.old,'new':h['new']==null?'':h['new']}}
+document.addEventListener('pd-rej',function(e){var d=e.detail||{};doc.rejected=doc.rejected||{};
+  (d.ids||[]).forEach(function(id){if(d.on)doc.rejected[id]=doc.rejected[id]||rejEntry(id);else delete doc.rejected[id]});touch()});
+function syncRejected(){doc.rejected=doc.rejected||{};var P=window.__pd;if(!P||!P.set)return false;var local=P.rej(),ch=false;
+  if(!doc.rejectedMerged){Object.keys(local).forEach(function(id){if(local[id]&&META[id]&&!doc.rejected[id]){doc.rejected[id]=rejEntry(id);ch=true}});
+    doc.rejectedMerged=nowIso();ch=true}
+  Object.keys(META).forEach(function(id){var on=!!doc.rejected[id];if(!!local[id]!==on)P.set(id,on)});
+  return ch}
+/* ---- migration of edits saved by older builds (ids hash the paragraph text, which changed with the formulas) ---- */
+function fxPlain(s){return s.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g,function(t){return has(FX,t)?FX[t]:t.slice(2,-2)})}
+function normT(s){return fxPlain(s||'').replace(/[\s  ≥≤±^]+/g,'')}
+function sim(a,b){a=fxPlain(a||'').replace(/\s+/g,' ');b=fxPlain(b||'').replace(/\s+/g,' ');if(!a&&!b)return 1;
+  var eq=0;diff(a,b).forEach(function(r){if(r[0]==='=')eq+=r[1].length});return 2*eq/(a.length+b.length)}
+function keyText(x,isUnit){return x.old?x.old:(isUnit?x['new']:(x.proposed||''))}
+function findUnit(e,taken){if(!e||e.old==null)return {};var kt=keyText(e,false),no=normT(kt),best=null,bs=0,contained=false,id,u;
+  for(id in U){u=U[id];if(u.file!==e.file||!!u.old!==!!e.old||taken[id])continue;
+    if(normT(keyText(u,true))===no&&u.kind===e.kind)return {id:id,how:'same base text'+(e.old?'':' (new paragraph: same proposal)')}}
+  for(id in U){u=U[id];if(u.file!==e.file||taken[id])continue;var nu=normT(keyText(u,true));
+    if(no&&nu!==no&&nu.indexOf(no)>=0)contained=true;
+    if((u.where||'')!==(e.where||'')||!!u.old!==!!e.old)continue;var s=sim(kt,keyText(u,true));if(s>bs){bs=s;best=id}}
+  if(best&&bs>=0.85)return {id:best,how:'similar base text ('+bs.toFixed(3)+')'};
+  return {contained:contained,best:bs}}
+function rxq(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function convertFx(text,u){var pairs=[],seen={};((u.old||'')+' '+(u['new']||'')).replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g,function(t){
+    if(!seen[t]&&has(FX,t)&&FX[t].length>=2&&FX[t]!==t){seen[t]=1;pairs.push([FX[t],t])}return t});
+  if(!pairs.length)return text;pairs.sort(function(x,y){return y[0].length-x[0].length});
+  var keep=[];var s=text.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g,function(t){keep.push(t);return String.fromCharCode(0xE800+keep.length-1)});
+  pairs.forEach(function(p){s=s.replace(new RegExp('(^|[^A-Za-z0-9_])'+rxq(p[0])+'(?=$|[^A-Za-z0-9_])','g'),function(m,pre){
+    keep.push(p[1]);return pre+String.fromCharCode(0xE800+keep.length-1)})});
+  return s.replace(/[-]/g,function(ch){return keep[ch.charCodeAt(0)-0xE800]})}
+function archive(d,item){for(var i=0;i<d.archived.length;i++)if(d.archived[i].id===item.id&&d.archived[i].reason===item.reason)return;
+  item.archived=nowIso();d.archived.push(item)}
+function migrate(d){var log=[],legacy=d.v!==2,taken={};
+  d.units=d.units||{};d.comments=d.comments||{};d.archived=d.archived||[];
+  Object.keys(d.units).forEach(function(k){if(U[k])taken[k]=1});
+  Object.keys(d.units).forEach(function(k){var e=d.units[k];
+    if(legacy&&e.text===''&&!e.deleted&&!e.discarded){e.discarded=true;e.fromDelete=true}  /* an old "" meant: keep the base text */
+    if(U[k]&&!e.discarded&&e.text!==''&&e.text===U[k]['new']){archive(d,{id:k,newId:k,entry:e,reason:'the proposal now equals your text'});
+      delete d.units[k];log.push({from:k,to:'archived',why:'proposal now equals the edited text (same id)'});return}
+    if(U[k]){var conv=false;if(e.discarded&&e.text!==U[k].old){e.text=U[k].old;conv=true}
+      if(legacy||conv)log.push({from:k,to:k,why:'same id'+(e.discarded?'; kept original (discarded)':'')});return}
+    var m=findUnit(e,taken);
+    if(!m.id){
+      if(e.discarded||e.text===''){if(!m.contained){archive(d,{id:k,entry:e,reason:'the proposal no longer changes this paragraph; the base text stands'});
+          delete d.units[k];log.push({from:k,to:'archived',why:'no changed paragraph matches (best '+(m.best||0).toFixed(3)+')'})}
+        else log.push({from:k,to:'orphan',why:'paragraph now part of a larger change'});return}
+      log.push({from:k,to:'orphan',why:'no matching paragraph (best similarity '+(m.best||0).toFixed(3)+')'});return}
+    var u=U[m.id],ne=entry(u,{});ne.updated=e.updated||ne.updated;ne.migratedFrom=k;
+    if(e.discarded){ne.text=u.old;ne.discarded=true;if(e.fromDelete)ne.fromDelete=true}
+    else if(e.text===''){ne.text='';ne.deleted=true}
+    else{var t=convertFx(e.text,u);if(t!==e.text)ne.prevText=e.text;ne.text=t;
+      if(t===u['new']){archive(d,{id:k,newId:m.id,entry:e,reason:'the proposal now equals your text'});delete d.units[k];
+        log.push({from:k,to:'archived',why:'proposal now equals the edited text ('+m.how+')'});return}
+      if(t===u.old&&u.old)ne.discarded=true}
+    taken[m.id]=1;delete d.units[k];d.units[m.id]=ne;log.push({from:k,to:m.id,why:m.how+(ne.prevText?'; formulas converted to LaTeX':'')+(ne.discarded?'; kept original (discarded)':'')})});
+  Object.keys(d.comments).forEach(function(k){if(ANCH[k])return;var list=d.comments[k]||[],c0=list[0]||{},to=null,how='';
+    if(k.slice(0,2)!=='h:'){var m=findUnit({file:c0.file,kind:c0.kind,where:c0.where,old:c0.old||''},{});if(m.id){to=m.id;how=m.how}}
+    else{for(var a in ANCH)if(a.slice(0,2)==='h:'&&ANCH[a].where===c0.where&&ANCH[a].kind===c0.kind){to=a;how='same block title';break}}
+    if(to){d.comments[to]=(d.comments[to]||[]).concat(list);delete d.comments[k];log.push({from:'comments '+k,to:to,why:how})}
+    else log.push({from:'comments '+k,to:'orphan',why:'no matching paragraph or block'})});
+  /* ids hash the base text, so a unit keeps its id when the proposal changes: its tick then asks for a new review */
+  d.done=d.done||{};d.reviewed=d.reviewed||{};Object.keys(d.done).forEach(function(k){var e=d.done[k];
+    if(U[k]&&e&&e.proposed!=null&&e.proposed!==U[k]['new']){delete d.done[k];delete d.reviewed[k];log.push({from:'done '+k,to:'dropped',why:'proposal changed: review again'})}});
+  Object.keys(d.done).forEach(function(k){if(ANCH[k])return;var e=d.done[k]||{},to=null;
+    if(k.slice(0,2)!=='h:'){var m=findUnit({file:e.file,kind:e.kind,where:e.where,old:e.old||''},{});if(m.id)to=m.id}
+    else{for(var a in ANCH)if(a.slice(0,2)==='h:'&&ANCH[a].where===e.where&&ANCH[a].kind===e.kind){to=a;break}}
+    /* a changed proposal must be reviewed again, so a text mark is not carried to a new id (tables keep theirs) */
+    if(to&&k.slice(0,2)!=='h:')to=null;
+    if(to&&!d.done[to])d.done[to]=e;delete d.done[k];log.push({from:'done '+k,to:to||'dropped',why:to?'re-keyed':'proposal changed: review again'})});
+  d.v=2;
+  var changed=log.some(function(x){return x.from!==x.to||/discarded|converted/.test(x.why)});
+  if(log.length){try{console.log('[paper-diff] edits migration: '+log.length+' entries');console.table(log)}catch(e){}}
+  window.__pdMigLog=(window.__pdMigLog||[]).concat(log);return changed}
+/* ---- counts, and entries from an older build that match no paragraph here ---- */
+var orph=null;
+function counts(){var on=0,old=[];Object.keys(doc.units).forEach(function(id){if(R[id])on++;else old.push(id)});
+  var oc=Object.keys(doc.comments||{}).filter(function(k){return !ANCH[k]&&(doc.comments[k]||[]).length});
+  var el=document.getElementById('ednum');if(el){el.textContent=on?on+' edited':'';el.title=on?on+' paragraphs carry your edits':''}
+  var lg=document.querySelector('.legend'),me=lg&&lg.querySelector('.me-lg');
+  if(lg&&on&&!me){me=document.createElement('span');me.className='me-lg';me.innerHTML='<ins class="me">your edits</ins> <del class="me">your deletions</del>';lg.appendChild(me)}
+  else if(me&&!on)me.remove();
+  var sec=document.querySelector('.panel-tab');if(!sec)return;var ar=doc.archived||[];
+  if(!old.length&&!oc.length&&!ar.length){if(orph){orph.remove();orph=null}return}
+  if(!orph){orph=document.createElement('details');orph.className='orph';sec.insertBefore(orph,sec.firstChild)}
+  var n=old.length+oc.length,wasOpen=orph.open;
+  orph.innerHTML='<summary>'+(n?n+' saved item'+(n>1?'s':'')+' from an older build (kept in the edits file; the paragraph changed since)':
+      ar.length+' older edit'+(ar.length>1?'s':'')+' no longer needed (archived in the edits file)')+'</summary><ul>'
+    +old.map(function(id){var e=doc.units[id];return '<li><b>'+esc(e.where||e.kind||id)+'</b> ('+esc(e.file||'')+(e.line?':'+e.line:'')+'): '
+      +(e.discarded?'<i>keep original</i>':e.text===''?'<i>deleted</i>':esc(e.text))+'</li>'}).join('')
+    +oc.map(function(k){return (doc.comments[k]||[]).map(function(c){return '<li><b>Comment, '+esc(c.where||k)+'</b>: '+esc(c.text)+'</li>'}).join('')}).join('')
+    +'</ul>'+(n&&ar.length?'<p class="arh">Archived, no longer needed</p>':'')
+    +(ar.length?'<ul class="arl">'+ar.map(function(a){var e=a.entry||{};return '<li><b>'+esc(e.where||e.kind||a.id)+'</b>: '+esc(a.reason)
+      +(e.text?'; your text: '+esc(e.text):'')+'</li>'}).join('')+'</ul>':'');
+  orph.open=wasOpen;orph.classList.toggle('arch-only',!n);math(orph)}
+/* ---- events ---- */
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+  var rv=t.closest('.rv-tick');if(rv){var rk=rv.getAttribute('data-rk');doc.reviewed=doc.reviewed||{};
+    if(isRv(rk)){delete doc.reviewed[rk];setDone(rk,false)}else{doc.reviewed[rk]=true;setDone(rk,true)}touch();syncDone();
+    rv.setAttribute('aria-pressed',isRv(rk)?'true':'false');if(RVF)setTimeout(syncRv,350);else syncRv();return}
+  var ca=t.closest('.cm-add');if(ca){addComment(ca.getAttribute('data-k'));return}
+  var dt=t.closest('.dn-tog');if(dt){var an0=ANCH[dt.getAttribute('data-k')];
+    /* a table or figure: its grid, caption and notes are finished together */
+    var scope=an0?(an0.c.closest('.tabsec')||an0.c):null;setDone(dt.getAttribute('data-k'),true);
+    if(scope)Object.keys(ANCH).forEach(function(k){if(scope===ANCH[k].c||scope.contains(ANCH[k].c))setDone(k,true)});touch();syncDone();return}
+  var db=t.closest('.dn-badge');if(db){var cc=CONT.filter(function(c){return c.__dn===db})[0];
+    if(cc){keysIn(cc).forEach(function(k){setDone(k,false)});touch();syncDone()}return}
+  var ag=t.closest('.ag-x,.ag-apply,.ag-dismiss');if(ag){var pid=ag.closest('.ag').getAttribute('data-p');doc.applied=doc.applied||{};
+    if(ag.classList.contains('ag-x')){if(doc.applied[pid]){doc.applied[pid].noteDismissed=true;renderAg(doc.applied[pid].unit)}}
+    else{var sg=findSugg(pid);if(sg){var p=sg.p;SUGG[sg.k].splice(sg.i,1);
+      if(ag.classList.contains('ag-apply')){if(openId===sg.k)closeU(sg.k,false);setText(sg.k,p.text,{agentPatch:p.id,agentText:p.text});if(p.done)setDone(sg.k,true);
+        doc.applied[pid]={at:nowIso(),how:'applied',by:'reader',unit:sg.k,note:p.note||'',noteDismissed:true};render(sg.k)}
+      else doc.applied[pid]={at:nowIso(),how:'dismissed',unit:sg.k,note:p.note||'',noteDismissed:true};
+      renderAg(sg.k);syncDone()}}
+    touch();return}
+  var cd=t.closest('.cm-del');if(cd){var f=cmFind(cd);if(f){cmRemove(f);touch()}return}
+  var btn=t.closest('.eu-bar .eu-btn');
+  var hostOpen=openId?(openSide==='l'?L[openId]:R[openId]):null;
+  if(openId&&!(hostOpen.contains(t)||BAR[openId].contains(t))){var c0=null;
+    var rr=t.closest('.eu-r[data-e],.eu-l[data-e]');if(rr&&!btn)c0=caretFrom(e);closeU(openId,false);
+    if(rr&&!btn&&!t.closest('button,a')&&R[rr.getAttribute('data-e')]){openU(rr.getAttribute('data-e'),c0,rr.classList.contains('eu-l')?'l':'r');return}}
+  if(btn){var id=btn.closest('.eu-bar').getAttribute('data-e'),u=U[id];
+    if(btn.classList.contains('eu-edit'))openU(id,null,'r');
+    else if(btn.classList.contains('eu-done'))closeU(id,true);
+    else if(btn.classList.contains('eu-cm'))addComment(id);
+    else if(btn.classList.contains('eu-dn')){setDone(id,!isDone(id));touch();syncDone()}
+    else if(btn.classList.contains('eu-keep')){if(openId===id){openId=null;openSide=null}
+      doc.units[id]=entry(u,{text:u.old,discarded:true});touch();render(id);flush();var rb=BAR[id].querySelector('.eu-rev');if(rb)rb.focus()}
+    else if(btn.classList.contains('eu-del')){if(openId===id){openId=null;openSide=null}setEdit(id,'');render(id);flush()}
+    else if(btn.classList.contains('eu-rev')){if(openId===id){openId=null;openSide=null}if(edited(id)){delete doc.units[id];touch()}
+      render(id);counts();var eb=BAR[id].querySelector('.eu-edit');if(eb)eb.focus()}
+    return}
+  var r=t.closest('.eu-r[data-e],.eu-l[data-e]');if(!r)return;var rid=r.getAttribute('data-e');if(!U[rid]||!R[rid])return;
+  var side=r.classList.contains('eu-l')?'l':'r';if(rid===openId&&side===openSide)return;
+  if(t.closest('button,a,.hk-x,.hk-undo,summary'))return;
+  var sel=window.getSelection&&window.getSelection();if(sel&&!sel.isCollapsed&&r.contains(sel.anchorNode))return;
+  openU(rid,caretFrom(e),side)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openId){e.preventDefault();closeU(openId,true)}});
+/* ---- load: browser copy first, then the disk copy if it is newer (else push the browser copy); migrate either ---- */
+Object.keys(R).forEach(mkBar);
+function asDoc(x,other){var d={v:x.v,page:PAGE,updated:x.updated||null,units:x.units||{},comments:x.comments,archived:x.archived||[]};
+  /* a page from an older build writes no comments: keep the ones this browser holds */
+  if(!d.comments)d.comments=(other&&other.comments)||{};
+  ['done','applied','rejected','reviewed'].forEach(function(f){d[f]=x[f]||(other&&other[f])||{}});
+  if(x.rejectedMerged||(other&&other.rejectedMerged))d.rejectedMerged=x.rejectedMerged||other.rejectedMerged;
+  if(other&&other.archived)other.archived.forEach(function(a){archive(d,a)});return d}
+var local=null;try{local=JSON.parse(localStorage.getItem(EK)||'null')}catch(e){local=null}
+if(local&&local.units&&typeof local.units==='object'){doc=asDoc(local,null);migrate(doc)}
+function renderAll(){Object.keys(R).forEach(render);renderAllCm();renderAllAg();syncDone();counts();syncRv()}
+renderAll();
+function afterDisk(){var ch=syncRejected();
+  fetch(AFILE,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+    .then(function(A){if(processAgent(A))ch=true;if(!openId)renderAll();if(ch)touch()})}
+if(location.protocol==='file:'){if(Object.keys(doc.units).length)offline()}
+else fetch(FILE,{cache:'no-store'}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('load');return r.json()})
+  .then(function(disk){var lu=doc.updated||'';
+    if(disk&&disk.units&&(disk.updated||'')>=lu){var keep=doc;doc=asDoc(disk,keep);var ch=migrate(doc);writeLocal();
+      if(!openId)renderAll();else counts();if(ch)touch();else if(doc.updated)status('ok','Saved to disk '+hms(doc.updated),doc.updated)}
+    else if(lu&&(disk||Object.keys(doc.units).length)){dirty=true;flush()}
+    afterDisk()})
+  .catch(function(){if(Object.keys(doc.units).length)offline()});
+window.__pdEdits=function(){return doc};
+window.__pdEditUnits={U:U,R:R,L:L,open:openU,close:closeU,diff:diff,baseline:baseline,migrate:migrate,addComment:addComment};
+})();
+</script></body></html>

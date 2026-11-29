@@ -1,0 +1,23 @@
+<style>
+/* Editable slide draft. Give each slide a stable data-slide ID. Repeat it on
+   consecutive blocks when each paragraph or exhibit needs its own comment anchor.
+   Put one blank line between blocks and keep each block internally contiguous. */
+:root{--measure:960px}
+.draft-slide{background:#fffdf8;color:#34302a;border-inline:1px solid #e2dcd0;padding:5px 34px;font:17px/1.5 Georgia,serif;white-space:normal}
+.draft-slide.first{padding-top:22px;border-top:1px solid #e2dcd0;border-radius:6px 6px 0 0}
+.draft-slide.last{padding-bottom:22px;border-bottom:1px solid #e2dcd0;border-radius:0 0 6px 6px;margin-bottom:28px}
+.draft-slide.first.last{border-radius:6px}
+.draft-slide h1,.draft-slide h2,.draft-slide p{margin:0}
+.draft-slide h1{font-size:34px;line-height:1.2}
+.draft-slide h2{font-size:25px;line-height:1.25}
+.draft-slide img{display:block;max-width:100%;height:auto}
+.para:has(> .prose > .draft-slide){padding:0;margin:0}
+.slide-preview-content .draft-slide.last{margin-bottom:0}
+@media(max-width:800px){main .draft-slide{padding-inline:16px}}
+</style>
+
+<section class="draft-slide first last" data-slide="cover"><h1>Deck title</h1><p>Subtitle</p></section>
+
+<div class="draft-slide first" data-slide="main-finding"><h2>Main finding</h2></div>
+
+<div class="draft-slide last" data-slide="main-finding"><p>Explain the result in one sentence.</p></div>

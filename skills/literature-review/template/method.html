@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Method Name · Literature Review</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('litrev-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="site-data.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Literature Review</a><div class="top-actions"><button id="search-toggle" aria-label="Search pages and papers" aria-expanded="false">Search <kbd>/</kbd></button><button id="theme-toggle" aria-label="Switch light and dark theme">Theme</button><button id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">Menu</button></div></header>
+<div class="site-layout">
+<aside class="sidebar" id="sidebar" aria-label="Site menu"></aside>
+<main id="main"><div class="reader">
+
+<div class="eyebrow">Methods / Method Name</div>
+<h1>Method Name: What It Lets You Measure</h1>
+<p><strong>The method in one sentence: what goes in, what comes out, and what it assumes.</strong> Then one or two sentences on why a paper in this review needs it.</p>
+<p>Name the paper the explainer applies the method to, with a link to its publisher record, and the pages where its equations appear.</p>
+
+<h2 id="the-problem">The Problem</h2>
+<p>The question the method answers, with a concrete case a reader can picture. No symbols yet.</p>
+
+<h2 id="the-model">The Model</h2>
+<p>Introduce each symbol in words in the sentence before the equation. Here \(y_t\) is the observed series, \(\phi\) its persistence and \(\varepsilon_t\) a new disturbance:</p>
+<div class="math-scroll">\[y_t = \phi\, y_{t-1} + \varepsilon_t, \qquad \varepsilon_t \sim \mathcal{N}(0, \sigma^2), \qquad |\phi| &lt; 1.\]</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>\(y_t\)</td><td>Observed value in period \(t\), with its unit</td></tr>
+<tr><td>\(\phi\)</td><td>Share of last period's value that carries into this period</td></tr>
+<tr><td>\(\varepsilon_t\)</td><td>New disturbance in period \(t\), independent over time</td></tr>
+<tr><td>\(\sigma^2\)</td><td>Variance of the disturbance</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="derivation">Derivation</h2>
+<p>The steps from the model to the estimator, one equation per step, each with one sentence saying what changed. Keep a step only if a reader needs it to trust the result.</p>
+<div class="math-scroll">\[\mathbb{E}[y_{t+h} \mid y_t] = \phi^{h} y_t, \qquad \text{half-life} = \frac{\ln 0.5}{\ln \phi}.\]</div>
+
+<h2 id="worked-example">Worked Example</h2>
+<p><strong>Invented numbers, for teaching.</strong> With \(\phi = 0.5\) and \(y_t = 4\), the forecast one period ahead is \(2\) and two periods ahead is \(1\); the half-life is one period. Label invented numbers as invented, and never mix them with a paper's estimates.</p>
+
+<h2 id="in-the-paper">How The Paper Uses It</h2>
+<p>The paper's own equation, with its symbols as the paper writes them, its data, and how it estimates the model. Cite the section and page for each claim.</p>
+
+<h2 id="limits">Interpretation And Limits</h2>
+<p>What a coefficient from this method means and does not mean: association or cause, which assumption carries the result, and what breaks it.</p>
+
+<details class="provenance"><summary>Sources</summary><ul><li>The paper the explainer applies the method to (publisher record).</li><li>A textbook chapter or survey for the general method.</li></ul></details>
+
+</div></main></div>
+<dialog id="site-search" aria-label="Search pages and papers"><div class="search-head"><label for="site-search-input">Search pages and papers</label><button id="search-close">Close</button></div><input id="site-search-input" type="search" placeholder="Paper, author or page"><div id="site-search-results"></div></dialog>
+</body>
+</html>

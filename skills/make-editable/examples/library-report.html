@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alder Bay Public Library: 2025 usage report</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#24231f;--mut:#6d6b63;--line:#e2dfd6;--card:#ffffff;--bar1:#2f6f9f;--bar2:#d0873a}
+@media (prefers-color-scheme: dark){:root{--bg:#1b1c1a;--fg:#e6e4dc;--mut:#a3a197;--line:#3a3b36;--card:#232421;--bar1:#6fb0e0;--bar2:#efaa62}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,"Times New Roman",serif}
+main{max-width:760px;margin:0 auto;padding:48px 22px 80px}
+h1{font-size:34px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:23px;margin:44px 0 10px}
+.byline{color:var(--mut);font:14px/1.5 system-ui,sans-serif;margin:0 0 28px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-family:system-ui,sans-serif}
+.tile b{display:block;font-size:24px}
+.tile span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font:15px/1.45 system-ui,sans-serif;margin:12px 0}
+caption{text-align:left;color:var(--mut);font-size:13px;padding-bottom:6px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.wide{overflow-x:auto}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font:13px/1.4 system-ui,sans-serif}
+.legend{display:flex;gap:16px;margin-bottom:10px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:160px}
+.bars div{display:flex;flex-direction:column-reverse;height:100%}
+.bars span{display:block;border-radius:2px 2px 0 0}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;color:var(--mut);text-align:center;margin-top:4px}
+.chart button{font:inherit;margin-top:10px;padding:4px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--fg);cursor:pointer}
+.spark{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--mut)}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--line);padding:1px 4px;border-radius:3px}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin-top:28px}
+summary{cursor:pointer;font-weight:600}
+a{color:inherit}
+footer{color:var(--mut);font:13px/1.5 system-ui,sans-serif;margin-top:48px}
+</style>
+</head>
+<body>
+<main>
+<h1>Alder Bay Public Library: 2025 usage report</h1>
+<p class="byline">Library Planning Office. Prepared for the Board of Trustees, January 2026.</p>
+
+<p>The five branches recorded 412,600 visits in 2025, up 4.1 percent from 2024. Loans rose faster, by 5.2 percent, and almost all of that growth came from digital loans. The number of active cardholders reached 31,450, the highest since the gate sensors were replaced in 2019.</p>
+
+<div class="tiles">
+  <div class="tile"><b>412,600</b><span>Visits</span></div>
+  <div class="tile"><b>638,200</b><span>Loans</span></div>
+  <div class="tile"><b>31,450</b><span>Active cardholders</span></div>
+  <div class="tile"><b>2.8</b><span>Turnover rate</span></div>
+</div>
+
+<h2>Definitions</h2>
+<table>
+  <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+  <tbody>
+    <tr><td>Visit</td><td>One entry through a branch door, counted by the gate sensors. Re-entries within ten minutes are not counted.</td></tr>
+    <tr><td>Active cardholder</td><td>A person whose library card was used for at least one loan or computer session in the last 12 months.</td></tr>
+    <tr><td>Loan</td><td>One item checked out, physical or digital. A renewal is not a new loan.</td></tr>
+    <tr><td>Renewal</td><td>An extension of the due date of an existing loan.</td></tr>
+    <tr><td>Digital loan</td><td>A loan of an e-book, e-audiobook or streaming title through the library apps.</td></tr>
+    <tr><td>Hold</td><td>A request to borrow an item that is checked out or shelved at another branch.</td></tr>
+    <tr><td>Turnover rate</td><td>Loans in the year divided by the number of items in the collection.</td></tr>
+  </tbody>
+</table>
+
+<h2>Branch use</h2>
+<p>Central remains the busiest branch, but Harbor grew fastest after its Saturday hours were extended in March. Northgate lends the most per visit because its collection is small and in high demand, which shows in its turnover rate.</p>
+<div class="wide"><table>
+  <caption>Table 1. Visits, loans and active cardholders by branch, 2025</caption>
+  <thead><tr><th>Branch</th><th class="n">Visits</th><th class="n">Loans</th><th class="n">Active cardholders</th><th class="n">Turnover rate</th></tr></thead>
+  <tbody>
+    <tr><td>Central</td><td class="n">168,300</td><td class="n">241,900</td><td class="n">12,870</td><td class="n">2.4</td></tr>
+    <tr><td>Harbor</td><td class="n">74,100</td><td class="n">108,600</td><td class="n">5,920</td><td class="n">3.1</td></tr>
+    <tr><td>Northgate</td><td class="n">61,800</td><td class="n">117,300</td><td class="n">5,140</td><td class="n">4.0</td></tr>
+    <tr><td>Millbrook</td><td class="n">58,900</td><td class="n">89,200</td><td class="n">4,310</td><td class="n">2.8</td></tr>
+    <tr><td>Eastside</td><td class="n">49,500</td><td class="n">81,200</td><td class="n">3,210</td><td class="n">2.6</td></tr>
+  </tbody>
+</table></div>
+<p>Requests for items from other library systems, known as <abbr title="Interlibrary loan: an item borrowed from another library system for an Alder Bay cardholder">ILL</abbr>, stayed flat at about 2,300 for the year.</p>
+
+<h2>Loans by month</h2>
+<div class="chart" id="monthly">
+  <div class="legend"><span><i style="background:var(--bar1)"></i>Physical loans</span><span><i style="background:var(--bar2)"></i>Digital loans</span></div>
+  <div class="bars" id="bars"></div>
+  <div class="months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+  <button type="button" id="digital-only">Show digital loans only</button>
+  <div class="spark"><svg width="140" height="28" viewBox="0 0 140 28" aria-label="Holds per month"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0,20 12,18 25,19 38,15 51,14 64,16 77,12 90,11 103,13 116,9 129,8 140,6"/><text x="0" y="27" font-size="8" fill="currentColor">Holds</text></svg><span>Holds placed each month, January to December</span></div>
+</div>
+<script>
+(function () {
+  var physical = [41, 39, 44, 42, 40, 43, 47, 46, 40, 41, 38, 37];
+  var digital = [10, 10, 11, 11, 11, 12, 13, 13, 12, 13, 13, 14];
+  var bars = document.getElementById('bars');
+  var digitalOnly = false;
+  function draw() {
+    bars.innerHTML = '';
+    for (var i = 0; i < 12; i++) {
+      var col = document.createElement('div');
+      var p = document.createElement('span');
+      p.style.height = (digitalOnly ? 0 : physical[i] * 2.4) + 'px';
+      p.style.background = 'var(--bar1)';
+      var d = document.createElement('span');
+      d.style.height = digital[i] * 2.4 + 'px';
+      d.style.background = 'var(--bar2)';
+      col.title = 'Thousand loans: ' + (digitalOnly ? digital[i] : physical[i] + digital[i]);
+      col.appendChild(p);
+      col.appendChild(d);
+      bars.appendChild(col);
+    }
+  }
+  document.getElementById('digital-only').addEventListener('click', function () {
+    digitalOnly = !digitalOnly;
+    this.textContent = digitalOnly ? 'Show all loans' : 'Show digital loans only';
+    draw();
+  });
+  draw();
+})();
+</script>
+<p>Physical loans follow the school year, with a summer peak from the reading challenge. Digital loans grew in every month and ended the year 38 percent above January.</p>
+
+<h2>Busy times</h2>
+<p><strong>Peak hour:</strong> the one-hour window with the most visits on a typical weekday, averaged over the year.</p>
+<p>At Central the peak hour is 3 to 4 p.m., when school lets out. The smaller branches are busiest on Saturday mornings.</p>
+
+<h2>What changed in 2025</h2>
+<p>Three changes stand out. First, digital loans made up 22 percent of all loans, up from 18 percent, and holds on e-audiobooks now wait a median of 19 days. Second, active cardholders under 18 rose by 1,100 after the school card drive, and their visits cluster in the peak hour. Third, renewals fell by 6 percent once automatic renewal began in May, so each loan stayed out longer and the turnover rate for adult fiction dropped slightly.</p>
+<p>ILL requests did not grow, which suggests the new purchasing budget is meeting demand locally. Readers who want the monthly files can <a href="#monthly">visit the chart above</a> or query the <code>loan_count</code> column in the open data extract.</p>
+
+<details>
+  <summary>Method notes</summary>
+  <p>Visits come from door sensors and are adjusted for staff entries. Loans and renewals come from the integrated library system (ILS). A hold placed at one branch and filled at another is counted at the branch where the item was picked up. The turnover rate uses the collection size on December 31.</p>
+</details>
+
+<footer>Synthetic data for demonstration. Alder Bay and its library are fictional.</footer>
+</main>
+</body>
+</html>

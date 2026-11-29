@@ -1,0 +1,2045 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernlight: where does revenue growth come from?</title>
+<style>
+:root{color-scheme:light;--bg:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--sec:#52514e;--muted:#898781;--grid:#e1e0d9;--axis:#c3c2b7;
+--rule:rgba(11,11,11,.10);--gain:#2a78d6;--gain2:#86b6ef;--loss:#e34948;--tot:#6b6a66;--good:#006300;
+--p1:#104281;--p2:#256abf;--p3:#5598e7;--p4:#86b6ef;--pl:#fcfcfb;--hi:#0b0b0b;--h0:#cde2fb;--h1:#9ec5f4;--h2:#6da7ec;--h3:#5598e7;--h4:#2a78d6;--h5:#256abf;--h6:#184f95;--h7:#0d366b;}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--sec:#c3c2b7;--muted:#898781;
+--grid:#2c2c2a;--axis:#383835;--rule:rgba(255,255,255,.10);--gain:#3987e5;--gain2:#1c5cab;--loss:#e66767;--tot:#a3a299;--good:#0ca30c;
+--p1:#9ec5f4;--p2:#5598e7;--p3:#256abf;--p4:#184f95;--pl:#1a1a19;--hi:#f0efec;--h0:#0d366b;--h1:#184f95;--h2:#256abf;--h3:#2a78d6;--h4:#5598e7;--h5:#6da7ec;--h6:#9ec5f4;--h7:#cde2fb;}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--sec:#c3c2b7;--muted:#898781;
+--grid:#2c2c2a;--axis:#383835;--rule:rgba(255,255,255,.10);--gain:#3987e5;--gain2:#1c5cab;--loss:#e66767;--tot:#a3a299;--good:#0ca30c;
+--p1:#9ec5f4;--p2:#5598e7;--p3:#256abf;--p4:#184f95;--pl:#1a1a19;--hi:#f0efec;--h0:#0d366b;--h1:#184f95;--h2:#256abf;--h3:#2a78d6;--h4:#5598e7;--h5:#6da7ec;--h6:#9ec5f4;--h7:#cde2fb;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1040px;margin:0 auto;padding:clamp(28px,6vw,64px) clamp(16px,4vw,32px) 80px}
+.serif,h1,h2{font-family:"Iowan Old Style","Charter","Palatino Linotype",Georgia,serif}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.12;font-weight:600;letter-spacing:-.015em;margin:10px 0 0;text-wrap:balance;max-width:26ch}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+.meta{font-size:13px;color:var(--sec);display:flex;flex-wrap:wrap;gap:4px 18px;letter-spacing:.01em}
+.meta b{color:var(--ink);font-weight:600}
+.answer{margin:26px 0 20px;padding:22px clamp(16px,3vw,28px);background:var(--surface);border:1px solid var(--rule);border-radius:12px}
+.answer ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.answer li{padding-left:22px;position:relative;font-size:17px;line-height:1.5;max-width:74ch}
+.answer li:before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;border-radius:3px;background:var(--gain)}
+.answer li:nth-child(2):before{background:var(--gain2)}.answer li:nth-child(3):before{background:var(--tot)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 8px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .k{font-size:12.5px;color:var(--sec);letter-spacing:.02em}
+.tile .v{font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .d{font-size:13px;color:var(--sec);font-variant-numeric:tabular-nums}
+.tile .d b{color:var(--good);font-weight:600}
+.tile svg{display:block;margin-top:8px;width:100%;height:30px}
+.spark{fill:none;stroke:var(--gain);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sparkfill{fill:var(--gain);opacity:.10;stroke:none}
+.sparkdot{fill:var(--gain);stroke:var(--surface);stroke-width:2}
+.gauge-t{stroke:var(--grid);stroke-width:6;stroke-linecap:round}.gauge-b{stroke:var(--gain);stroke-width:6;stroke-linecap:round}.gauge-m{stroke:var(--ink);stroke-width:2}
+section{margin-top:56px}
+section>p.lead{color:var(--sec);margin-bottom:18px}
+figure{margin:18px 0 0;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px clamp(12px,2.4vw,24px) 14px}
+.ftitle{font-size:14px;font-weight:600;letter-spacing:.005em}
+.funit{font-size:12.5px;color:var(--sec);margin-bottom:8px}
+figcaption{font-size:13.5px;color:var(--sec);margin-top:8px;max-width:78ch;line-height:1.5}
+figure svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;fill:var(--sec)}
+svg .n{display:none}
+.gl{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--axis);stroke-width:1}
+.t-ink{fill:var(--ink)!important}.t-b{font-weight:600}
+.bar-up{fill:var(--gain)}.bar-new{fill:var(--gain2)}.bar-dn{fill:var(--loss)}.bar-tot{fill:var(--tot)}.bar-muted{fill:var(--axis)}
+.conn{stroke:var(--sec);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.hit{fill:transparent}
+.cross{stroke:var(--ink);stroke-width:1;opacity:0}.col:hover .cross,.col:focus .cross{opacity:.5}
+.col:focus{outline:none}
+.a1{fill:var(--p1)}.a2{fill:var(--p2)}.a3{fill:var(--p3)}.a4{fill:var(--p4)}
+.area{stroke:var(--surface);stroke-width:1.5}
+.callout{fill:var(--ink)}
+.pill{fill:var(--bg);stroke:var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.two figure,.two .tbl{margin-top:18px}
+.tbl{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px clamp(12px,2.4vw,20px) 12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.4}
+caption{text-align:left;font-size:13.5px;color:var(--sec);padding:0 0 10px;caption-side:top}
+caption b{color:var(--ink);font-weight:600}
+th,td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:12.5px;font-weight:600;color:var(--sec);letter-spacing:.01em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cue{display:none;font-size:12px;color:var(--sec);margin-top:6px}
+.cell{display:inline-block;min-width:150px}
+.share{display:flex;align-items:center;gap:8px;justify-content:flex-end}.share i{display:block;height:8px;border-radius:2px;background:var(--gain);min-width:2px}
+.heat{border-collapse:separate;border-spacing:2px;font-size:13px;width:100%;min-width:620px}
+.heat th{border:0;text-align:center;padding:2px 0 6px;font-weight:500}
+.heat th.rl,.heat td.rl{text-align:left;white-space:nowrap;padding:3px 10px 3px 0;border:0;position:sticky;left:0;background:var(--surface);z-index:1}
+.heat td{border:0;text-align:center;padding:7px 0;border-radius:4px;font-variant-numeric:tabular-nums;font-weight:500;color:var(--hi)}
+.heat td.rl{font-weight:500;color:var(--ink);border-radius:0}
+.heat td.rl small{color:var(--sec);font-weight:400;margin-left:4px}
+.heat td.e{background:none}
+.heat th.rl,.heat td.rl{width:150px}
+.heat tr:last-child td{border:0}
+.s0,.s1,.s2{color:#0b0b0b!important}.s3,.s4,.s5,.s6,.s7{color:#fff!important}
+:root[data-theme=dark] .s0,:root[data-theme=dark] .s1,:root[data-theme=dark] .s2,:root[data-theme=dark] .s3{color:#fff!important}
+:root[data-theme=dark] .s4,:root[data-theme=dark] .s5,:root[data-theme=dark] .s6,:root[data-theme=dark] .s7{color:#0b0b0b!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .s0,:root:not([data-theme=light]) .s1,:root:not([data-theme=light]) .s2,:root:not([data-theme=light]) .s3{color:#fff!important}
+:root:not([data-theme=light]) .s4,:root:not([data-theme=light]) .s5,:root:not([data-theme=light]) .s6,:root:not([data-theme=light]) .s7{color:#0b0b0b!important}}
+.s0{background:var(--h0)}.s1{background:var(--h1)}.s2{background:var(--h2)}.s3{background:var(--h3)}.s4{background:var(--h4)}.s5{background:var(--h5)}.s6{background:var(--h6)}.s7{background:var(--h7)}
+.hkey{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sec);margin-top:10px}.hkey span.sw{display:flex;gap:2px}.hkey i{display:block;width:22px;height:10px;border-radius:2px}
+details{margin-top:48px;border-top:1px solid var(--rule);padding-top:14px}summary{cursor:pointer;font-weight:600;font-size:15px}
+footer{margin-top:40px;font-size:12.5px;color:var(--sec)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font:13px/1.45 system-ui,sans-serif;padding:7px 10px;border-radius:8px;max-width:240px;opacity:0;transition:opacity .08s;font-variant-numeric:tabular-nums;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#tip b{font-weight:600}
+@media (max-width:760px){
+ .tiles{grid-template-columns:1fr 1fr;gap:10px}.tile .v{font-size:26px}.tile{padding:14px 14px 12px}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .hm{display:none}.share i{display:none}
+ .heat th.rl,.heat td.rl{width:96px}.heat td.rl small{display:none}.heat{min-width:480px}
+ svg .w{display:none}svg .n{display:inline}
+ figure svg.w,figure svg.n{}
+ .cue{display:block}
+ .answer li{font-size:16px}
+ th,td{padding:7px 6px}table{font-size:13.5px}
+}
+@media (min-width:761px){svg.n{display:none}}
+@media (max-width:760px){svg.w{display:none}svg.n{display:block}}
+</style><!-- make-editable:start --><style id="me-style">
+/* make-editable. The first block styles the report itself; the rest styles the layer's own controls,
+   which live in a shadow root so the report's CSS and this CSS never touch each other. */
+
+#me-host{all:initial!important;position:fixed!important;inset:0!important;display:block!important;pointer-events:none!important;z-index:2147483000!important}
+html[data-me-invert]{filter:invert(1) hue-rotate(180deg)}
+html[data-me-invert] :is(img,video),html[data-me-invert] #me-host{filter:invert(1) hue-rotate(180deg)!important}
+me-term{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:.2em;text-decoration-skip-ink:none;cursor:help}
+me-term:focus{outline:none}
+me-term:focus-visible{outline:2px solid currentColor;outline-offset:1px;border-radius:2px}
+html[data-me-edit] [data-me-editing]{outline:2px solid #d63384;outline-offset:3px;border-radius:2px}
+html[data-me-edit] body :is(p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,figcaption,caption,blockquote){cursor:text}
+::highlight(me-highlight){background-color:#ffe17b;color:#211c10}
+::highlight(me-comment){background-color:rgba(214,51,132,.14);text-decoration:underline 2px rgba(214,51,132,.75)}
+::highlight(me-focus){background-color:rgba(214,51,132,.38)}
+@media print{#me-host{display:none!important}me-term{text-decoration:none}}
+
+/* ---------- controls (inside the shadow root; every rule is scoped to .me-ui) ---------- */
+.me-ui{--bg:#fffefa;--fg:#292925;--mut:#6b6b64;--line:#dcdcd2;--hov:#efeee8;--you:#b83270;--ai:#217b60;--other:#6b6b64;--err:#b3261e;--shadow:0 6px 24px rgba(0,0,0,.14);
+ font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased}
+.me-ui.dark{--bg:#242622;--fg:#e6e5de;--mut:#a7a89f;--line:#3d3f3a;--hov:#30322d;--you:#ee94bc;--ai:#7bc5a8;--other:#b1b2a9;--err:#f2a39c;--shadow:0 6px 24px rgba(0,0,0,.55)}
+.me-ui *{box-sizing:border-box}
+.me-ui [hidden]{display:none!important}
+.me-ui button{-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;background:none;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.me-ui button:hover{background:var(--hov)}
+.me-ui button:focus-visible,.me-ui .md-input:focus-visible{outline:2px solid var(--mut);outline-offset:1px}
+.me-ui svg{width:16px;height:16px;flex:none}
+.me-ui .bar{z-index:2;position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);pointer-events:auto}
+.me-ui .bar button{border-radius:999px}
+.me-ui .bar .edit[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.me-ui .bar .count{font-variant-numeric:tabular-nums;color:var(--mut)}
+.me-ui .status{padding:0 6px 0 10px;color:var(--mut);max-width:min(46vw,360px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-ui .status:empty{display:none}
+.me-ui .status.error{color:var(--err);white-space:normal;max-width:min(60vw,360px)}
+.me-ui .reload{font-weight:600}
+.me-ui .sel{z-index:3;position:absolute;display:flex;gap:1px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);pointer-events:auto}
+.me-ui .sel kbd{font:inherit;font-weight:700;color:var(--mut)}
+.me-ui .tip{z-index:3;position:absolute;max-width:min(360px,calc(100vw - 16px));padding:9px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);pointer-events:none;overflow-wrap:break-word}
+.me-ui .tip b{display:block;margin-bottom:2px}
+.me-ui .panel{z-index:1;position:absolute;top:0;right:0;bottom:0;width:min(400px,100vw);display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);box-shadow:var(--shadow);pointer-events:auto}
+.me-ui .panel header{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 10px;border-bottom:1px solid var(--line)}
+.me-ui .tabs{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto}
+.me-ui .tabs button{color:var(--mut)}
+.me-ui .tabs button[aria-pressed=true]{color:var(--fg);background:var(--hov);font-weight:600}
+.me-ui .list{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px 12px 72px}
+.me-ui .empty{color:var(--mut);padding:24px 4px}
+.me-ui .card{border:1px solid var(--line);border-left:3px solid var(--ac,var(--other));border-radius:6px;padding:10px 12px;margin-bottom:10px;background:var(--bg)}
+.me-ui .card.resolved{opacity:.72}
+.me-ui .card .head{display:flex;gap:8px;align-items:center;min-height:24px}
+.me-ui .card .head .when{margin-left:auto}
+.me-ui .card .del{padding:4px;margin:-2px -6px -2px 0;color:var(--mut);font-size:12px;opacity:0}
+.me-ui .card:is(:hover,:focus-within) .del,.me-ui .card .del.armed{opacity:1}
+.me-ui .card .del:hover,.me-ui .card .del.armed{color:var(--err)}
+.me-ui .card .del svg{width:15px;height:15px}
+.me-ui .who{font-weight:600}
+.me-ui .when{color:var(--mut);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.me-ui .q{display:block;margin:8px 0;padding:0 0 0 8px;border-left:2px solid var(--line);color:var(--mut);font:italic 13px/1.5 Georgia,"Times New Roman",serif;cursor:pointer;max-height:6em;overflow:hidden}
+.me-ui .q:hover{color:var(--fg)}
+.me-ui .lost{color:var(--mut);font-size:11px}
+.me-ui .text{margin:6px 0 0;overflow-wrap:anywhere}
+.me-ui .reply{margin-top:10px;padding-left:10px;border-left:2px solid var(--ac,var(--other))}
+.me-ui .acts{display:flex;gap:2px;flex-wrap:wrap;margin:8px 0 0 -10px}
+.me-ui .acts button{color:var(--mut);font-size:12px;padding:4px 10px}
+.me-ui .acts button:hover{color:var(--fg)}
+.me-ui .composer .md-input{display:block;min-height:72px;max-height:40vh;overflow:auto;margin-top:8px;padding:7px 9px;color:var(--fg);background:var(--bg);border:1px solid var(--mut);border-radius:5px}
+.me-ui .composer .acts{justify-content:flex-start}
+.me-ui .composer .save{color:var(--fg);font-weight:600}
+.me-ui .gut{z-index:0;position:absolute;display:flex;flex-direction:column;gap:2px;padding:1px;background:var(--bg);border:1px solid var(--line);border-radius:4px;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.me-ui .gut.across{flex-direction:row}
+.me-ui .gut button{padding:6px;border-radius:3px;color:var(--mut)}
+.me-ui .gut button:is(:hover,:focus-visible){color:var(--fg)}
+.me-ui .gut .g-d:is(:hover,:focus-visible){color:var(--err)}
+.me-ui .gut svg{width:15px;height:15px}
+.me-ui .gbox{z-index:0;position:absolute;border:1.5px solid var(--you);border-radius:4px;pointer-events:none}
+.me-ui .gbox.del{border-color:var(--err);background:rgba(179,38,30,.06)}
+.me-ui.presenting :is(.bar,.gut,.gbox,.sel,.panel){display:none!important}
+@media (hover:none){.me-ui .card .del{opacity:1}}
+@media (max-width:600px){.me-ui .panel{border-left:0}.me-ui .status{max-width:38vw}}
+</style><script id="me-script" data-config="{&quot;definitions&quot;: true, &quot;glossary&quot;: {&quot;NRR&quot;: &quot;Net revenue retention: MRR today from the customers who were paying twelve months ago, divided by what those same customers paid then.&quot;, &quot;ARR&quot;: &quot;Annual recurring revenue: MRR multiplied by twelve.&quot;, &quot;Lorenz curve&quot;: &quot;A curve of cumulative share of revenue against cumulative share of customers, sorted from smallest to largest. The further it bows below the diagonal, the more concentrated the revenue.&quot;, &quot;Seat&quot;: &quot;One licensed user slot on a plan. A customer pays the plan price per seat per month.&quot;, &quot;Logo&quot;: &quot;A customer account, counted once however much it pays.&quot;}}">
+/* md-input: a small Markdown comment box with no dependencies, shared by make-editable and the editors.
+   What you type renders as you type: "- " or "* " starts a bullet, "1. " a numbered item, Return continues the list,
+   Return on an empty item ends it, Tab and Shift+Tab indent and outdent, Backspace at the start of an item turns it
+   back into text, and **bold**, *italic*, `code` and [text](url) render inline. value() returns Markdown text.
+   MdInput.render(md) turns stored Markdown into safe HTML for display. */
+window.MdInput = window.MdInput || (() => {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const safeUrl = u => !/^[a-z][a-z\d+.-]*:/i.test(u) || /^(https?|mailto):/i.test(u);
+  const ALNUM = /[\p{L}\p{N}]/u;
+
+  // ---------- Markdown to HTML ----------
+  const ITEM = /^( *)([-*+]|\d{1,9}[.)])(?: +(.*))?$/;
+  const BLOCK_START = /^ {0,3}(#{1,6} |>|```|~~~)/;
+  function emphasis(s, i) {
+    const c = s[i], n = s[i + 1] === c ? 2 : 1, d = c.repeat(n);
+    if (!s[i + n] || /\s/.test(s[i + n]) || (c === '_' && ALNUM.test(s[i - 1] || ''))) return null;
+    for (let j = i + n + 1; j < s.length; j++) {
+      if (s[j] === '\\') { j++; continue; }
+      if (s.startsWith(d, j) && s[j + n] !== c && s[j - 1] !== c && !/\s/.test(s[j - 1]) && !(c === '_' && ALNUM.test(s[j + n] || ''))) {
+        const tag = n === 2 ? 'strong' : 'em';
+        return [`<${tag}>${inline(s.slice(i + n, j))}</${tag}>`, j + n];
+      }
+    }
+    return null;
+  }
+  function inline(s) {
+    let out = '';
+    for (let i = 0, m; i < s.length;) {
+      const c = s[i], rest = s.slice(i);
+      if (c === '\\' && /[!-/:-@[-`{-~]/.test(s[i + 1] || '')) { out += esc(s[i + 1]); i += 2; continue; }
+      if (c === '\n') { out += '<br>'; i++; continue; }
+      if (c === '`' && (m = rest.match(/^(`+)([^]*?[^`])\1(?!`)/))) { out += `<code>${esc(m[2].replace(/^ ([^]*) $/, '$1'))}</code>`; i += m[0].length; continue; }
+      if (c === '[' && (m = rest.match(/^\[((?:\\.|[^\\\]\n])+)\]\(([^()\s]+)\)/)) && safeUrl(m[2])) {
+        out += `<a href="${esc(m[2])}" target="_blank" rel="noopener noreferrer">${inline(m[1])}</a>`; i += m[0].length; continue;
+      }
+      if ((c === '*' || c === '_') && (m = emphasis(s, i))) { out += m[0]; i = m[1]; continue; }
+      out += esc(c); i++;
+    }
+    return out;
+  }
+  function listHtml(lines, i) {
+    const first = lines[i].match(ITEM), ordered = /\d/.test(first[2]), start = parseInt(first[2], 10);
+    const items = [];
+    let body = null, width = 0, blank = false;
+    for (; i < lines.length; i++) {
+      const line = lines[i], m = line.match(ITEM), indent = line.match(/^ */)[0].length;
+      if (m && (!body || indent < width)) {
+        if (/\d/.test(m[2]) !== ordered) break;
+        body = [m[3] || ''];
+        items.push(body);
+        const gap = m[3] ? line.slice(indent + m[2].length).match(/^ +/)[0].length : 1;
+        width = indent + m[2].length + (gap > 4 ? 1 : gap);
+        blank = false;
+      } else if (!line.trim()) { blank = true; body.push(''); }
+      else if (indent >= width) { body.push(line.slice(width)); blank = false; }
+      else if (!blank && !ITEM.test(line) && !BLOCK_START.test(line)) body.push(line.trim());
+      else break;
+    }
+    const html = items.map(b => {
+      while (b.length && !b[b.length - 1].trim()) b.pop();
+      let k = 0;
+      const text = [];
+      for (; k < b.length && !ITEM.test(b[k]) && !BLOCK_START.test(b[k]); k++) if (b[k].trim()) text.push(b[k].trim());
+      return `<li>${inline(text.join('\n'))}${blocksHtml(b.slice(k))}</li>`;
+    }).join('');
+    const tag = ordered ? 'ol' : 'ul';
+    return [`<${tag}${ordered && start !== 1 ? ` start="${start}"` : ''}>${html}</${tag}>`, i];
+  }
+  function blocksHtml(lines) {
+    let out = '', para = [], m;
+    const flush = () => { if (para.length) out += `<p>${inline(para.join('\n'))}</p>`; para = []; };
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.trim()) { flush(); continue; }
+      if ((m = line.match(/^ {0,3}(`{3,}|~{3,})/))) {
+        flush();
+        const body = [];
+        for (i++; i < lines.length && !lines[i].trimStart().startsWith(m[1]); i++) body.push(lines[i]);
+        out += `<pre><code>${esc(body.join('\n'))}</code></pre>`;
+      } else if ((m = line.match(/^ {0,3}(#{1,6}) +(.*?)(?: +#+)? *$/))) {
+        flush();
+        out += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`;
+      } else if (/^ {0,3}>/.test(line)) {
+        flush();
+        const body = [];
+        for (; i < lines.length && /^ {0,3}>/.test(lines[i]); i++) body.push(lines[i].replace(/^ {0,3}> ?/, ''));
+        i--;
+        out += `<blockquote>${blocksHtml(body)}</blockquote>`;
+      } else if ((m = line.match(ITEM)) && (m[3] || !para.length)) {
+        flush();
+        const [html, next] = listHtml(lines, i);
+        out += html;
+        i = next - 1;
+      } else para.push(line.trim());
+    }
+    flush();
+    return out;
+  }
+  const render = md => blocksHtml(String(md || '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n'));
+
+  // ---------- editor DOM to Markdown ----------
+  const BLOCKS = new Set(['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'pre', 'blockquote']);
+  const isList = n => n?.nodeType === 1 && (n.localName === 'ul' || n.localName === 'ol');
+  const isBlock = n => n?.nodeType === 1 && BLOCKS.has(n.localName);
+  const escText = t => t.replace(/_/g, (u, k) => ALNUM.test(t[k - 1] || '') && ALNUM.test(t[k + 1] || '') ? u : '\\_')
+    .replace(/[\\*`]/g, '\\$&').replace(/\](?=\()/g, '\\]').replace(/<(?=[a-z/!?])/gi, '\\<');
+  const escStart = t => t.split('\n').map(l => l.replace(/^(\s*)(?:([-+>]|#{1,6})|(\d+)([.)]))(?=\s|$)/,
+    (_, sp, mark, num, dot) => num ? `${sp}${num}\\${dot}` : `${sp}\\${mark}`)).join('\n');
+  const wrap = (d, s) => { const m = s.match(/^(\s*)([^]*?)(\s*)$/); return m[2] ? m[1] + d + m[2] + d + m[3] : s; };
+  function codeSpan(t) {
+    const fence = '`'.repeat(Math.max(0, ...(t.match(/`+/g) || []).map(x => x.length)) + 1);
+    const pad = /^`|`$/.test(t) ? ' ' : '';
+    return fence + pad + t + pad + fence;
+  }
+  function inlineMd(nodes) {
+    let s = '';
+    for (const n of nodes) {
+      if (n.nodeType === 3) { s += escText(n.data.replace(/\u200b/g, '').replace(/\u00a0/g, ' ')); continue; }
+      if (n.nodeType !== 1) continue;
+      const tag = n.localName;
+      if (tag === 'br') s += '\n';
+      else if (tag === 'code') s += codeSpan(n.textContent);
+      else {
+        const inner = inlineMd(n.childNodes);
+        if (tag === 'a' && n.getAttribute('href')) s += `[${inner}](${n.getAttribute('href').replace(/[()\s]/g, encodeURIComponent)})`;
+        else if (tag === 'strong' || tag === 'b') s += wrap('**', inner);
+        else if (tag === 'em' || tag === 'i') s += wrap('*', inner);
+        else s += inner;
+      }
+    }
+    return s;
+  }
+  function partsMd(parent) {
+    const parts = [];
+    let inl = [];
+    const flush = () => { const t = inlineMd(inl).replace(/\n+$/, ''); if (t.trim()) parts.push(escStart(t)); inl = []; };
+    for (const n of parent.childNodes) {
+      if (!isBlock(n)) { inl.push(n); continue; }
+      flush();
+      const md = blockMd(n);
+      if (md.trim()) parts.push(md);
+    }
+    flush();
+    return parts;
+  }
+  function listMd(list) {
+    const ordered = list.localName === 'ol';
+    let n = parseInt(list.getAttribute('start'), 10) || 1;
+    const out = [];
+    for (const li of list.children) {
+      const body = partsMd(li).join('\n');
+      if (!body.trim()) continue;
+      const marker = ordered ? `${n++}. ` : '- ', pad = ' '.repeat(marker.length);
+      out.push(body.split('\n').map((l, k) => k ? (l ? pad + l : '') : (marker + l).trimEnd()).join('\n'));
+    }
+    return out.join('\n');
+  }
+  function blockMd(el) {
+    const tag = el.localName;
+    if (tag === 'ul' || tag === 'ol') return listMd(el);
+    if (tag === 'pre') {
+      const t = el.textContent.replace(/\n$/, ''), fence = t.includes('```') ? '~~~' : '```';
+      return `${fence}\n${t}\n${fence}`;
+    }
+    if (tag === 'blockquote') return partsMd(el).join('\n\n').split('\n').map(l => l ? '> ' + l : '>').join('\n');
+    if (/^h\d$/.test(tag)) return '#'.repeat(+tag[1]) + ' ' + inlineMd(el.childNodes).replace(/\s+/g, ' ').trim();
+    return partsMd(el).join(tag === 'li' ? '\n' : '\n\n');
+  }
+  const toMarkdown = el => partsMd(el).join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
+
+  // ---------- the editor ----------
+  const CSS = `.md-input{white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text;position:relative}
+.md-input.is-empty::before{content:attr(data-placeholder);position:absolute;pointer-events:none;opacity:.55}
+.md-text>:first-child{margin-top:0}.md-text>:last-child{margin-bottom:0}
+.md-text :is(p,ul,ol,pre,blockquote,h1,h2,h3,h4,h5,h6){margin:0 0 .5em}
+.md-text :is(ul,ol){padding-left:1.6em}.md-text li>:is(ul,ol){margin:0}.md-text li{margin:0;display:list-item}
+.md-text ul{list-style:disc}.md-text ul ul{list-style:circle}.md-text ul ul ul{list-style:square}.md-text ol{list-style:decimal}
+.md-text code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(127,127,127,.16);border-radius:3px;padding:.05em .3em}
+.md-text pre{white-space:pre-wrap;background:rgba(127,127,127,.12);padding:.5em .7em;border-radius:4px}.md-text pre code{background:none;padding:0}
+.md-text a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.md-text blockquote{margin-left:0;padding-left:.8em;border-left:2px solid rgba(127,127,127,.45)}
+.md-text :is(h1,h2,h3,h4,h5,h6){font-size:1.05em;font-weight:650}.md-text strong{font-weight:650}`;
+  function addStyle(root) {
+    if (root.nodeType !== 9 && root.nodeType !== 11) return;
+    const target = root.nodeType === 9 ? root.head : root;
+    if (target.querySelector('style[data-md-input]')) return;
+    const s = document.createElement('style');
+    s.dataset.mdInput = '';
+    s.textContent = CSS;
+    target.append(s);
+  }
+
+  const HOLDERS = new Set(['p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'pre', 'div']);
+  const ROOT_OK = new Set(['p', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'pre', 'blockquote']);
+  const indexOf = n => Array.prototype.indexOf.call(n.parentNode.childNodes, n);
+  const inlineNodes = h => { const out = []; for (const n of h.childNodes) { if (isList(n)) break; out.push(n); } return out; };
+  const hasInline = h => inlineNodes(h).some(n => n.nodeType === 3 ? n.length > 0 : n.localName !== 'md-caret');
+
+  function mount(host, {value = '', placeholder = '', label = 'Comment', onInput = () => {}} = {}) {
+    const el = document.createElement('div');
+    el.className = 'md-input md-text';
+    el.contentEditable = 'true';
+    el.setAttribute('role', 'textbox');
+    el.setAttribute('aria-multiline', 'true');
+    el.setAttribute('aria-label', label);
+    el.dataset.placeholder = placeholder;
+    host.append(el);
+    addStyle(el.getRootNode());
+    let undo = [], redo = [], last = null, lastKind = '', lastAt = 0, composing = false, exitFrom = null, initial = value, initialHtml = '';
+
+    // Selection, also inside a shadow root (Chrome: root.getSelection; Safari and Firefox: getComposedRanges).
+    const selection = () => { const r = el.getRootNode(); return r.getSelection ? r.getSelection() : document.getSelection(); };
+    function range() {
+      const s = selection(), root = el.getRootNode();
+      if (!s || !s.rangeCount) return null;
+      let r = s.getRangeAt(0);
+      if (root.nodeType !== 9 && !root.getSelection && s.getComposedRanges) {
+        let rs;
+        try { rs = s.getComposedRanges({shadowRoots: [root]}); } catch { rs = s.getComposedRanges(root); }
+        if (!rs[0]) return null;
+        r = document.createRange();
+        r.setStart(rs[0].startContainer, rs[0].startOffset);
+        r.setEnd(rs[0].endContainer, rs[0].endOffset);
+      }
+      return el.contains(r.startContainer) && el.contains(r.endContainer) ? r : null;
+    }
+    const select = (n, o, n2 = n, o2 = o) => selection().setBaseAndExtent(n, o, n2, o2);
+    function caretAtEnd(node) {
+      const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      let t = null;
+      for (let n; (n = w.nextNode());) t = n;
+      if (t) select(t, t.length); else select(holderOf(node.querySelector('br')) || node, 0);
+    }
+    function holderOf(node) {
+      for (let n = node; n && n !== el; n = n.parentNode) if (n.nodeType === 1 && HOLDERS.has(n.localName)) return n;
+      return null;
+    }
+    function textBefore(h, r) {
+      const t = document.createRange();
+      t.setStart(h, 0);
+      t.setEnd(r.startContainer, r.startOffset);
+      return t;
+    }
+    const atStart = (h, r) => { const t = textBefore(h, r); return !t.toString().replace(/\u200b/g, '') && !t.cloneContents().querySelector('br,img'); };
+
+    // Caret as a position in the text, for undo snapshots: characters, line breaks and block starts each count one.
+    function offsetOf(node, off) {
+      const r = document.createRange();
+      r.setStart(el, 0);
+      r.setEnd(node, off);
+      const f = r.cloneContents();
+      let n = 0;
+      const w = document.createTreeWalker(f, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      for (let x; (x = w.nextNode());) n += x.nodeType === 3 ? x.length : x.localName === 'br' || HOLDERS.has(x.localName) ? 1 : 0;
+      return n;
+    }
+    function pointAt(pos) {
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      let at = [el, 0];
+      for (let x; (x = w.nextNode());) {
+        if (x.nodeType === 3) { if (pos <= x.length) return [x, pos]; pos -= x.length; at = [x, x.length]; }
+        else if (x.localName === 'br') { if (pos === 0) return [x.parentNode, indexOf(x)]; pos -= 1; at = [x.parentNode, indexOf(x) + 1]; }
+        else if (HOLDERS.has(x.localName)) { pos -= 1; if (pos <= 0) return [x, 0]; }
+      }
+      return at;
+    }
+    function snapshot() {
+      const r = range();
+      return {html: el.innerHTML, a: r ? offsetOf(r.startContainer, r.startOffset) : 0, b: r ? offsetOf(r.endContainer, r.endOffset) : 0};
+    }
+    function restore(s) {
+      el.innerHTML = s.html;
+      const [n1, o1] = pointAt(s.a), [n2, o2] = pointAt(s.b);
+      select(n1, o1, n2, o2);
+      changed();
+    }
+    function record(kind) {
+      const now = Date.now(), snap = snapshot();
+      if (snap.html !== last.html) {
+        if (!(kind === 'type' && lastKind === 'type' && now - lastAt < 1000)) { undo.push(last); if (undo.length > 200) undo.shift(); }
+        redo = [];
+        lastKind = kind;
+        lastAt = now;
+      }
+      last = snap;
+    }
+    function step(from, to) {
+      if (!from.length) return;
+      to.push(snapshot());
+      last = from.pop();
+      lastKind = '';
+      restore(last);
+    }
+
+    // Structure: blocks at the top, li inside lists, one list per run, a <br> in every empty block.
+    function needsTidy() {
+      for (const n of el.childNodes) if (!(n.nodeType === 1 && ROOT_OK.has(n.localName))) return true;
+      if (el.querySelector('span,font,div') || !el.firstChild) return true;
+      for (const l of el.querySelectorAll('ul,ol')) {
+        if (!l.firstElementChild || [...l.childNodes].some(c => c.localName !== 'li')) return true;
+        if (l.nextSibling?.localName === l.localName) return true;
+      }
+      for (const h of el.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,pre')) if (!hasInline(h)) return true;
+      return false;
+    }
+    function tidy() {
+      el.querySelectorAll('span,font').forEach(s => s.replaceWith(...s.childNodes));
+      el.querySelectorAll('div').forEach(d => {
+        if ([...d.childNodes].some(isBlock)) d.replaceWith(...d.childNodes);
+        else { const p = document.createElement('p'); p.append(...d.childNodes); d.replaceWith(p); }
+      });
+      let run = null;
+      for (const n of [...el.childNodes]) {
+        if (n.nodeType === 1 && ROOT_OK.has(n.localName)) { run = null; continue; }
+        if (n.nodeType === 3 && !n.length) { n.remove(); continue; }
+        if (!run) { run = document.createElement('p'); n.before(run); }
+        run.append(n);
+      }
+      for (const l of el.querySelectorAll('ul,ol')) {
+        for (const c of [...l.childNodes]) {
+          if (c.localName === 'li') continue;
+          const prev = c.previousElementSibling;
+          if (isList(c) && prev?.localName === 'li') prev.append(c);
+          else if (c.nodeType === 3 && !c.data.trim()) c.remove();
+          else { const li = document.createElement('li'); c.replaceWith(li); li.append(c); }
+        }
+      }
+      for (const l of [...el.querySelectorAll('ul,ol')].reverse()) {
+        while (l.nextSibling?.localName === l.localName) { const next = l.nextSibling; l.append(...next.childNodes); next.remove(); }
+        if (!l.firstElementChild) l.remove();
+      }
+      for (const h of el.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,pre')) {
+        if (hasInline(h)) continue;
+        const br = document.createElement('br');
+        const after = inlineNodes(h).pop();
+        if (after) after.after(br); else h.prepend(br);
+      }
+      if (!el.firstChild) el.innerHTML = '<p><br></p>';
+    }
+    function withCaret(fn) {
+      const r = range();
+      let mark = null;
+      if (r) {
+        mark = document.createElement('md-caret');
+        const c = r.cloneRange();
+        c.collapse(true);
+        c.insertNode(mark);
+      }
+      fn(mark);
+      tidy();
+      if (!mark?.isConnected) return;
+      const prev = mark.previousSibling, next = mark.nextSibling, parent = mark.parentNode, at = indexOf(mark);
+      mark.remove();
+      if (prev?.nodeType === 3) {
+        const k = prev.length;
+        if (next?.nodeType === 3) { prev.appendData(next.data); next.remove(); }
+        select(prev, k);
+      } else if (next?.nodeType === 3) select(next, 0);
+      else select(parent, at);
+    }
+    const fill = h => { if (!hasInline(h)) h.prepend(document.createElement('br')); };
+
+    // List operations.
+    function toParagraph(li) {
+      const list = li.parentNode, items = [...list.children], rest = items.slice(items.indexOf(li) + 1);
+      const p = document.createElement('p'), nested = [];
+      for (const n of [...li.childNodes]) (isList(n) ? nested.push(n) : p.append(n));
+      const tail = [];
+      if (rest.length) {
+        const more = document.createElement(list.localName);
+        if (list.localName === 'ol') more.setAttribute('start', (parseInt(list.getAttribute('start'), 10) || 1) + items.indexOf(li) + 1);
+        more.append(...rest);
+        tail.push(more);
+      }
+      list.after(p, ...nested, ...tail);
+      li.remove();
+      if (!list.children.length) list.remove();
+      fill(p);
+    }
+    function outdent(li) {
+      const list = li.parentNode, parent = list.parentNode;
+      if (parent?.localName !== 'li') return toParagraph(li);
+      const rest = [...list.children].slice([...list.children].indexOf(li) + 1);
+      if (rest.length) { const sub = document.createElement(list.localName); sub.append(...rest); li.append(sub); }
+      parent.after(li);
+      if (!list.children.length) list.remove();
+    }
+    function indent(li) {
+      const prev = li.previousElementSibling, tag = li.parentNode.localName;
+      if (!prev) return;
+      let sub = prev.lastElementChild;
+      if (sub?.localName !== tag) { sub = document.createElement(tag); prev.append(sub); }
+      sub.append(li);
+    }
+    function split(h, r, tag) {
+      const tail = document.createRange();
+      tail.setStart(r.startContainer, r.startOffset);
+      const nested = h.localName === 'li' ? [...h.childNodes].find(isList) : null;
+      if (nested) tail.setEndBefore(nested); else tail.setEnd(h, h.childNodes.length);
+      const nh = document.createElement(tag);
+      nh.append(tail.extractContents());
+      for (let n = nested; n;) { const next = n.nextSibling; nh.append(n); n = next; }
+      h.after(nh);
+      for (const x of [h, nh]) {
+        const nodes = inlineNodes(x);
+        if (!nodes.some(n => n.nodeType === 3 ? n.data.replace(/\u200b/g, '') : n.localName !== 'br')) nodes.forEach(n => n.remove());
+        fill(x);
+      }
+      return nh;
+    }
+    const emptyItem = li => !inlineNodes(li).some(n => n.nodeType === 3 ? n.data.replace(/\u200b/g, '').trim() : n.localName !== 'br');
+
+    function enter() {
+      let r = range();
+      if (!r) return;
+      if (!r.collapsed) { r.deleteContents(); r = range(); }
+      const h = holderOf(r.startContainer);
+      if (!h) return;
+      if (h.localName === 'pre') { insertText('\n'); return; }
+      if (h.localName === 'li' && emptyItem(h)) return withCaret(() => outdent(h));
+      if (h.localName === 'p' && h.parentNode.localName === 'blockquote' && !h.textContent.trim()) {
+        return withCaret(() => { const q = h.parentNode; q.after(h); if (!q.children.length) q.remove(); });
+      }
+      const atEnd = (() => { const t = document.createRange(); t.setStart(r.endContainer, r.endOffset); t.setEnd(h, h.childNodes.length); return !t.toString(); })();
+      const nh = split(h, r, /^h\d$/.test(h.localName) && atEnd ? 'p' : h.localName === 'div' ? 'p' : h.localName);
+      tidy();
+      select(nh, 0);
+      exitFrom = null;
+    }
+    function backspace() {
+      const r = range();
+      if (!r || !r.collapsed) return false;
+      const h = holderOf(r.startContainer);
+      if (!h || !atStart(h, r)) return false;
+      if (h.localName === 'li') { withCaret(() => outdent(h)); return true; }
+      if (/^(h\d|pre)$/.test(h.localName)) {
+        withCaret(() => { const p = document.createElement('p'); p.append(...h.childNodes); h.replaceWith(p); });
+        return true;
+      }
+      if (h.parentNode.localName === 'blockquote' && !h.previousElementSibling) {
+        withCaret(() => { const q = h.parentNode; q.before(h); if (!q.children.length) q.remove(); });
+        return true;
+      }
+      let prev = h.previousElementSibling;
+      if (!prev) return false;
+      while (isList(prev) || prev.localName === 'blockquote') prev = prev.lastElementChild;
+      if (prev.localName === 'li') while (isList(prev.lastElementChild)) prev = prev.lastElementChild.lastElementChild;
+      withCaret(mark => {
+        const keep = inlineNodes(prev);
+        if (!keep.some(n => n.nodeType === 3 ? n.length : n.localName !== 'br')) keep.forEach(n => n.remove());
+        const moved = [...h.childNodes].filter(n => !(n.localName === 'br' && n === h.lastChild && n !== h.firstChild && !mark));
+        const nested = prev.localName === 'li' ? [...prev.childNodes].find(isList) : null;
+        for (const n of moved) prev.insertBefore(n, nested);
+        h.remove();
+      });
+      return true;
+    }
+    function tab(shift) {
+      const r = range();
+      const h = r && holderOf(r.startContainer);
+      const li = h?.localName === 'li' ? h : h?.closest('li');
+      if (!li || !el.contains(li)) return false;
+      withCaret(() => (shift ? outdent(li) : indent(li)));
+      return true;
+    }
+    function insertText(text) {
+      const r = range();
+      if (!r) return;
+      r.deleteContents();
+      const t = document.createTextNode(text);
+      r.insertNode(t);
+      select(t, t.length);
+    }
+
+    // Input rules, run after the browser inserted the typed character.
+    const INLINE_RULES = [
+      [/(^|\s)\*\*([^*\s](?:[^*]*[^*\s])?)\*\*$/, 'strong'],
+      [/(^|\s)__([^_\s](?:[^_]*[^_\s])?)__$/, 'strong'],
+      [/(^|[\s(])\*([^*\s](?:[^*]*[^*\s])?)\*$/, 'em'],
+      [/(^|[\s(])_([^_\s](?:[^_]*[^_\s])?)_$/, 'em'],
+      [/(^|[^`\\])`([^`]+)`$/, 'code'],
+      [/(^|[^\\])\[([^\]\n]+)\]\(([^()\s]+)\)$/, 'a'],
+    ];
+    function inputRules(data) {
+      const r = range();
+      if (!r || !r.collapsed || r.startContainer.nodeType !== 3) return false;
+      const node = r.startContainer, off = r.startOffset, h = holderOf(node);
+      if (!h) return false;
+      const ch = data.slice(-1);
+      if (/[ \u00a0]/.test(ch) && h.localName === 'p' && (h.parentNode === el || h.parentNode.localName === 'blockquote')) {
+        const m = textBefore(h, r).toString().match(/^([-*+]|(\d{1,9})[.)])[ \u00a0]$/);
+        if (m) {
+          withCaret(mark => {
+            const t = document.createRange();
+            t.setStart(h, 0);
+            t.setEndBefore(mark);
+            t.deleteContents();
+            const tag = m[2] ? 'ol' : 'ul', list = document.createElement(tag), li = document.createElement('li');
+            if (m[2] && +m[2] !== 1) list.setAttribute('start', +m[2]);
+            li.append(...h.childNodes);
+            list.append(li);
+            h.replaceWith(list);
+          });
+          return true;
+        }
+      }
+      if (!'*_`)'.includes(ch) || node.parentNode.closest('code')) return false;
+      const before = node.data.slice(0, off);
+      for (const [re, tag] of INLINE_RULES) {
+        const m = before.match(re);
+        if (!m || (tag === 'a' && !safeUrl(m[3]))) continue;
+        const t = document.createRange();
+        t.setStart(node, m.index + m[1].length);
+        t.setEnd(node, off);
+        t.deleteContents();
+        const e = document.createElement(tag);
+        e.textContent = m[2];
+        if (tag === 'a') e.href = m[3];
+        t.insertNode(e);
+        select(e.parentNode, indexOf(e) + 1);
+        exitFrom = e;
+        return true;
+      }
+      return false;
+    }
+    // After a rule (and always at the end of code or a link) the next character goes outside the element.
+    function typeOutside(data) {
+      const r = range();
+      if (!r || !r.collapsed) return false;
+      const {startContainer: c, startOffset: o} = r;
+      let e = c.nodeType === 1 ? c.childNodes[o - 1] : o === 0 ? c.previousSibling : null;
+      if (!e && c.nodeType === 3 && o === c.length) e = c.parentNode.closest('code,a,strong,em');
+      if (e?.nodeType !== 1 || !el.contains(e) || (e !== exitFrom && !/^(code|a)$/.test(e.localName))) return false;
+      if (c.nodeType === 3 && o === c.length && !(e.contains(c) && !c.nextSibling)) return false;
+      const next = e.nextSibling;
+      if (next?.nodeType === 3) { next.insertData(0, data); select(next, data.length); }
+      else { const t = document.createTextNode(data); e.after(t); select(t, t.length); }
+      exitFrom = null;
+      return true;
+    }
+
+    function paste(text) {
+      const r = range();
+      if (!r) return;
+      r.deleteContents();
+      const tpl = document.createElement('template');
+      tpl.innerHTML = render(text);
+      const blocks = [...tpl.content.childNodes];
+      if (!blocks.length) return;
+      const h = holderOf(r.startContainer);
+      if (blocks.length === 1 && blocks[0].localName === 'p') {
+        const nodes = [...blocks[0].childNodes], f = document.createDocumentFragment();
+        f.append(...nodes);
+        r.insertNode(f);
+        const lastNode = nodes[nodes.length - 1];
+        if (lastNode.nodeType === 3) select(lastNode, lastNode.length); else select(lastNode.parentNode, indexOf(lastNode) + 1);
+        return;
+      }
+      let after;
+      if (h?.localName === 'li' && blocks.length === 1 && isList(blocks[0])) {
+        const nh = split(h, r, 'li'), items = [...blocks[0].children];
+        h.after(...items);
+        for (const x of [h, nh]) if (emptyItem(x) && !x.querySelector('ul,ol')) x.remove();
+        after = items[items.length - 1];
+      } else {
+        let top = h || r.startContainer;
+        while (top.parentNode && top.parentNode !== el) top = top.parentNode;
+        if (top === el) { el.append(...blocks); after = blocks[blocks.length - 1]; }
+        else if (top === h && h.parentNode === el) {
+          const nh = split(h, r, 'p');
+          h.after(...blocks);
+          for (const x of [h, nh]) if (!x.textContent.trim()) x.remove();
+          after = blocks[blocks.length - 1];
+        } else { top.after(...blocks); after = blocks[blocks.length - 1]; }
+      }
+      tidy();
+      caretAtEnd(after.isConnected ? after : el);
+    }
+
+    function changed() {
+      el.classList.toggle('is-empty', el.children.length === 1 && el.firstElementChild.localName === 'p' && !el.textContent);
+      onInput();
+    }
+    function afterChange(kind) {
+      if (needsTidy()) withCaret(() => {});
+      record(kind);
+      changed();
+    }
+
+    const on = (type, fn) => el.addEventListener(type, fn);
+    on('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+      if (mod && !e.altKey && (k === 'z' || (k === 'y' && e.ctrlKey))) { e.preventDefault(); if (k === 'y' || e.shiftKey) step(redo, undo); else step(undo, redo); return; }
+      if (k === 'tab' && !mod && !e.altKey && tab(e.shiftKey)) { e.preventDefault(); afterChange('edit'); }
+      if (k.startsWith('arrow') || k === 'home' || k === 'end') exitFrom = null;
+    });
+    on('beforeinput', e => {
+      const type = e.inputType;
+      if (type === 'historyUndo' || type === 'historyRedo') { e.preventDefault(); if (type === 'historyUndo') step(undo, redo); else step(redo, undo); return; }
+      if (e.isComposing || composing) return;
+      if (type === 'insertParagraph') { e.preventDefault(); enter(); afterChange('edit'); }
+      else if (type === 'deleteContentBackward' && backspace()) { e.preventDefault(); afterChange('edit'); }
+      else if (type === 'insertText' && e.data && typeOutside(e.data)) { e.preventDefault(); afterChange('type'); }
+    });
+    on('input', e => {
+      if (e.isComposing || composing) return;
+      afterChange(/^(insertText|deleteContentBackward)$/.test(e.inputType) ? 'type' : 'edit');
+      if (e.inputType === 'insertText' && e.data && inputRules(e.data)) afterChange('rule');
+    });
+    on('compositionstart', () => { composing = true; });
+    on('compositionend', () => { composing = false; afterChange('type'); });
+    on('paste', e => {
+      const text = e.clipboardData?.getData('text/plain');
+      e.preventDefault();
+      if (text) { paste(text); afterChange('edit'); }
+    });
+    on('drop', e => e.preventDefault());
+    on('pointerdown', () => { exitFrom = null; });
+
+    function set(md) {
+      initial = md || '';
+      el.innerHTML = render(initial);
+      tidy();
+      initialHtml = el.innerHTML;
+      undo = [];
+      redo = [];
+      lastKind = '';
+      last = {html: el.innerHTML, a: 0, b: 0};
+      el.classList.toggle('is-empty', !el.textContent && el.children.length === 1);
+    }
+    set(value);
+    return {
+      el,
+      value: () => el.innerHTML === initialHtml ? initial : toMarkdown(el),
+      setValue: md => { set(md); onInput(); },
+      focus: () => { el.focus({preventScroll: true}); caretAtEnd(el.lastElementChild || el); el.scrollIntoView?.({block: 'nearest'}); },
+      setReadOnly: ro => { el.contentEditable = ro ? 'false' : 'true'; },
+    };
+  }
+
+  return {mount, render, toMarkdown, css: CSS};
+})();
+/* make-editable: edit rendered text in place, comment on or delete a block from its side controls,
+   highlight (H) and comment (C) on a selection, write comments in live Markdown (md-input.js),
+   switch light and dark, start a deck's slideshow, and show definitions of defined terms on hover, focus or tap. */
+(() => {
+  'use strict';
+  if (window.__makeEditable) return;
+  const doc = document, html = doc.documentElement;
+  const config = JSON.parse(doc.currentScript?.dataset.config || '{}');
+  const ME = window.__makeEditable = {terms: 0, markMs: 0};
+
+  const BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,figcaption,caption,blockquote';
+  const NO_EDIT = 'a[href^="#"],nav,button,input,textarea,select,option,summary,label,svg,math,canvas,video,audio,iframe,pre,script,style,[contenteditable]:not([data-me-editing])';
+  const NO_MARK = 'h1,h2,h3,h4,h5,h6,script,style,noscript,template,textarea,input,select,option,button,a,code,pre,kbd,samp,svg,math,canvas,iframe,video,audio,dfn,me-term,[contenteditable],#me-host';
+  const NO_TEXT = 'script,style,noscript,template,textarea';
+  const ICON = {
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
+    comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v10H10l-4 4v-4H5z"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  };
+
+  const norm = s => s.replace(/\s+/g, ' ').trim();
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const ready = fn => doc.readyState === 'loading' ? doc.addEventListener('DOMContentLoaded', fn, {once: true}) : fn();
+  const loaded = fn => doc.readyState === 'complete' ? fn() : addEventListener('load', fn, {once: true});
+  const SLICE_MS = 30;
+  const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, {timeout: 400}) : setTimeout(fn, 30));
+  const store = {
+    get(key, fallback) { try { const v = localStorage.getItem('make-editable:' + key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+    set(key, value) { try { localStorage.setItem('make-editable:' + key, JSON.stringify(value)); } catch { /* storage disabled: the choice lasts for this visit */ } },
+  };
+  function textOf(el) {
+    if (!el.querySelector(NO_TEXT)) return norm(el.textContent);
+    let s = '';
+    const w = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) if (!n.parentElement.closest(NO_TEXT)) s += n.data;
+    return norm(s);
+  }
+
+  // ---------- controls (shadow root, so report CSS and scripts never see them) ----------
+  let host, ui, $ = {};
+  function buildUI() {
+    host = doc.createElement('div');
+    host.id = 'me-host';
+    const shadow = host.attachShadow({mode: 'open'});
+    const style = doc.createElement('style'), mdStyle = doc.createElement('style');
+    style.textContent = doc.getElementById('me-style')?.textContent || '';
+    mdStyle.dataset.mdInput = '';
+    mdStyle.textContent = MdInput.css;
+    ui = doc.createElement('div');
+    ui.className = 'me-ui';
+    ui.innerHTML = `
+      <div class="bar" role="toolbar" aria-label="Editing" hidden>
+        <span class="status" role="status"></span>
+        <button class="undo" title="Undo the delete (Ctrl/Cmd+Z)" hidden>Undo</button>
+        <button class="reload" hidden>Reload</button>
+        <button class="edit" aria-pressed="true" title="Click any text to edit it. Enter or Esc finishes." hidden>${ICON.edit}Edit</button>
+        <button class="slideshow" title="Present from this slide. Esc returns to editing." hidden>${ICON.play}Slideshow</button>
+        <button class="comments" aria-expanded="false" title="Comments">${ICON.comment}<span class="count">0</span></button>
+        <button class="theme"></button>
+      </div>
+      <div class="sel" role="toolbar" aria-label="Selected text" hidden>
+        <button data-k="c" title="Comment (C)"><kbd>C</kbd>Comment</button><button data-k="h" title="Highlight (H)"><kbd>H</kbd><span>Highlight</span></button>
+      </div>
+      <aside class="panel" aria-label="Comments" hidden>
+        <header><div class="tabs"></div><button class="export" hidden title="Download comments and highlights as JSON">Export</button><button class="close" aria-label="Close comments">&#x2715;</button></header>
+        <div class="list"></div>
+      </aside>
+      <div class="tip" role="tooltip" hidden><b></b><span></span></div>
+      <div class="gbox" hidden></div>
+      <div class="gut" role="toolbar" hidden><button class="g-c"></button><button class="g-d"></button></div>`;
+    shadow.append(style, mdStyle, ui);
+    visualViewport?.addEventListener('resize', fitViewport);
+    visualViewport?.addEventListener('scroll', fitViewport);
+    for (const name of ['bar', 'status', 'undo', 'reload', 'edit', 'slideshow', 'comments', 'count', 'theme', 'sel', 'panel', 'tabs', 'list', 'export', 'close', 'tip', 'gbox', 'gut', 'g-c', 'g-d']) $[name] = ui.querySelector('.' + name);
+    html.append(host);
+    for (const type of ['keydown', 'keyup', 'keypress', 'click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'wheel']) {
+      host.addEventListener(type, e => e.stopPropagation(), {passive: true});
+    }
+
+    $.edit.onclick = () => setEditing(!editOn);
+    $.comments.onclick = () => togglePanel(!panelOpen);
+    $.close.onclick = () => togglePanel(false);
+    $.theme.onclick = toggleTheme;
+    $.reload.onclick = () => location.reload();
+    $.undo.onclick = undoDelete;
+    $.slideshow.onclick = startSlideshow;
+    gutterControls();
+    $.export.onclick = exportState;
+    $.tabs.onclick = e => { const b = e.target.closest('button'); if (b && !composing()) { tab = b.dataset.t; renderPanel(); } };
+    $.sel.addEventListener('mousedown', e => e.preventDefault());
+    $.sel.onclick = e => { const b = e.target.closest('button'); if (b) selectionCommand(b.dataset.k); };
+  }
+
+  // Keep the controls on the visible part of the page and at normal size when a phone zooms or the page overflows.
+  const view = () => visualViewport || {offsetLeft: 0, offsetTop: 0, width: innerWidth, height: innerHeight, scale: 1};
+  function fitViewport() {
+    const v = view();
+    for (const [k, value] of Object.entries({inset: 'auto', left: v.offsetLeft + 'px', top: v.offsetTop + 'px', width: v.width * v.scale + 'px',
+      height: v.height * v.scale + 'px', transform: `scale(${1 / v.scale})`, 'transform-origin': '0 0'})) host.style.setProperty(k, value, 'important');
+  }
+  function place(el, rect, below) {
+    const v = view(), W = v.width * v.scale, H = v.height * v.scale, {width, height} = el.getBoundingClientRect();
+    const x = (rect.left - v.offsetLeft) * v.scale, top = (rect.top - v.offsetTop) * v.scale, bottom = (rect.bottom - v.offsetTop) * v.scale;
+    const w = width * v.scale, h = height * v.scale;
+    const down = below(top, bottom, h, H);
+    el.style.left = Math.max(8, Math.min(W - w - 8, x)) + 'px';
+    el.style.top = Math.max(8, Math.min(H - h - 8, down ? bottom + 8 : top - h - 8)) + 'px';
+  }
+
+  let statusTimer = 0;
+  function say(text, error = false, undo = false) {
+    clearTimeout(statusTimer);
+    $.status.textContent = text;
+    $.status.classList.toggle('error', error);
+    $.undo.hidden = !undo;
+    if (text && !error) statusTimer = setTimeout(() => say(''), undo ? 10000 : 4000);
+  }
+
+  // ---------- server or plain file ----------
+  let mode = 'file', fileStamp = null, saveSeq = 0, saving = 0;
+  let state = {version: 1, seq: 0, comments: [], highlights: []};
+  const localKey = 'state:' + location.pathname;
+
+  async function api(path, body) {
+    const init = body === undefined ? {cache: 'no-store'} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+    const r = await fetch('/__me/' + path, init);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || `${r.status} ${r.statusText}`);
+    return data;
+  }
+
+  async function connect() {
+    if (location.protocol.startsWith('http')) {
+      try {
+        const d = await api('state');
+        mode = 'serve';
+        fileStamp = d.mtime;
+        setState(d.state);
+        setInterval(poll, 3000);
+        $.edit.hidden = false;
+        setEditing(true);
+        return;
+      } catch { /* served by another static server: work like a plain file */ }
+    }
+    $.export.hidden = false;
+    setState(store.get(localKey, state));
+  }
+
+  async function poll() {
+    if (doc.visibilityState !== 'visible') return;
+    const seq = saveSeq;
+    try {
+      const d = await api('state');
+      if (JSON.stringify(d.state) !== JSON.stringify(state)) setState(d.state);
+      if (seq === saveSeq && !saving && d.mtime !== fileStamp) $.reload.hidden = false;
+      if ($.status.textContent.startsWith('Server stopped')) say('');
+    } catch {
+      say('Server stopped: changes are not saved', true);
+    }
+  }
+
+  // Mirrors apply_op in make_editable.py for plain-file mode.
+  function applyOp(s, o) {
+    const now = new Date().toISOString().replace(/\.\d+Z$/, '+00:00');
+    if (o.op === 'comment' || o.op === 'highlight') {
+      s.seq += 1;
+      const item = {id: (o.op === 'comment' ? 'C' : 'H') + s.seq, created: now, quote: o.quote, prefix: o.prefix, suffix: o.suffix};
+      if (o.op === 'comment') s.comments.push({...item, ...(o.scope && {scope: o.scope}), author: o.author, text: o.text, resolved: false, replies: []});
+      else s.highlights.push(item);
+    } else if (o.op === 'delete') {
+      s.comments = s.comments.filter(c => c.id !== o.id);
+      s.highlights = s.highlights.filter(h => h.id !== o.id);
+    } else {
+      const c = s.comments.find(x => x.id === o.id);
+      if (o.op === 'reply') {
+        c.replies.push({author: o.author, created: now, text: o.text});
+        if (/^done\b/i.test(o.text)) c.resolved = true;
+      } else if (o.op === 'resolve') c.resolved = o.resolved;
+    }
+    return s;
+  }
+
+  async function op(o) {
+    if (mode === 'serve') {
+      try { setState((await api('op', o)).state); return true; } catch (e) { say(e.message, true); return false; }
+    }
+    const next = applyOp(structuredClone(state), o);
+    store.set(localKey, next);
+    setState(next);
+    return true;
+  }
+
+  function exportState() {
+    const name = decodeURIComponent(location.pathname.split('/').pop() || 'report.html').replace(/\.[^.]*$/, '');
+    const a = doc.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1) + '\n'], {type: 'application/json'}));
+    a.download = name + '.comments.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ---------- text index: anchors are a quote plus 32 characters of context on each side ----------
+  // Text in different blocks (table cells, list items) is joined by one space, so a row reads "Fill rate 12%".
+  const SEPARATE = 'p,li,h1,h2,h3,h4,h5,h6,td,th,caption,dt,dd,figcaption,blockquote,pre,div,section,article,header,footer,aside,main,nav,figure';
+  let ix = null;
+  function index() {
+    if (ix) return ix;
+    const nodes = [], starts = [], lead = [], at = new Map(), parts = [];
+    let length = 0, spaceBefore = true, block = null;
+    const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.nodeType === 1 ? (n.matches(NO_TEXT) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP) : NodeFilter.FILTER_ACCEPT,
+    });
+    for (let n; (n = w.nextNode());) {
+      const chunk = n.data.replace(/\s+/g, ' ');
+      const own = n.parentElement.closest(SEPARATE);
+      if (own !== block && !spaceBefore && chunk.trim()) { parts.push(' '); length += 1; spaceBefore = true; }
+      const drop = spaceBefore && chunk[0] === ' ' ? 1 : 0;
+      if (chunk.length === drop) continue;
+      block = own;
+      at.set(n, nodes.length);
+      nodes.push(n); starts.push(length); lead.push(drop);
+      parts.push(drop ? chunk.slice(1) : chunk);
+      length += chunk.length - drop;
+      spaceBefore = chunk[chunk.length - 1] === ' ';
+    }
+    return (ix = {full: parts.join(''), nodes, starts, lead, at});
+  }
+  const posIn = (i, offset) => ix.starts[i] + Math.max(0, ix.nodes[i].data.slice(0, offset).replace(/\s+/g, ' ').length - ix.lead[i]);
+  function pointAt(pos) {
+    let lo = 0, hi = ix.nodes.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (ix.starts[mid] <= pos) lo = mid; else hi = mid - 1; }
+    const n = ix.nodes[lo], d = n.data, target = pos - ix.starts[lo] + ix.lead[lo];
+    let i = 0;
+    for (let k = 0; i < d.length && k < target; k++) {
+      if (/\s/.test(d[i])) while (i < d.length && /\s/.test(d[i])) i++;
+      else i++;
+    }
+    return [n, i];
+  }
+  function locate(a) {
+    const full = index().full;
+    for (const [needle, shift] of [[a.prefix + a.quote + a.suffix, a.prefix.length], [a.quote + a.suffix, 0], [a.prefix + a.quote, a.prefix.length], [a.quote, 0]]) {
+      const i = full.indexOf(needle);
+      if (i >= 0) return i + shift;
+    }
+    return -1;
+  }
+  function rangeAt(start, end) {
+    index();
+    const [n1, o1] = pointAt(start), [n2, o2] = pointAt(end - 1);
+    const r = doc.createRange();
+    r.setStart(n1, o1);
+    r.setEnd(n2, Math.min(n2.length, o2 + 1));
+    return r;
+  }
+  function selectionAnchor() {
+    const sel = getSelection();
+    return sel && !sel.isCollapsed && sel.rangeCount ? anchorOf(sel.getRangeAt(0)) : null;
+  }
+  function anchorOf(r) {
+    if (!doc.body.contains(r.commonAncestorContainer)) return null;
+    index();
+    let start = -1, end = -1;
+    const scope = r.commonAncestorContainer;
+    for (let i = 0; i < ix.nodes.length; i++) {
+      const n = ix.nodes[i];
+      if (!(scope === n || scope.contains(n)) || !r.intersectsNode(n)) { if (start >= 0) break; continue; }
+      if (start < 0) start = n === r.startContainer ? posIn(i, r.startOffset) : ix.starts[i];
+      end = n === r.endContainer ? posIn(i, r.endOffset) : posIn(i, n.length);
+    }
+    if (start < 0) return null;
+    while (start < end && ix.full[start] === ' ') start++;
+    while (end > start && ix.full[end - 1] === ' ') end--;
+    if (end <= start) return null;
+    end = Math.min(end, start + 2000);
+    return {quote: ix.full.slice(start, end), prefix: ix.full.slice(Math.max(0, start - 32), start), suffix: ix.full.slice(end, end + 32), start, end};
+  }
+
+  // ---------- highlights and comment marks (CSS Custom Highlight API: no DOM changes) ----------
+  const spans = new Map();  // id -> [start, end] in the text index
+  function refreshMarks() {
+    ix = null;
+    spans.clear();
+    for (const a of [...state.highlights, ...state.comments]) {
+      const at = locate(a);
+      if (at >= 0) spans.set(a.id, [at, at + a.quote.length]);
+    }
+    if (!window.Highlight || !CSS.highlights) return;
+    const ranges = list => list.filter(a => spans.has(a.id)).map(a => rangeAt(...spans.get(a.id)));
+    CSS.highlights.set('me-highlight', new Highlight(...ranges(state.highlights)));
+    CSS.highlights.set('me-comment', new Highlight(...ranges(state.comments.filter(c => !c.resolved))));
+  }
+  function flash(a) {
+    const at = spans.get(a.id);
+    if (!at) return;
+    const r = rangeAt(...at);
+    (r.startContainer.parentElement || doc.body).scrollIntoView({block: 'center', behavior: 'smooth'});
+    if (!window.Highlight) return;
+    CSS.highlights.set('me-focus', new Highlight(r));
+    setTimeout(() => CSS.highlights.delete('me-focus'), 1600);
+  }
+  function selectionCommand(key) {
+    const a = selectionAnchor();
+    if (!a) return false;
+    getSelection().removeAllRanges();
+    $.sel.hidden = true;
+    if (key === 'h') {
+      const hit = state.highlights.find(h => spans.has(h.id) && spans.get(h.id)[0] < a.end && spans.get(h.id)[1] > a.start);
+      op(hit ? {op: 'delete', id: hit.id} : {op: 'highlight', quote: a.quote, prefix: a.prefix, suffix: a.suffix});
+    } else compose(a);
+    return true;
+  }
+  function placeSelectionTools() {
+    const sel = getSelection();
+    const r = sel && !sel.isCollapsed && sel.rangeCount && sel.getRangeAt(0);
+    if (!r || !doc.body.contains(r.commonAncestorContainer) || composing()) { $.sel.hidden = true; return; }
+    const rect = r.getBoundingClientRect();
+    $.sel.hidden = false;
+    const covered = state.highlights.length && (() => { const a = selectionAnchor(); return a && state.highlights.some(h => spans.has(h.id) && spans.get(h.id)[0] < a.end && spans.get(h.id)[1] > a.start); })();
+    $.sel.querySelector('[data-k=h] span').textContent = covered ? 'Remove highlight' : 'Highlight';
+    place($.sel, rect, (top, bottom, h) => matchMedia('(pointer: coarse)').matches || top - h - 8 < 8);
+  }
+
+  // ---------- comments panel ----------
+  let panelOpen = false, tab = 'open', composer = null, deferred = false;
+  const composing = () => !!composer?.isConnected && !!composer.querySelector('.md-input')?.textContent.trim();
+  const color = who => who === 'You' ? 'var(--you)' : who === 'Claude' ? 'var(--ai)' : 'var(--other)';
+  const when = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+
+  function setState(next) {
+    state = next;
+    refreshMarks();
+    $.count.textContent = state.comments.filter(c => !c.resolved).length;
+    renderPanel();
+  }
+  function togglePanel(open) {
+    panelOpen = open;
+    $.panel.hidden = !open;
+    $.comments.setAttribute('aria-expanded', String(open));
+    if (open) renderPanel(true);
+  }
+  function renderPanel(force) {
+    if (!panelOpen) return;
+    if (composer?.isConnected && !force) { deferred = true; return; }
+    deferred = false;
+    const open = state.comments.filter(c => !c.resolved), closed = state.comments.filter(c => c.resolved);
+    $.tabs.innerHTML = [['open', 'Open', open.length], ['resolved', 'Resolved', closed.length], ['highlights', 'Highlights', state.highlights.length]]
+      .map(([t, label, n]) => `<button data-t="${t}" aria-pressed="${tab === t}">${label} ${n}</button>`).join('');
+    const items = (tab === 'open' ? open : tab === 'resolved' ? closed : state.highlights)
+      .slice().sort((a, b) => (spans.get(a.id)?.[0] ?? Infinity) - (spans.get(b.id)?.[0] ?? Infinity));
+    $.list.replaceChildren(...items.map(tab === 'highlights' ? highlightCard : commentCard));
+    if (!items.length) $.list.innerHTML = `<p class="empty">${tab === 'highlights' ? 'No highlights. Select text and press H.' : tab === 'open' ? 'No open comments. Select text and press C.' : 'No resolved comments.'}</p>`;
+  }
+  function quoteHTML(a) {
+    return `<span class="q" title="Show in the document">${esc(a.quote)}</span>` + (spans.has(a.id) ? '' : '<span class="lost">This text is no longer in the document.</span>');
+  }
+  function commentCard(c) {
+    const el = doc.createElement('article');
+    el.className = 'card' + (c.resolved ? ' resolved' : '');
+    el.dataset.id = c.id;
+    el.style.setProperty('--ac', color(c.author));
+    el.innerHTML = head(c.author, c.id, c.created, 'comment') + quoteHTML(c) + `<div class="text md-text">${MdInput.render(c.text)}</div>` +
+      c.replies.map(r => `<div class="reply" style="--ac:${color(r.author)}"><span class="who" style="color:${color(r.author)}">${esc(r.author)}</span> <span class="when">${when(r.created)}</span><div class="text md-text">${MdInput.render(r.text)}</div></div>`).join('') +
+      `<div class="acts"><button data-a="reply">Reply</button><button data-a="resolve">${c.resolved ? 'Reopen' : 'Resolve'}</button></div>`;
+    el.onclick = e => {
+      if (e.target.closest('.q')) return show(c);
+      const b = e.target.closest('[data-a]');
+      if (!b) return;
+      if (b.dataset.a === 'reply') reply(el, c);
+      if (b.dataset.a === 'resolve') op({op: 'resolve', id: c.id, resolved: !c.resolved});
+      if (b.dataset.a === 'delete') confirmThen(b, () => op({op: 'delete', id: c.id}));
+    };
+    return el;
+  }
+  function highlightCard(h) {
+    const el = doc.createElement('article');
+    el.className = 'card';
+    el.style.setProperty('--ac', '#e0b000');
+    el.innerHTML = head('Highlight', h.id, h.created, 'highlight') + quoteHTML(h);
+    el.onclick = e => {
+      if (e.target.closest('.q')) return show(h);
+      const b = e.target.closest('[data-a=delete]');
+      if (b) confirmThen(b, () => op({op: 'delete', id: h.id}));
+    };
+    return el;
+  }
+  function head(who, id, created, what) {
+    const style = who === 'Highlight' ? '' : ` style="color:${color(who)}"`;
+    return `<div class="head"><span class="who"${style}>${esc(who)}</span><span class="when">${id} · ${when(created)}</span>` +
+      `<button class="del" data-a="delete" title="Delete this ${what}" aria-label="Delete this ${what}">${ICON.trash}</button></div>`;
+  }
+  function confirmThen(button, action) {
+    if (button.classList.contains('armed')) return action();
+    const idle = button.innerHTML;
+    button.classList.add('armed');
+    button.innerHTML = ICON.trash + 'Click again to delete';
+    setTimeout(() => { if (button.isConnected) { button.classList.remove('armed'); button.innerHTML = idle; } }, 4000);
+  }
+  function show(a) {
+    if (matchMedia('(max-width: 600px)').matches) togglePanel(false);
+    flash(a);
+  }
+  // Comments are Markdown: md-input.js renders lists, bold, italic, code and links as they are typed.
+  function editor(placeholder, onSave, onClose = () => {}) {
+    const box = doc.createElement('div');
+    box.className = 'composer';
+    const input = MdInput.mount(box, {placeholder, label: placeholder});
+    box.insertAdjacentHTML('beforeend', '<div class="acts"><button class="save">Save</button><button class="cancel">Cancel</button><span class="when">Ctrl/Cmd+Enter saves, Esc cancels</span></div>');
+    const close = () => { box.remove(); composer = null; onClose(); if (deferred) renderPanel(); };
+    const save = async () => { const text = input.value().trim(); if (text && await onSave(text)) close(); else input.focus(); };
+    box.querySelector('.save').onclick = save;
+    box.querySelector('.cancel').onclick = close;
+    input.el.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); }
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+    });
+    composer = box;
+    return [box, input];
+  }
+  function compose(a, scope) {
+    tab = 'open';
+    togglePanel(true);
+    const card = doc.createElement('article');
+    card.className = 'card';
+    card.style.setProperty('--ac', color('You'));
+    card.innerHTML = `<div class="head"><span class="who" style="color:${color('You')}">You</span><span class="when">New comment</span></div><span class="q">${esc(a.quote)}</span>`;
+    const [box, input] = editor('Write a comment', text => op({op: 'comment', author: 'You', text, quote: a.quote, prefix: a.prefix, suffix: a.suffix, ...(scope && {scope})}), () => card.remove());
+    card.append(box);
+    $.list.querySelector('.empty')?.remove();
+    $.list.prepend(card);
+    $.list.scrollTop = 0;
+    input.focus();
+  }
+  function reply(el, c) {
+    if (el.querySelector('.composer')) return;
+    const [box, input] = editor('Write a reply', text => op({op: 'reply', id: c.id, author: 'You', text}));
+    el.append(box);
+    input.focus();
+  }
+  function openThread(c) {
+    tab = c.resolved ? 'resolved' : 'open';
+    togglePanel(true);
+    $.list.querySelector(`[data-id="${c.id}"]`)?.scrollIntoView({block: 'nearest'});
+  }
+
+  // ---------- editing rendered text (served mode only) ----------
+  let editOn = false, editing = null, chain = Promise.resolve();
+  function setEditing(on) {
+    editOn = on;
+    if (!on) finishEdit();
+    html.toggleAttribute('data-me-edit', on);
+    $.edit.setAttribute('aria-pressed', String(on));
+    showGutter();
+  }
+  function editTarget(t) {
+    if (t.closest(NO_EDIT) || !doc.body.contains(t)) return null;
+    let el = t.closest(BLOCK);
+    if (!el) {
+      for (el = t; el && el !== doc.body; el = el.parentElement) {
+        const d = getComputedStyle(el).display;
+        if (d !== 'contents' && !d.startsWith('inline')) break;
+      }
+    }
+    return el && el !== doc.body && el.textContent.trim() ? el : null;
+  }
+  function sameBlocks(el, text) {
+    return [...doc.body.getElementsByTagName(el.localName)].filter(x => x === el || textOf(x) === text);
+  }
+  function caretAt(x, y) {
+    if (doc.caretPositionFromPoint) { const p = doc.caretPositionFromPoint(x, y); return p && [p.offsetNode, p.offset]; }
+    const r = doc.caretRangeFromPoint?.(x, y);
+    return r && [r.startContainer, r.startOffset];
+  }
+  function startEdit(el, x, y) {
+    finishEdit();
+    const text = textOf(el), same = sameBlocks(el, text);
+    editing = {el, base: {tag: el.localName, text, count: same.length, index: same.indexOf(el)}, dirty: false, timer: 0};
+    el.querySelectorAll('me-term').forEach(s => s.removeAttribute('tabindex'));
+    el.setAttribute('data-me-editing', '');
+    el.contentEditable = 'true';
+    el.focus({preventScroll: true});
+    const at = x === undefined ? [el, el.childNodes.length] : caretAt(x, y);
+    if (at && el.contains(at[0])) getSelection().collapse(at[0], at[1]);
+    showGutter();
+  }
+  function finishEdit() {
+    if (!editing) return;
+    const ed = editing;
+    editing = null;
+    save(ed);
+    ed.el.removeAttribute('contenteditable');
+    ed.el.removeAttribute('data-me-editing');
+    ed.el.querySelectorAll('me-term').forEach(s => s.tabIndex = 0);
+    showGutter();
+  }
+  function cleanHTML(el) {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('me-term').forEach(s => s.replaceWith(...s.childNodes));
+    return copy.innerHTML;
+  }
+  function save(ed) {
+    clearTimeout(ed.timer);
+    if (!ed.dirty) return;
+    ed.dirty = false;
+    const body = cleanHTML(ed.el), text = textOf(ed.el);
+    saving++;
+    say('Saving…');
+    chain = chain.then(async () => {
+      try {
+        const d = await api('save', {...ed.base, html: body});
+        fileStamp = d.mtime;
+        const same = sameBlocks(ed.el, text);
+        ed.base = {tag: ed.base.tag, text, count: same.length, index: same.indexOf(ed.el)};
+        say('Saved ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}));
+      } catch (e) {
+        say('Not saved: ' + e.message, true);
+      } finally {
+        saving--;
+        saveSeq++;
+      }
+    });
+  }
+
+  // ---------- side controls: comment on or delete the block under the pointer or being edited ----------
+  // A block is a paragraph, list item, heading, quote, a table row, or the whole table (from its caption or first row).
+  // Tables drawn with divs count too: a row is one of three or more same-class siblings whose children sit side by side.
+  const GUT_BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,dt,dd,blockquote,figcaption,pre';
+  const GUT_SKIP = '#me-host,nav,input,textarea,select,script,style,iframe,video,audio';
+  let hovered = null, gut = null, gutFrom = null, gutHeld = false, gutTimer = 0, gutFrame = 0, outlined = null, inFile = new WeakSet();
+  const undos = [];
+  const hasText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.data.trim());
+
+  function divRow(t, stop) {
+    for (let el = t; el && el !== stop && el !== doc.body; el = el.parentElement) {
+      const cls = el.classList[0], parent = el.parentElement;
+      if (!cls || el.children.length < 2) continue;
+      const peers = [...parent.children].filter(c => c.classList[0] === cls);
+      if (peers.length < 3) continue;
+      const a = el.children[0].getBoundingClientRect(), b = el.children[1].getBoundingClientRect();
+      if (b.left >= a.right - 1 && b.top < a.bottom && a.top < b.bottom) return [el, peers[0] === el];
+    }
+    return null;
+  }
+  function blockAt(t) {
+    if (!(t instanceof Element) || !doc.body.contains(t) || t.closest(GUT_SKIP)) return null;
+    const cell = t.closest('caption,tr');
+    if (cell) {
+      const table = cell.closest('table');
+      return cell.localName === 'caption' || cell === table.rows[0] ? {el: table, kind: 'table'} : {el: cell, kind: 'row'};
+    }
+    const block = t.closest(GUT_BLOCK), row = divRow(t, block);
+    if (row) return row[1] ? {el: row[0].parentElement, kind: 'table'} : {el: row[0], kind: 'row'};
+    if (block) return {el: block, kind: /^h\d$/.test(block.localName) ? 'heading' : block.localName === 'li' ? 'list item' : 'paragraph'};
+    if (t.closest('svg,math,canvas')) return null;
+    let el = t;
+    while (el !== doc.body && getComputedStyle(el).display.startsWith('inline')) el = el.parentElement;
+    return el !== doc.body && hasText(el) ? {el, kind: 'block'} : null;
+  }
+  const gutterOn = () => !presenting && (mode === 'file' || editOn);
+
+  function gutterControls() {
+    $.gut.addEventListener('pointerenter', () => { gutHeld = true; clearTimeout(gutTimer); });
+    $.gut.addEventListener('pointerleave', () => { gutHeld = false; hoverBlock(null); });
+    $.gut.addEventListener('focusin', () => { gutHeld = true; clearTimeout(gutTimer); });
+    $.gut.addEventListener('focusout', e => { if (!$.gut.contains(e.relatedTarget)) { gutHeld = false; hoverBlock(null); } });
+    for (const b of [$['g-c'], $['g-d']]) {
+      b.addEventListener('pointerenter', () => outline(b));
+      b.addEventListener('focus', () => outline(b));
+      b.addEventListener('pointerleave', () => outline(null));
+      b.addEventListener('blur', () => outline(null));
+    }
+    $['g-c'].onclick = () => {
+      const r = doc.createRange();
+      r.selectNodeContents(gut.el);
+      const a = anchorOf(r);
+      if (a) compose(a, gut.kind === 'table' || gut.kind === 'row' ? gut.kind : 'block');
+    };
+    $['g-d'].onclick = e => removeBlock(gut, e.detail === 0);
+    // Tab from text being edited comes here; Shift+Tab or Esc goes back to it.
+    $.gut.addEventListener('keydown', e => {
+      if (!(e.key === 'Escape' || (e.key === 'Tab' && e.shiftKey && e.target === $['g-c']))) return;
+      e.preventDefault();
+      if (gutFrom?.isConnected && editOn) startEdit(gutFrom);
+      else e.target.blur();
+    });
+  }
+  // The pointer may cross a gap on its way to the controls, so they stay a moment after it leaves the block.
+  function hoverBlock(block) {
+    clearTimeout(gutTimer);
+    if (block || gutHeld) { hovered = block || hovered; return showGutter(); }
+    gutTimer = setTimeout(() => { hovered = null; showGutter(); }, 350);
+  }
+  function showGutter() {
+    if (gutHeld && gut?.el.isConnected) return placeGutter();
+    gut = gutterOn() ? (hovered?.el.isConnected && hovered) || (editing && blockAt(editing.el)) : null;
+    $.gut.hidden = !gut;
+    if (!gut) return outline(null);
+    $['g-c'].innerHTML = ICON.comment;
+    $['g-c'].title = $['g-c'].ariaLabel = `Comment on this ${gut.kind}`;
+    $['g-d'].innerHTML = ICON.trash;
+    $['g-d'].title = $['g-d'].ariaLabel = `Delete this ${gut.kind}`;
+    $['g-d'].hidden = !(mode === 'serve' && inFile.has(gut.el));
+    $.gut.ariaLabel = gut.kind;
+    placeGutter();
+  }
+  // The part of a block not scrolled out of a scrolling box (a wide table in a scroller).
+  function visibleRect(el) {
+    const b = el.getBoundingClientRect();
+    let {left, top, right, bottom} = b;
+    for (let a = el.parentElement; a && a !== doc.body; a = a.parentElement) {
+      const st = getComputedStyle(a);
+      if (st.overflowX === 'visible' && st.overflowY === 'visible') continue;
+      const c = a.getBoundingClientRect();
+      left = Math.max(left, c.left); right = Math.min(right, c.right);
+      top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom);
+    }
+    return right > left && bottom > top ? {left, top, right, bottom, width: right - left, height: bottom - top} : b;
+  }
+  // Beside the block on the right, else on the left, else above its right end; never over the page layout.
+  function placeGutter() {
+    if (!gut?.el.isConnected) return;
+    const v = view(), W = v.width * v.scale, r = visibleRect(gut.el);
+    const sx = x => (x - v.offsetLeft) * v.scale, sy = y => (y - v.offsetTop) * v.scale;
+    $.gut.classList.remove('across');
+    let w = $.gut.offsetWidth, h = $.gut.offsetHeight;
+    let x = sx(r.right) + 6, y = Math.max(sy(r.top) + 2, Math.min(8, sy(r.bottom) - h));
+    if (x + w > W - 4) x = sx(r.left) - w - 6;
+    if (x < 4) {
+      $.gut.classList.add('across');
+      w = $.gut.offsetWidth;
+      h = $.gut.offsetHeight;
+      x = Math.min(W - w - 4, sx(r.right) - w);
+      y = sy(r.top) - h - 2 >= 4 ? sy(r.top) - h - 2 : sy(r.bottom) + 2;
+    }
+    $.gut.style.left = x + 'px';
+    $.gut.style.top = y + 'px';
+    if (outlined) outline(outlined);
+  }
+  // Show what a control acts on: the whole table, one row or one paragraph.
+  function outline(button) {
+    outlined = gut && button;
+    $.gbox.hidden = !outlined;
+    if (!outlined) return;
+    const v = view(), r = visibleRect(gut.el);
+    $.gbox.classList.toggle('del', button === $['g-d']);
+    Object.assign($.gbox.style, {left: (r.left - v.offsetLeft) * v.scale - 3 + 'px', top: (r.top - v.offsetTop) * v.scale - 3 + 'px',
+      width: r.width * v.scale + 6 + 'px', height: r.height * v.scale + 6 + 'px'});
+  }
+
+  // Everything blockAt can return, found without layout: blocks, rows, tables, text holders, same-class sibling groups.
+  function candidates(root) {
+    const out = new Set();
+    for (const el of root.getElementsByTagName('*')) {
+      if (el.matches(GUT_BLOCK + ',tr,table') || hasText(el)) out.add(el);
+      if (el.children.length < 3) continue;
+      const groups = new Map();
+      for (const c of el.children) if (c.classList[0]) (groups.get(c.classList[0]) || groups.set(c.classList[0], []).get(c.classList[0])).push(c);
+      for (const peers of groups.values()) if (peers.length >= 3) for (const c of [el, ...peers]) out.add(c);
+    }
+    return out;
+  }
+  // Blocks a script drew are not in the file, so they can be commented on but not deleted.
+  async function findFileBlocks() {
+    const t0 = performance.now();
+    const source = await (await fetch(location.href, {cache: 'no-store'})).text();
+    const parsed = new DOMParser().parseFromString(source, 'text/html');
+    const key = el => el.localName + '\n' + textOf(el);
+    const keys = new Set([...candidates(parsed.body)].map(key));
+    for (const el of candidates(doc.body)) if (keys.has(key(el))) inFile.add(el);
+    ME.fileMs = Math.round(performance.now() - t0);
+    showGutter();
+  }
+
+  function removeBlock({el, kind}, byKeyboard) {
+    if (!el.isConnected || mode !== 'serve') return;
+    if (editing && (el.contains(editing.el) || editing.el.contains(el))) finishEdit();
+    const text = textOf(el), same = sameBlocks(el, text);
+    const base = {tag: el.localName, text, count: same.length, index: same.indexOf(el)};
+    const spot = [el.parentNode, el.nextSibling];
+    el.remove();
+    hovered = null;
+    gutHeld = false;
+    showGutter();
+    refreshMarks();
+    saving++;
+    say('Deleting…');
+    chain = chain.then(async () => {
+      try {
+        const d = await api('remove', base);
+        fileStamp = d.mtime;
+        undos.push({el, spot, kind, cut: d.cut});
+        say(`Deleted the ${kind}`, false, true);
+        if (byKeyboard) $.undo.focus();
+      } catch (e) {
+        putBack(el, spot);
+        say('Not deleted: ' + e.message, true);
+      } finally {
+        saving--;
+        saveSeq++;
+      }
+    });
+  }
+  function putBack(el, [parent, next]) {
+    parent.insertBefore(el, next?.parentNode === parent ? next : null);
+    refreshMarks();
+  }
+  function undoDelete() {
+    const u = undos.pop();
+    if (!u) return false;
+    putBack(u.el, u.spot);
+    saving++;
+    say('Restoring…');
+    chain = chain.then(async () => {
+      try {
+        fileStamp = (await api('restore', u.cut)).mtime;
+        say(`Restored the ${u.kind}`);
+      } catch (e) {
+        u.el.remove();
+        refreshMarks();
+        say('Not restored: ' + e.message, true);
+      } finally {
+        saving--;
+        saveSeq++;
+      }
+    });
+    return true;
+  }
+
+  // ---------- slideshow (slide decks only) ----------
+  // A deck from the slides skill exposes window.deck; an older deck gets the browser's full screen.
+  let presenting = false, editBefore = false;
+  function startSlideshow() {
+    if (window.deck?.present) window.deck.present();
+    else doc.documentElement.requestFullscreen().catch(e => { leaveSlideshow(); say('Full screen was refused: ' + e.message, true); });
+    enterSlideshow();
+  }
+  function enterSlideshow() {
+    if (presenting) return;
+    finishEdit();
+    togglePanel(false);
+    editBefore = editOn;
+    if (editOn) setEditing(false);
+    presenting = true;
+    ui.classList.add('presenting');
+    showGutter();
+  }
+  function leaveSlideshow() {
+    if (!presenting) return;
+    presenting = false;
+    ui.classList.remove('presenting');
+    if (editBefore) setEditing(true);
+  }
+  function initSlideshow() {
+    const deck = !!window.deck?.present || doc.querySelectorAll('section.slide').length > 1;
+    const own = doc.querySelector('[data-act=present],button[aria-label*=slideshow i],button[title*=slideshow i]');
+    $.slideshow.hidden = !deck || !!own;
+    addEventListener('deck:present', enterSlideshow);
+    addEventListener('deck:exit', leaveSlideshow);
+    doc.addEventListener('fullscreenchange', () => { if (!doc.fullscreenElement && !window.deck?.present) leaveSlideshow(); });
+  }
+
+  // ---------- light and dark ----------
+  let theme = {kind: 'invert'};
+  function detectTheme() {
+    const attr = [], cls = [], media = [];
+    const walk = rules => {
+      for (const r of rules) {
+        if (r.media && /prefers-color-scheme/i.test(r.media.mediaText)) media.push([r, r.media.mediaText]);
+        if (r.selectorText) {
+          const vars = [...r.style].some(p => p.startsWith('--'));
+          for (const sel of r.selectorText.split(',')) {
+            const s = sel.trim();
+            const a = s.match(/^(html|body|:root)?\[\s*(data-[\w-]*(?:theme|mode|scheme)[\w-]*)\s*[~|^$*]?=\s*["']?dark/i);
+            if (a) attr.push([a[2], a[1]?.toLowerCase() === 'body']);
+            const c = s.match(/^(html|body|:root)?\.((?:[\w-]*-)?dark(?:-[\w-]+)?)(?![\w-])(\s+\S)?/i);
+            if (c && (vars || c[1] || c[3])) cls.push([c[2], c[1]?.toLowerCase() === 'body']);
+          }
+        }
+        if (r.cssRules) walk(r.cssRules);
+      }
+    };
+    for (const sheet of doc.styleSheets) {
+      if (sheet.ownerNode?.id === 'me-style') continue;
+      try { walk(sheet.cssRules); } catch { /* cross-origin sheet: unreadable, skip it */ }
+    }
+    if (attr.length) return {kind: 'attr', name: attr[0][0], el: attr[0][1] ? doc.body : html};
+    if (cls.length) return {kind: 'class', name: cls[0][0], el: cls[0][1] ? doc.body : html};
+    if (media.length) return {kind: 'media', rules: media};
+    return {kind: 'invert'};
+  }
+  function luminance(el) {
+    for (let n = el; n; n = n.parentElement) {
+      const m = getComputedStyle(n).backgroundColor.match(/[\d.]+/g);
+      if (m && (m.length < 4 || +m[3] > 0.5)) return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255;
+    }
+    return 1;
+  }
+  const isDark = () => (luminance(doc.body) < 0.45) !== html.hasAttribute('data-me-invert');
+  function applyTheme(dark) {
+    if (theme.kind === 'attr') theme.el.setAttribute(theme.name, dark ? 'dark' : 'light');
+    else if (theme.kind === 'class') theme.el.classList.toggle(theme.name, dark);
+    else if (theme.kind === 'media') {
+      for (const [rule, text] of theme.rules) {
+        const wantsDark = /prefers-color-scheme\s*:\s*dark/i.test(text);
+        rule.media.mediaText = wantsDark === dark ? text.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi, '(min-width: 0px)') : 'not all';
+      }
+    }
+    if (theme.kind !== 'invert') html.style.colorScheme = dark ? 'dark' : 'light';
+    else if (isDark() !== dark) {
+      html.toggleAttribute('data-me-invert');
+      if (html.hasAttribute('data-me-invert') && getComputedStyle(html).backgroundColor === 'rgba(0, 0, 0, 0)') html.style.backgroundColor = getComputedStyle(doc.body).backgroundColor === 'rgba(0, 0, 0, 0)' ? '#fff' : getComputedStyle(doc.body).backgroundColor;
+    }
+    syncTheme();
+  }
+  function syncTheme() {
+    const dark = isDark();
+    ui.classList.toggle('dark', dark);
+    $.theme.innerHTML = dark ? ICON.sun : ICON.moon;
+    $.theme.title = $.theme.ariaLabel = dark ? 'Switch to light' : 'Switch to dark';
+  }
+  function toggleTheme() {
+    const dark = !isDark();
+    applyTheme(dark);
+    store.set('theme', dark ? 'dark' : 'light');
+  }
+  function initTheme() {
+    theme = detectTheme();
+    const own = doc.querySelector('button:is([id*=theme i],[class*=theme i],[aria-label*=theme i],[title*=theme i],[aria-label*="dark mode" i],[title*="dark mode" i])');
+    $.theme.hidden = !!own;
+    const saved = own ? null : store.get('theme', null);
+    if (saved) applyTheme(saved === 'dark');
+    else syncTheme();
+    const watch = new MutationObserver(syncTheme);
+    for (const el of [html, doc.body]) watch.observe(el, {attributes: true, attributeFilter: ['class', 'data-theme', 'data-mode', 'data-color-scheme', theme.name || 'class']});
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+  }
+
+  // ---------- definition hovers ----------
+  const GLOSSARY_HEAD = /^(?:(?:\d+(?:\.\d+)*|[A-Z])[.)]?\s+|appendix\s+\w+[.:]?\s+)?(?:(?:[\p{L}\d-]+\s+){0,3}(?:definitions?|glossary)|key terms|terminology|terms(?: used)?|abbreviations(?: and acronyms)?|acronyms)\s*:?$/iu;
+  const NOT_TERM = /^(?:this|that|these|those|it|its|our|your|my|their|there|here|what|why|how|when|where|who|which)\b/i;
+  const LABELS = new Set(['note', 'notes', 'source', 'sources', 'example', 'examples', 'warning', 'caution', 'tip', 'tips', 'summary', 'result', 'results',
+    'answer', 'question', 'method', 'methods', 'data', 'figure', 'table', 'status', 'update', 'updates', 'takeaway', 'takeaways', 'key finding',
+    'key findings', 'finding', 'findings', 'why', 'how', 'what', 'next steps', 'caveat', 'caveats', 'important', 'total', 'date', 'author', 'authors', 'version']);
+  const HEADS = 'h1,h2,h3,h4,h5,h6';
+  const level = h => +h.localName[1];
+  let defs = [];
+
+  function sectionOf(head) {
+    if (head.localName === 'caption') return [head.closest('table')];
+    if (head.localName === 'summary') return [head.parentElement];
+    const p = head.parentElement;
+    if (p !== doc.body && !p.matches('main') && p.firstElementChild === head && [...p.querySelectorAll(HEADS)].every(h => h === head || level(h) > level(head))) return [p];
+    const parts = [head];
+    for (let n = head.nextElementSibling; n; n = n.nextElementSibling) {
+      const h = n.matches(HEADS) ? n : n.querySelector(HEADS);
+      if (h && level(h) <= level(head)) break;
+      parts.push(n);
+    }
+    return parts;
+  }
+  function pairFromLine(el) {
+    const lead = el.firstElementChild;
+    const before = lead && [...el.childNodes].slice(0, [...el.childNodes].indexOf(lead)).map(n => n.textContent).join('');
+    const text = textOf(el);
+    if (lead && lead.matches('strong,b,dfn,em,i') && !before.trim()) {
+      const term = textOf(lead);
+      return [term, text.slice(text.indexOf(term) + term.length)];
+    }
+    const m = text.match(/^(.{1,60}?)\s*(?::|\s[\u2013\u2014-]\s)\s*(.+)$/);
+    return m ? [m[1], m[2]] : null;
+  }
+  function sentencesOf(el) {
+    return textOf(el).split(/(?<=[.!?])\s+(?=\p{Lu})/u)
+      .map(s => [s.match(/^(?:(?:the|an?)\s+)?(\S+(?:\s+\S+){0,5}?)\s+(?:is|are|means|refers to)\s+\S+\s+\S/i)?.[1], s])
+      .filter(([term]) => term);
+  }
+  function collectDefinitions() {
+    const found = [];
+    const add = (term, def, sites, scope, minWords = 2) => {
+      term = norm(term).replace(/\s*[:\u2013\u2014-]+$/, '');
+      def = norm(def).replace(/^(?:[:\u2013\u2014-]|(?:is|are) defined as)\s*/i, '');
+      const words = term.split(' ').length, bare = term.replace(/^(?:the|a|an)\s+/i, '').toLowerCase();
+      if (term.length < 2 || term.length > 60 || words > 6 || !/\p{L}/u.test(term) || LABELS.has(bare) || NOT_TERM.test(term) || def.split(' ').length < minWords) return;
+      found.push({term, def, sites, scope});
+    };
+    const sections = [];
+    for (const head of doc.body.querySelectorAll(HEADS + ',summary,caption')) {
+      if (head.closest('#me-host') || !GLOSSARY_HEAD.test(textOf(head))) continue;
+      const parts = sectionOf(head);
+      if (sections.some(s => s.some(p => parts.some(q => p.contains(q))))) continue;
+      sections.push(parts);
+      const inside = sel => parts.flatMap(p => [...(p.matches(sel) ? [p] : []), ...p.querySelectorAll(sel)]);
+      for (const table of inside('table')) {
+        const header = [...table.rows].find(r => [...r.cells].every(c => c.localName === 'th'));
+        const names = header ? [...header.cells].map(c => textOf(c).toLowerCase()) : [];
+        const ti = Math.max(0, names.findIndex(n => /term|name|metric|abbreviation|word/.test(n)));
+        const di = names.findIndex(n => /definition|meaning|description|explanation/.test(n));
+        for (const row of table.rows) {
+          if (row === header || row.cells.length < 2) continue;
+          add(textOf(row.cells[ti]), textOf(row.cells[di >= 0 ? di : ti === 0 ? 1 : 0]), parts, 'outside');
+        }
+      }
+      for (const dt of inside('dt')) {
+        let def = '';
+        for (let n = dt.nextElementSibling; n && n.localName === 'dd'; n = n.nextElementSibling) def += ' ' + textOf(n);
+        add(textOf(dt), def, parts, 'outside');
+      }
+      for (const el of inside('li,p')) {
+        if (el.closest('table,dl')) continue;
+        const pair = pairFromLine(el);
+        if (pair) add(pair[0], pair[1], parts, 'outside');
+        else for (const [term, sentence] of sentencesOf(el)) add(term, sentence, parts, 'outside');
+      }
+    }
+    const inSection = el => sections.some(s => s.some(p => p.contains(el)));
+    for (const dfn of doc.body.querySelectorAll('dfn')) {
+      if (inSection(dfn)) continue;
+      const dt = dfn.closest('dt');
+      if (dt) {
+        const dds = [];
+        for (let n = dt.nextElementSibling; n && n.localName === 'dd'; n = n.nextElementSibling) dds.push(n);
+        add(dfn.title || textOf(dfn), dds.map(textOf).join(' '), [dt, ...dds], 'after');
+      } else {
+        const block = dfn.closest('p,li,dd,td,th,blockquote,figcaption,div') || dfn.parentElement;
+        add(dfn.title || textOf(dfn), textOf(block), [block], 'after');
+      }
+    }
+    for (const abbr of doc.body.querySelectorAll('abbr[title]')) if (!inSection(abbr)) add(textOf(abbr), abbr.title, [abbr], 'after', 1);
+    for (const dt of doc.body.querySelectorAll('dt')) {
+      if (inSection(dt) || dt.querySelector('dfn')) continue;
+      const dds = [];
+      for (let n = dt.nextElementSibling; n && n.localName === 'dd'; n = n.nextElementSibling) dds.push(n);
+      add(textOf(dt), dds.map(textOf).join(' '), [dt, ...dds], 'after');
+    }
+    for (const b of doc.body.querySelectorAll('strong,b')) {
+      if (inSection(b) || b.closest('dt,th,h1,h2,h3,h4,h5,h6')) continue;
+      const block = b.closest('p,li,dd,td,blockquote,figcaption,div');
+      if (!block) continue;
+      const term = textOf(b), text = textOf(block);
+      const after = text.slice(text.indexOf(term) + term.length);
+      const first = text.startsWith(term);
+      const defined = /^\s*(?:is|are) defined as\b/i.test(after);
+      if ((first && (term.endsWith(':') || /^\s*:/.test(after))) || defined) add(term, after, [block], 'after', 3);
+    }
+    const order = (a, b) => a.sites[0] === b.sites[0] ? 0 : a.sites[0].compareDocumentPosition(b.sites[0]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    const byKey = new Map();
+    for (const d of found.sort(order)) {
+      const key = d.term.toLowerCase();
+      if (byKey.has(key)) byKey.get(key).sites.push(...d.sites);
+      else byKey.set(key, {...d, sites: [...d.sites]});
+    }
+    for (const [term, def] of Object.entries(config.glossary || {})) {
+      const key = norm(term).toLowerCase();
+      if (byKey.has(key)) byKey.get(key).def = def;
+      else byKey.set(key, {term: norm(term), def, sites: [], scope: 'all'});
+    }
+    return [...byKey.values()].map((d, i) => ({...d, id: i, exact: /\p{Lu}/u.test(d.term.slice(1))}));
+  }
+
+  function markDefinitions() {
+    const t0 = performance.now();
+    defs = collectDefinitions();
+    let busy = performance.now() - t0;
+    ME.definitions = defs.map(({term, def}) => ({term, def}));
+    if (!defs.length) return (ME.done = true);
+    const byKey = new Map(defs.map(d => [d.term.toLowerCase(), d]));
+    const alternatives = defs.map(d => d.term).sort((a, b) => b.length - a.length).map(t => t.split(' ').map(escRe).join('\\s+'));
+    const re = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${alternatives.join('|')})(?:es|s)?(?![\\p{L}\\p{N}_])`, 'giu');
+    const lookup = m => {
+      const text = m.replace(/\s+/g, ' ');
+      for (const cut of [0, 1, 2]) {
+        const d = byKey.get(text.slice(0, text.length - cut).toLowerCase());
+        if (d && (!cut || /^(s|es)$/i.test(text.slice(-cut)))) return d.exact && text.slice(0, text.length - cut) !== d.term ? null : d;
+      }
+      return null;
+    };
+    const allowed = (d, n) => !d.sites.some(s => s.contains(n)) && (d.scope !== 'after' || d.sites[0].compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const work = [];
+    const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.nodeType === 1 ? (n.matches(NO_MARK) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP) : NodeFilter.FILTER_ACCEPT,
+    });
+    let scanned = false, done = 0, count = 0;
+    const scan = () => {
+      const t0 = performance.now();
+      for (let n; performance.now() - t0 < SLICE_MS;) {
+        if (!(n = w.nextNode())) return (scanned = true);
+        re.lastIndex = 0;
+        if (n.data.length < 2 || !re.test(n.data)) continue;
+        re.lastIndex = 0;
+        const hits = [];
+        for (let m; (m = re.exec(n.data));) {
+          const d = lookup(m[0]);
+          if (d && allowed(d, n)) hits.push([m.index, m[0], d]);
+        }
+        if (hits.length) work.push([n, n.data, hits]);
+      }
+    };
+    const wrap = () => {
+      const t0 = performance.now();
+      for (; done < work.length && performance.now() - t0 < SLICE_MS; done++) {
+        const [n, data, hits] = work[done];
+        if (!n.isConnected || n.data !== data) continue;
+        const frag = doc.createDocumentFragment();
+        let last = 0;
+        for (const [at, text, d] of hits) {
+          if (at > last) frag.append(data.slice(last, at));
+          const s = doc.createElement('me-term');
+          s.tabIndex = 0;
+          s.dataset.meTerm = d.id;
+          s.textContent = text;
+          frag.append(s);
+          last = at + text.length;
+          count++;
+        }
+        if (last < data.length) frag.append(data.slice(last));
+        n.replaceWith(frag);
+      }
+    };
+    const loop = () => {
+      const t1 = performance.now();
+      (scanned ? wrap : scan)();
+      busy += performance.now() - t1;
+      if (!scanned || done < work.length) return idle(loop);
+      ME.markMs = Math.round(busy);
+      ME.terms = count;
+      ME.done = true;
+      refreshMarks();
+    };
+    loop();
+  }
+
+  let tipFor = null;
+  function showTip(span) {
+    const d = defs[span.dataset.meTerm];
+    if (!d) return;
+    tipFor = span;
+    $.tip.querySelector('b').textContent = d.term;
+    $.tip.querySelector('span').textContent = d.def;
+    span.setAttribute('aria-description', d.def);
+    $.tip.hidden = false;
+    place($.tip, span.getBoundingClientRect(), (top, bottom, h, H) => bottom + 8 + h <= H - 8 || top - 8 - h < 8);
+  }
+  function hideTip(span) {
+    if (span && span !== tipFor) return;
+    tipFor = null;
+    $.tip.hidden = true;
+  }
+
+  // Document listeners start once the controls exist (scroll restoration can fire scroll events earlier).
+  function listen() {
+    doc.addEventListener('click', e => {
+      const t = e.target;
+      if (!(t instanceof Element) || t === host || e.button !== 0) return;
+      const sel = getSelection();
+      if (sel.isCollapsed) {
+        const at = caretAt(e.clientX, e.clientY);
+        const hit = at && state.comments.find(c => !c.resolved && spans.has(c.id) && rangeAt(...spans.get(c.id)).isPointInRange(at[0], at[1]));
+        if (hit) openThread(hit);
+      }
+      if (mode !== 'serve' || !editOn || e.defaultPrevented || editing?.el.contains(t)) return;
+      const link = t.closest('a[href]');
+      if (link && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+      if (!sel.isCollapsed || (e.pointerType === 'touch' && t.closest('me-term'))) return;
+      const el = editTarget(t);
+      if (!el) return;
+      if (link) e.preventDefault();
+      startEdit(el, e.clientX, e.clientY);
+    });
+    doc.addEventListener('input', e => {
+      if (!editing || e.target !== editing.el) return;
+      ix = null;
+      editing.dirty = true;
+      clearTimeout(editing.timer);
+      const ed = editing;
+      ed.timer = setTimeout(() => save(ed), 1500);
+    });
+    // Keys typed into text being edited never reach the page's own shortcuts (slide decks use Space, arrows, letters).
+    for (const type of ['keydown', 'keyup', 'keypress']) addEventListener(type, e => {
+      if (!editing || !editing.el.contains(e.target)) return;
+      e.stopPropagation();
+      if (type !== 'keydown') return;
+      if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Escape') { e.preventDefault(); editing.el.blur(); }
+      if (e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(editing); }
+      if (e.key === 'Tab' && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && gut && !$.gut.hidden) { e.preventDefault(); gutFrom = editing.el; gutHeld = true; $['g-c'].focus(); }
+    }, true);
+    doc.addEventListener('paste', e => {
+      if (!editing || !editing.el.contains(e.target)) return;
+      e.preventDefault();
+      doc.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+    });
+    doc.addEventListener('focusout', e => {
+      if (editing && e.target === editing.el && !editing.el.contains(e.relatedTarget)) { finishEdit(); refreshMarks(); }
+    });
+
+    // ---------- keyboard shortcuts and selection tools ----------
+    addEventListener('keydown', e => {
+      const t = e.composedPath()[0];
+      const typing = t.isContentEditable || t.closest?.('input,textarea,select');
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && !typing && undos.length) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return undoDelete();
+      }
+      if (e.defaultPrevented || e.repeat || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.key === 'Escape') { hideTip(); if (panelOpen && !composer?.isConnected && t.closest?.('.me-ui')) togglePanel(false); return; }
+      const key = e.key.toLowerCase();
+      if ((key !== 'c' && key !== 'h') || typing) return;
+      if (selectionCommand(key)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    let selFrame = 0;
+    doc.addEventListener('selectionchange', () => { cancelAnimationFrame(selFrame); selFrame = requestAnimationFrame(placeSelectionTools); });
+    addEventListener('scroll', () => { if (!$.sel.hidden) placeSelectionTools(); if (tipFor) showTip(tipFor); if (gut) placeGutter(); }, {passive: true, capture: true});
+    addEventListener('resize', () => { if (gut) placeGutter(); });
+    doc.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' || gutHeld) return;
+      cancelAnimationFrame(gutFrame);
+      gutFrame = requestAnimationFrame(() => hoverBlock(blockAt(e.target)));
+    }, {passive: true});
+    html.addEventListener('pointerleave', () => hoverBlock(null));
+    doc.addEventListener('pointerover', e => { const s = e.target.closest?.('me-term'); if (s) showTip(s); });
+    doc.addEventListener('pointerout', e => { const s = e.target.closest?.('me-term'); if (s && e.pointerType !== 'touch' && !s.contains(e.relatedTarget)) hideTip(s); });
+    doc.addEventListener('focusin', e => { if (e.target.localName === 'me-term') showTip(e.target); });
+    doc.addEventListener('focusout', e => { if (e.target.localName === 'me-term') hideTip(e.target); });
+    doc.addEventListener('pointerdown', e => { if (tipFor && !e.target.closest?.('me-term')) hideTip(); });
+  }
+
+  ready(async () => {
+    buildUI();
+    fitViewport();
+    listen();
+    initTheme();
+    initSlideshow();
+    await connect();
+    $.bar.hidden = false;
+    if (config.definitions) loaded(() => idle(markDefinitions));
+    if (mode === 'serve') loaded(() => idle(() => findFileBlocks().catch(e => say('Delete is off: ' + e.message, true))));
+  });
+})();
+</script><!-- make-editable:end --></head><body><main>
+<div class="meta"><span><b>Fernlight</b> revenue and usage report</span><span>Twelve months to November 2026</span><span>Synthetic data</span></div>
+<h1>Is Fernlight growing from new customers or from customers who stay and spend more?</h1>
+<div class="answer"><ul>
+<li><b>Both, in equal measure.</b> New customers added $551k of MRR over the year and expansion at existing customers added $557k, which took MRR up 46% to $2.46M.</li>
+<li><b>Customers who stay are worth more each year.</b> Net revenue retention is 113%: expansion of $557k outweighs the $335k lost to churn and contraction.</li>
+<li><b>Revenue rests on a few accounts.</b> The top 10% of accounts pay 75% of MRR, and customers with the lowest usage cancel 2.3 times as often as the highest.</li>
+</ul></div>
+<div class="tiles">
+<div class="tile"><span class="k">MRR, Nov 2026</span><span class="v">$2.46M</span><span class="d"><b>+46%</b> on Nov 2025</span><svg viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true"><polygon class="sparkfill" points="3.0,30 3.0,25.0 15.8,23.5 28.7,22.2 41.5,20.6 54.3,18.3 67.2,17.0 80.0,15.1 92.8,13.6 105.7,11.7 118.5,10.0 131.3,8.4 144.2,6.6 157.0,5.0 157.0,30"/><polyline class="spark" points="3.0,25.0 15.8,23.5 28.7,22.2 41.5,20.6 54.3,18.3 67.2,17.0 80.0,15.1 92.8,13.6 105.7,11.7 118.5,10.0 131.3,8.4 144.2,6.6 157.0,5.0" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="tile"><span class="k">Net revenue retention</span><span class="v">113%</span><span class="d">100% means flat</span><svg viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true"><line class="gauge-t" x1="4.0" x2="156.0" y1="16" y2="16"/><line class="gauge-b" x1="80.0" x2="128.1" y1="16" y2="16"/><line class="gauge-m" x1="80.0" x2="80.0" y1="8" y2="24"/></svg></div>
+<div class="tile"><span class="k">Churn per month</span><span class="v">1.0%</span><span class="d">of opening MRR, 12-month average</span><svg viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true"><polygon class="sparkfill" points="3.0,30 3.0,20.9 17.0,23.9 31.0,19.3 45.0,23.9 59.0,20.4 73.0,16.2 87.0,25.0 101.0,19.2 115.0,23.8 129.0,17.6 143.0,5.0 157.0,20.0 157.0,30"/><polyline class="spark" points="3.0,20.9 17.0,23.9 31.0,19.3 45.0,23.9 59.0,20.4 73.0,16.2 87.0,25.0 101.0,19.2 115.0,23.8 129.0,17.6 143.0,5.0 157.0,20.0" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="tile"><span class="k">Active users, Nov 2026</span><span class="v">31.3k</span><span class="d"><b>+43%</b> on Nov 2025</span><svg viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true"><polygon class="sparkfill" points="3.0,30 3.0,25.0 15.8,23.5 28.7,22.2 41.5,20.9 54.3,18.7 67.2,17.1 80.0,15.7 92.8,14.1 105.7,11.9 118.5,9.9 131.3,8.5 144.2,6.8 157.0,5.0 157.0,30"/><polyline class="spark" points="3.0,25.0 15.8,23.5 28.7,22.2 41.5,20.9 54.3,18.7 67.2,17.1 80.0,15.7 92.8,14.1 105.7,11.9 118.5,9.9 131.3,8.5 144.2,6.8 157.0,5.0" vector-effect="non-scaling-stroke"/></svg></div>
+</div>
+
+<section id="bridge"><h2>New customers and expansion each added about $0.55M of MRR</h2>
+<p class="lead">MRR rose from $1.68M to $2.46M. About half of the gain (50%) came from new customers and the rest from expansion; churn and contraction took back $335k.</p>
+<figure><div class="ftitle">MRR bridge, Nov 2025 to Nov 2026</div><div class="funit">End-of-month MRR; each bar is one source of movement</div>
+<svg class="w" viewBox="0 0 960 360" role="img" aria-label="MRR bridge from $1.68M to $2.46M: new $551k, expansion $557k, contraction minus $92k, churn minus $242k"><line class="ax" x1="58" x2="948" y1="308.0" y2="308.0"/><text x="50.0" y="312.0" text-anchor="end" font-size="12" class="" >$0</text><line class="gl" x1="58" x2="948" y1="218.7" y2="218.7"/><text x="50.0" y="222.7" text-anchor="end" font-size="12" class="" >$1M</text><line class="gl" x1="58" x2="948" y1="129.3" y2="129.3"/><text x="50.0" y="133.3" text-anchor="end" font-size="12" class="" >$2M</text><line class="gl" x1="58" x2="948" y1="40.0" y2="40.0"/><text x="50.0" y="44.0" text-anchor="end" font-size="12" class="" >$3M</text><text x="0.0" y="22.0" text-anchor="start" font-size="12" class="" >MRR (USD millions)</text><rect class="bar-tot" x="93.6" y="157.5" width="77.1" height="150.5" rx="3" tabindex="0" data-tip="&lt;b&gt;Nov 2025 MRR&lt;/b&gt;&lt;br&gt;$1.68M"/><text x="132.2" y="150.5" text-anchor="middle" font-size="14" class="t-ink t-b" >$1.68M</text><text x="132.2" y="326.0" text-anchor="middle" font-size="13" class="t-ink" >Nov 2025</text><text x="132.2" y="341.0" text-anchor="middle" font-size="12" class="" >MRR</text><line class="conn" x1="170.7" x2="241.9" y1="157.5" y2="157.5"/><rect class="bar-new" x="241.9" y="108.3" width="77.1" height="49.2" rx="3" tabindex="0" data-tip="&lt;b&gt;New customers&lt;/b&gt;&lt;br&gt;+$551k"/><text x="280.5" y="101.3" text-anchor="middle" font-size="14" class="t-ink t-b" >+$551k</text><text x="280.5" y="326.0" text-anchor="middle" font-size="13" class="t-ink" >New</text><text x="280.5" y="341.0" text-anchor="middle" font-size="12" class="" >customers</text><line class="conn" x1="319.1" x2="390.3" y1="108.3" y2="108.3"/><rect class="bar-up" x="390.3" y="58.6" width="77.1" height="49.8" rx="3" tabindex="0" data-tip="&lt;b&gt;Expansion&lt;/b&gt;&lt;br&gt;+$557k"/><text x="428.8" y="51.6" text-anchor="middle" font-size="14" class="t-ink t-b" >+$557k</text><text x="428.8" y="326.0" text-anchor="middle" font-size="13" class="t-ink" >Expansion</text><line class="conn" x1="467.4" x2="538.6" y1="58.6" y2="58.6"/><rect class="bar-dn" x="538.6" y="58.6" width="77.1" height="8.2" rx="3" tabindex="0" data-tip="&lt;b&gt;Contraction&lt;/b&gt;&lt;br&gt;-$92k"/><text x="577.2" y="51.6" text-anchor="middle" font-size="14" class="t-ink t-b" >−$92k</text><text x="577.2" y="326.0" text-anchor="middle" font-size="13" class="t-ink" >Contraction</text><line class="conn" x1="615.7" x2="686.9" y1="66.8" y2="66.8"/><rect class="bar-dn" x="686.9" y="66.8" width="77.1" height="21.7" rx="3" tabindex="0" data-tip="&lt;b&gt;Churn&lt;/b&gt;&lt;br&gt;-$242k"/><text x="725.5" y="59.8" text-anchor="middle" font-size="14" class="t-ink t-b" >−$242k</text><text x="725.5" y="326.0" text-anchor="middle" font-size="13" class="t-ink" >Churn</text><line class="conn" x1="764.1" x2="835.3" y1="88.5" y2="88.5"/><rect class="bar-tot" x="835.3" y="88.5" width="77.1" height="219.5" rx="3" tabindex="0" data-tip="&lt;b&gt;Nov 2026 MRR&lt;/b&gt;&lt;br&gt;$2.46M"/><text x="873.8" y="81.5" text-anchor="middle" font-size="14" class="t-ink t-b" >$2.46M</text><text x="873.8" y="326.0" text-anchor="middle" font-size="13" class="t-ink" >Nov 2026</text><text x="873.8" y="341.0" text-anchor="middle" font-size="12" class="" >MRR</text><text x="509.0" y="115.9" text-anchor="start" font-size="13.5" class="callout" font-weight="600">Expansion adds 1.7x what churn and</text><text x="509.0" y="134.9" text-anchor="start" font-size="13.5" class="callout" font-weight="600">contraction take away, so customers who</text><text x="509.0" y="153.9" text-anchor="start" font-size="13.5" class="callout" font-weight="600">stay are worth more over time.</text></svg><svg class="n" viewBox="0 0 360 330" role="img" aria-label="MRR bridge from $1.68M to $2.46M: new $551k, expansion $557k, contraction minus $92k, churn minus $242k"><line class="ax" x1="40" x2="356" y1="274.0" y2="274.0"/><text x="32.0" y="278.0" text-anchor="end" font-size="11" class="" >$0</text><line class="gl" x1="40" x2="356" y1="194.0" y2="194.0"/><text x="32.0" y="198.0" text-anchor="end" font-size="11" class="" >$1M</text><line class="gl" x1="40" x2="356" y1="114.0" y2="114.0"/><text x="32.0" y="118.0" text-anchor="end" font-size="11" class="" >$2M</text><line class="gl" x1="40" x2="356" y1="34.0" y2="34.0"/><text x="32.0" y="38.0" text-anchor="end" font-size="11" class="" >$3M</text><text x="32.0" y="16.0" text-anchor="start" font-size="11" class="" >MRR (USD millions)</text><rect class="bar-tot" x="50.0" y="139.2" width="32.7" height="134.8" rx="3" tabindex="0" data-tip="&lt;b&gt;Nov 2025 MRR&lt;/b&gt;&lt;br&gt;$1.68M"/><text x="66.3" y="132.2" text-anchor="middle" font-size="13" class="t-ink t-b" >$1.68M</text><text x="66.3" y="292.0" text-anchor="middle" font-size="11" class="t-ink" >Nov 2025</text><text x="66.3" y="306.0" text-anchor="middle" font-size="11" class="" >MRR</text><line class="conn" x1="82.7" x2="102.7" y1="139.2" y2="139.2"/><rect class="bar-new" x="102.7" y="95.2" width="32.7" height="44.0" rx="3" tabindex="0" data-tip="&lt;b&gt;New customers&lt;/b&gt;&lt;br&gt;+$551k"/><text x="119.0" y="88.2" text-anchor="middle" font-size="13" class="t-ink t-b" >+$551k</text><text x="119.0" y="308.0" text-anchor="middle" font-size="11" class="t-ink" >New</text><line class="conn" x1="135.3" x2="155.3" y1="95.2" y2="95.2"/><rect class="bar-up" x="155.3" y="50.6" width="32.7" height="44.6" rx="3" tabindex="0" data-tip="&lt;b&gt;Expansion&lt;/b&gt;&lt;br&gt;+$557k"/><text x="171.7" y="43.6" text-anchor="middle" font-size="13" class="t-ink t-b" >+$557k</text><text x="171.7" y="292.0" text-anchor="middle" font-size="11" class="t-ink" >Expansion</text><line class="conn" x1="188.0" x2="208.0" y1="50.6" y2="50.6"/><rect class="bar-dn" x="208.0" y="50.6" width="32.7" height="7.4" rx="3" tabindex="0" data-tip="&lt;b&gt;Contraction&lt;/b&gt;&lt;br&gt;-$92k"/><text x="224.3" y="43.6" text-anchor="middle" font-size="13" class="t-ink t-b" >−$92k</text><text x="224.3" y="308.0" text-anchor="middle" font-size="11" class="t-ink" >Contraction</text><line class="conn" x1="240.7" x2="260.7" y1="58.0" y2="58.0"/><rect class="bar-dn" x="260.7" y="58.0" width="32.7" height="19.4" rx="3" tabindex="0" data-tip="&lt;b&gt;Churn&lt;/b&gt;&lt;br&gt;-$242k"/><text x="277.0" y="51.0" text-anchor="middle" font-size="13" class="t-ink t-b" >−$242k</text><text x="277.0" y="292.0" text-anchor="middle" font-size="11" class="t-ink" >Churn</text><line class="conn" x1="293.3" x2="313.3" y1="77.4" y2="77.4"/><rect class="bar-tot" x="313.3" y="77.4" width="32.7" height="196.6" rx="3" tabindex="0" data-tip="&lt;b&gt;Nov 2026 MRR&lt;/b&gt;&lt;br&gt;$2.46M"/><text x="329.7" y="70.4" text-anchor="middle" font-size="13" class="t-ink t-b" >$2.46M</text><text x="329.7" y="292.0" text-anchor="middle" font-size="11" class="t-ink" >Nov 2026</text><text x="329.7" y="306.0" text-anchor="middle" font-size="11" class="" >MRR</text></svg>
+<figcaption>Expansion ($557k) equals new-customer MRR ($551k) and is 1.7 times the MRR lost to churn and contraction ($335k).</figcaption></figure>
+</section>
+
+<section id="retention"><h2>Customers leave in the first months, but the ones who stay grow</h2>
+<p class="lead">About one customer in ten is gone within two months of signing up. Revenue still holds because larger plans churn less and expand more, as the plan table shows.</p>
+<figure><div class="ftitle">Customers still paying, by sign-up month</div><div class="funit">Percent of each cohort paying in each month after sign-up; month 0 is 100%; number beside the month is the cohort size</div>
+<div class="scroll"><table class="heat"><thead><tr><th class="rl"></th><th colspan="11" style="text-align:left;padding-left:2px">Months since sign-up</th></tr><tr><th class="rl">Sign-up</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><td class="rl">Jan 26<small>66</small></td><td class="s7" data-tip="&lt;b&gt;Jan 26 sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;66 of 66 customers">100</td><td class="s6" data-tip="&lt;b&gt;Jan 26 sign-ups, month 1&lt;/b&gt;&lt;br&gt;95% still paying&lt;br&gt;63 of 66 customers">95</td><td class="s5" data-tip="&lt;b&gt;Jan 26 sign-ups, month 2&lt;/b&gt;&lt;br&gt;92% still paying&lt;br&gt;61 of 66 customers">92</td><td class="s4" data-tip="&lt;b&gt;Jan 26 sign-ups, month 3&lt;/b&gt;&lt;br&gt;89% still paying&lt;br&gt;59 of 66 customers">89</td><td class="s4" data-tip="&lt;b&gt;Jan 26 sign-ups, month 4&lt;/b&gt;&lt;br&gt;89% still paying&lt;br&gt;59 of 66 customers">89</td><td class="s3" data-tip="&lt;b&gt;Jan 26 sign-ups, month 5&lt;/b&gt;&lt;br&gt;85% still paying&lt;br&gt;56 of 66 customers">85</td><td class="s2" data-tip="&lt;b&gt;Jan 26 sign-ups, month 6&lt;/b&gt;&lt;br&gt;80% still paying&lt;br&gt;53 of 66 customers">80</td><td class="s1" data-tip="&lt;b&gt;Jan 26 sign-ups, month 7&lt;/b&gt;&lt;br&gt;76% still paying&lt;br&gt;50 of 66 customers">76</td><td class="s1" data-tip="&lt;b&gt;Jan 26 sign-ups, month 8&lt;/b&gt;&lt;br&gt;74% still paying&lt;br&gt;49 of 66 customers">74</td><td class="s1" data-tip="&lt;b&gt;Jan 26 sign-ups, month 9&lt;/b&gt;&lt;br&gt;74% still paying&lt;br&gt;49 of 66 customers">74</td><td class="s0" data-tip="&lt;b&gt;Jan 26 sign-ups, month 10&lt;/b&gt;&lt;br&gt;70% still paying&lt;br&gt;46 of 66 customers">70</td></tr><tr><td class="rl">Feb<small>67</small></td><td class="s7" data-tip="&lt;b&gt;Feb sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;67 of 67 customers">100</td><td class="s6" data-tip="&lt;b&gt;Feb sign-ups, month 1&lt;/b&gt;&lt;br&gt;96% still paying&lt;br&gt;64 of 67 customers">96</td><td class="s5" data-tip="&lt;b&gt;Feb sign-ups, month 2&lt;/b&gt;&lt;br&gt;91% still paying&lt;br&gt;61 of 67 customers">91</td><td class="s4" data-tip="&lt;b&gt;Feb sign-ups, month 3&lt;/b&gt;&lt;br&gt;88% still paying&lt;br&gt;59 of 67 customers">88</td><td class="s4" data-tip="&lt;b&gt;Feb sign-ups, month 4&lt;/b&gt;&lt;br&gt;87% still paying&lt;br&gt;58 of 67 customers">87</td><td class="s3" data-tip="&lt;b&gt;Feb sign-ups, month 5&lt;/b&gt;&lt;br&gt;82% still paying&lt;br&gt;55 of 67 customers">82</td><td class="s2" data-tip="&lt;b&gt;Feb sign-ups, month 6&lt;/b&gt;&lt;br&gt;79% still paying&lt;br&gt;53 of 67 customers">79</td><td class="s1" data-tip="&lt;b&gt;Feb sign-ups, month 7&lt;/b&gt;&lt;br&gt;76% still paying&lt;br&gt;51 of 67 customers">76</td><td class="s1" data-tip="&lt;b&gt;Feb sign-ups, month 8&lt;/b&gt;&lt;br&gt;75% still paying&lt;br&gt;50 of 67 customers">75</td><td class="s1" data-tip="&lt;b&gt;Feb sign-ups, month 9&lt;/b&gt;&lt;br&gt;73% still paying&lt;br&gt;49 of 67 customers">73</td><td class="e"></td></tr><tr><td class="rl">Mar<small>68</small></td><td class="s7" data-tip="&lt;b&gt;Mar sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;68 of 68 customers">100</td><td class="s5" data-tip="&lt;b&gt;Mar sign-ups, month 1&lt;/b&gt;&lt;br&gt;91% still paying&lt;br&gt;62 of 68 customers">91</td><td class="s4" data-tip="&lt;b&gt;Mar sign-ups, month 2&lt;/b&gt;&lt;br&gt;88% still paying&lt;br&gt;60 of 68 customers">88</td><td class="s4" data-tip="&lt;b&gt;Mar sign-ups, month 3&lt;/b&gt;&lt;br&gt;88% still paying&lt;br&gt;60 of 68 customers">88</td><td class="s4" data-tip="&lt;b&gt;Mar sign-ups, month 4&lt;/b&gt;&lt;br&gt;87% still paying&lt;br&gt;59 of 68 customers">87</td><td class="s3" data-tip="&lt;b&gt;Mar sign-ups, month 5&lt;/b&gt;&lt;br&gt;85% still paying&lt;br&gt;58 of 68 customers">85</td><td class="s3" data-tip="&lt;b&gt;Mar sign-ups, month 6&lt;/b&gt;&lt;br&gt;85% still paying&lt;br&gt;58 of 68 customers">85</td><td class="s3" data-tip="&lt;b&gt;Mar sign-ups, month 7&lt;/b&gt;&lt;br&gt;82% still paying&lt;br&gt;56 of 68 customers">82</td><td class="s2" data-tip="&lt;b&gt;Mar sign-ups, month 8&lt;/b&gt;&lt;br&gt;81% still paying&lt;br&gt;55 of 68 customers">81</td><td class="e"></td><td class="e"></td></tr><tr><td class="rl">Apr<small>70</small></td><td class="s7" data-tip="&lt;b&gt;Apr sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;70 of 70 customers">100</td><td class="s5" data-tip="&lt;b&gt;Apr sign-ups, month 1&lt;/b&gt;&lt;br&gt;93% still paying&lt;br&gt;65 of 70 customers">93</td><td class="s5" data-tip="&lt;b&gt;Apr sign-ups, month 2&lt;/b&gt;&lt;br&gt;91% still paying&lt;br&gt;64 of 70 customers">91</td><td class="s4" data-tip="&lt;b&gt;Apr sign-ups, month 3&lt;/b&gt;&lt;br&gt;86% still paying&lt;br&gt;60 of 70 customers">86</td><td class="s4" data-tip="&lt;b&gt;Apr sign-ups, month 4&lt;/b&gt;&lt;br&gt;86% still paying&lt;br&gt;60 of 70 customers">86</td><td class="s3" data-tip="&lt;b&gt;Apr sign-ups, month 5&lt;/b&gt;&lt;br&gt;83% still paying&lt;br&gt;58 of 70 customers">83</td><td class="s2" data-tip="&lt;b&gt;Apr sign-ups, month 6&lt;/b&gt;&lt;br&gt;80% still paying&lt;br&gt;56 of 70 customers">80</td><td class="s1" data-tip="&lt;b&gt;Apr sign-ups, month 7&lt;/b&gt;&lt;br&gt;74% still paying&lt;br&gt;52 of 70 customers">74</td><td class="e"></td><td class="e"></td><td class="e"></td></tr><tr><td class="rl">May<small>69</small></td><td class="s7" data-tip="&lt;b&gt;May sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;69 of 69 customers">100</td><td class="s5" data-tip="&lt;b&gt;May sign-ups, month 1&lt;/b&gt;&lt;br&gt;94% still paying&lt;br&gt;65 of 69 customers">94</td><td class="s5" data-tip="&lt;b&gt;May sign-ups, month 2&lt;/b&gt;&lt;br&gt;91% still paying&lt;br&gt;63 of 69 customers">91</td><td class="s4" data-tip="&lt;b&gt;May sign-ups, month 3&lt;/b&gt;&lt;br&gt;87% still paying&lt;br&gt;60 of 69 customers">87</td><td class="s3" data-tip="&lt;b&gt;May sign-ups, month 4&lt;/b&gt;&lt;br&gt;83% still paying&lt;br&gt;57 of 69 customers">83</td><td class="s3" data-tip="&lt;b&gt;May sign-ups, month 5&lt;/b&gt;&lt;br&gt;83% still paying&lt;br&gt;57 of 69 customers">83</td><td class="s2" data-tip="&lt;b&gt;May sign-ups, month 6&lt;/b&gt;&lt;br&gt;78% still paying&lt;br&gt;54 of 69 customers">78</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr><tr><td class="rl">Jun<small>73</small></td><td class="s7" data-tip="&lt;b&gt;Jun sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;73 of 73 customers">100</td><td class="s6" data-tip="&lt;b&gt;Jun sign-ups, month 1&lt;/b&gt;&lt;br&gt;96% still paying&lt;br&gt;70 of 73 customers">96</td><td class="s5" data-tip="&lt;b&gt;Jun sign-ups, month 2&lt;/b&gt;&lt;br&gt;93% still paying&lt;br&gt;68 of 73 customers">93</td><td class="s5" data-tip="&lt;b&gt;Jun sign-ups, month 3&lt;/b&gt;&lt;br&gt;92% still paying&lt;br&gt;67 of 73 customers">92</td><td class="s4" data-tip="&lt;b&gt;Jun sign-ups, month 4&lt;/b&gt;&lt;br&gt;88% still paying&lt;br&gt;64 of 73 customers">88</td><td class="s4" data-tip="&lt;b&gt;Jun sign-ups, month 5&lt;/b&gt;&lt;br&gt;86% still paying&lt;br&gt;63 of 73 customers">86</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr><tr><td class="rl">Jul<small>73</small></td><td class="s7" data-tip="&lt;b&gt;Jul sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;73 of 73 customers">100</td><td class="s5" data-tip="&lt;b&gt;Jul sign-ups, month 1&lt;/b&gt;&lt;br&gt;93% still paying&lt;br&gt;68 of 73 customers">93</td><td class="s4" data-tip="&lt;b&gt;Jul sign-ups, month 2&lt;/b&gt;&lt;br&gt;89% still paying&lt;br&gt;65 of 73 customers">89</td><td class="s4" data-tip="&lt;b&gt;Jul sign-ups, month 3&lt;/b&gt;&lt;br&gt;89% still paying&lt;br&gt;65 of 73 customers">89</td><td class="s4" data-tip="&lt;b&gt;Jul sign-ups, month 4&lt;/b&gt;&lt;br&gt;86% still paying&lt;br&gt;63 of 73 customers">86</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr><tr><td class="rl">Aug<small>74</small></td><td class="s7" data-tip="&lt;b&gt;Aug sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;74 of 74 customers">100</td><td class="s6" data-tip="&lt;b&gt;Aug sign-ups, month 1&lt;/b&gt;&lt;br&gt;99% still paying&lt;br&gt;73 of 74 customers">99</td><td class="s5" data-tip="&lt;b&gt;Aug sign-ups, month 2&lt;/b&gt;&lt;br&gt;93% still paying&lt;br&gt;69 of 74 customers">93</td><td class="s4" data-tip="&lt;b&gt;Aug sign-ups, month 3&lt;/b&gt;&lt;br&gt;89% still paying&lt;br&gt;66 of 74 customers">89</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr><tr><td class="rl">Sep<small>75</small></td><td class="s7" data-tip="&lt;b&gt;Sep sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;75 of 75 customers">100</td><td class="s6" data-tip="&lt;b&gt;Sep sign-ups, month 1&lt;/b&gt;&lt;br&gt;96% still paying&lt;br&gt;72 of 75 customers">96</td><td class="s5" data-tip="&lt;b&gt;Sep sign-ups, month 2&lt;/b&gt;&lt;br&gt;93% still paying&lt;br&gt;70 of 75 customers">93</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr><tr><td class="rl">Oct<small>78</small></td><td class="s7" data-tip="&lt;b&gt;Oct sign-ups, month 0&lt;/b&gt;&lt;br&gt;100% still paying&lt;br&gt;78 of 78 customers">100</td><td class="s6" data-tip="&lt;b&gt;Oct sign-ups, month 1&lt;/b&gt;&lt;br&gt;96% still paying&lt;br&gt;75 of 78 customers">96</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr></tbody></table></div>
+<div class="cue">Scroll sideways for later months</div>
+<div class="hkey"><span>68%</span><span class="sw"><i class="s0"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i><i class="s7"></i></span><span>100%</span></div>
+<figcaption>Each cohort loses a few points a month early on and then flattens. The January cohort has kept 70% of its customers after 10 months.</figcaption></figure>
+<div class="tbl" style="margin-top:16px"><table><caption><b>Table 1.</b> Net revenue retention and churn by plan, twelve months to November 2026</caption>
+<thead><tr><th>Plan</th><th class="n">Customers</th><th class="n">MRR</th><th class="n hm">Share of MRR</th><th class="n">Net revenue retention</th><th class="n">Churn per month</th><th class="n hm">Active users</th></tr></thead>
+<tbody><tr><td>Starter</td><td class="n">1,071</td><td class="n">$62k</td><td class="n hm">3%</td><td class="n">96%</td><td class="n">3.5%</td><td class="n hm">2.6k</td></tr><tr><td>Team</td><td class="n">707</td><td class="n">$251k</td><td class="n hm">10%</td><td class="n">104%</td><td class="n">2.0%</td><td class="n hm">5.4k</td></tr><tr><td>Business</td><td class="n">331</td><td class="n">$814k</td><td class="n hm">33%</td><td class="n">119%</td><td class="n">1.4%</td><td class="n hm">11.5k</td></tr><tr><td>Enterprise</td><td class="n">125</td><td class="n">$1.33M</td><td class="n hm">54%</td><td class="n">110%</td><td class="n">0.3%</td><td class="n hm">11.7k</td></tr><tr><td><b>All plans</b></td><td class="n"><b>2,234</b></td><td class="n"><b>$2.46M</b></td><td class="n hm"><b>100%</b></td><td class="n"><b>113%</b></td><td class="n"><b>1.0%</b></td><td class="n hm"><b>31.3k</b></td></tr></tbody></table></div>
+<p style="margin-top:12px;font-size:14px;color:var(--sec)">Starter customers shrink on net (96%) while Business customers grow most (119%). Expansion in the two larger plans carries the total.</p>
+</section>
+
+<section id="usage"><h2>Usage grew in the large plans, and low usage predicts cancellation</h2>
+<p class="lead">Active users rose 43% to 31.3k, with Business and Enterprise supplying 74% of them.</p>
+<figure><div class="ftitle">Active users by plan</div><div class="funit">Stacked by plan, month by month</div>
+<svg class="w" viewBox="0 0 960 340" role="img" aria-label="Active users per month by plan, stacked, from 21.9k to 31.3k"><line class="ax" x1="52" x2="810" y1="306.0" y2="306.0"/><text x="44.0" y="310.0" text-anchor="end" font-size="12" class="" >0</text><line class="gl" x1="52" x2="810" y1="225.4" y2="225.4"/><text x="44.0" y="229.4" text-anchor="end" font-size="12" class="" >10k</text><line class="gl" x1="52" x2="810" y1="144.8" y2="144.8"/><text x="44.0" y="148.8" text-anchor="end" font-size="12" class="" >20k</text><line class="gl" x1="52" x2="810" y1="64.2" y2="64.2"/><text x="44.0" y="68.2" text-anchor="end" font-size="12" class="" >30k</text><text x="0.0" y="18.0" text-anchor="start" font-size="12" class="" >Active users per month (thousands)</text><polygon class="area a1" points="52.0,257.6 115.2,254.0 178.3,251.3 241.5,246.6 304.7,241.9 367.8,240.6 431.0,235.1 494.2,232.5 557.3,228.0 620.5,223.8 683.7,219.1 746.8,214.4 810.0,211.7 810.0,306.0 746.8,306.0 683.7,306.0 620.5,306.0 557.3,306.0 494.2,306.0 431.0,306.0 367.8,306.0 304.7,306.0 241.5,306.0 178.3,306.0 115.2,306.0 52.0,306.0"/><polygon class="area a2" points="52.0,184.7 115.2,179.2 178.3,174.8 241.5,170.3 304.7,163.2 367.8,157.9 431.0,153.0 494.2,147.9 557.3,141.0 620.5,133.9 683.7,129.9 746.8,124.7 810.0,118.8 810.0,211.7 746.8,214.4 683.7,219.1 620.5,223.8 557.3,228.0 494.2,232.5 431.0,235.1 367.8,240.6 304.7,241.9 241.5,246.6 178.3,251.3 115.2,254.0 52.0,257.6"/><polygon class="area a3" points="52.0,150.1 115.2,144.3 178.3,139.0 241.5,133.9 304.7,126.0 367.8,120.1 431.0,114.7 494.2,108.8 557.3,100.6 620.5,93.0 683.7,88.2 746.8,81.8 810.0,75.1 810.0,118.8 746.8,124.7 683.7,129.9 620.5,133.9 557.3,141.0 494.2,147.9 431.0,153.0 367.8,157.9 304.7,163.2 241.5,170.3 178.3,174.8 115.2,179.2 52.0,184.7"/><polygon class="area a4" points="52.0,129.8 115.2,124.3 178.3,119.2 241.5,114.3 304.7,106.1 367.8,99.9 431.0,94.5 494.2,88.7 557.3,80.3 620.5,72.6 683.7,67.5 746.8,60.9 810.0,54.1 810.0,75.1 746.8,81.8 683.7,88.2 620.5,93.0 557.3,100.6 494.2,108.8 431.0,114.7 367.8,120.1 304.7,126.0 241.5,133.9 178.3,139.0 115.2,144.3 52.0,150.1"/><text x="820.0" y="262.8" text-anchor="start" font-size="13" class="t-ink" >Enterprise <tspan class="t-ink t-b">11.7k</tspan></text><text x="820.0" y="169.2" text-anchor="start" font-size="13" class="t-ink" >Business <tspan class="t-ink t-b">11.5k</tspan></text><text x="820.0" y="101.0" text-anchor="start" font-size="13" class="t-ink" >Team <tspan class="t-ink t-b">5.4k</tspan></text><text x="820.0" y="68.6" text-anchor="start" font-size="13" class="t-ink" >Starter <tspan class="t-ink t-b">2.6k</tspan></text><text x="808.0" y="46.1" text-anchor="end" font-size="13" class="t-ink t-b" >Total 31.3k</text><text x="52.0" y="330.0" text-anchor="middle" font-size="12" class="" >Nov 2025</text><text x="241.5" y="330.0" text-anchor="middle" font-size="12" class="" >Feb</text><text x="431.0" y="330.0" text-anchor="middle" font-size="12" class="" >May</text><text x="620.5" y="330.0" text-anchor="middle" font-size="12" class="" >Aug</text><text x="810.0" y="330.0" text-anchor="middle" font-size="12" class="" >Nov 2026</text><g class="col" tabindex="0"><line class="cross" x1="52.0" x2="52.0" y1="32" y2="306"/><rect class="hit" x="20.4" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Nov 2025&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.3k&lt;br&gt;Business: 9.0k&lt;br&gt;Enterprise: 6.0k&lt;br&gt;Total: 21.9k"/></g><g class="col" tabindex="0"><line class="cross" x1="115.2" x2="115.2" y1="32" y2="306"/><rect class="hit" x="83.6" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Dec 2025&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.3k&lt;br&gt;Business: 9.3k&lt;br&gt;Enterprise: 6.4k&lt;br&gt;Total: 22.5k"/></g><g class="col" tabindex="0"><line class="cross" x1="178.3" x2="178.3" y1="32" y2="306"/><rect class="hit" x="146.7" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Jan 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.4k&lt;br&gt;Business: 9.5k&lt;br&gt;Enterprise: 6.8k&lt;br&gt;Total: 23.2k"/></g><g class="col" tabindex="0"><line class="cross" x1="241.5" x2="241.5" y1="32" y2="306"/><rect class="hit" x="209.9" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Feb 2026&lt;/b&gt;&lt;br&gt;Starter: 2.4k&lt;br&gt;Team: 4.5k&lt;br&gt;Business: 9.5k&lt;br&gt;Enterprise: 7.4k&lt;br&gt;Total: 23.8k"/></g><g class="col" tabindex="0"><line class="cross" x1="304.7" x2="304.7" y1="32" y2="306"/><rect class="hit" x="273.1" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Mar 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.6k&lt;br&gt;Business: 9.8k&lt;br&gt;Enterprise: 8.0k&lt;br&gt;Total: 24.8k"/></g><g class="col" tabindex="0"><line class="cross" x1="367.8" x2="367.8" y1="32" y2="306"/><rect class="hit" x="336.2" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Apr 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.7k&lt;br&gt;Business: 10.3k&lt;br&gt;Enterprise: 8.1k&lt;br&gt;Total: 25.6k"/></g><g class="col" tabindex="0"><line class="cross" x1="431.0" x2="431.0" y1="32" y2="306"/><rect class="hit" x="399.4" y="32" width="63.2" height="274" data-tip="&lt;b&gt;May 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.8k&lt;br&gt;Business: 10.2k&lt;br&gt;Enterprise: 8.8k&lt;br&gt;Total: 26.2k"/></g><g class="col" tabindex="0"><line class="cross" x1="494.2" x2="494.2" y1="32" y2="306"/><rect class="hit" x="462.6" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Jun 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.9k&lt;br&gt;Business: 10.5k&lt;br&gt;Enterprise: 9.1k&lt;br&gt;Total: 27.0k"/></g><g class="col" tabindex="0"><line class="cross" x1="557.3" x2="557.3" y1="32" y2="306"/><rect class="hit" x="525.7" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Jul 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 5.0k&lt;br&gt;Business: 10.8k&lt;br&gt;Enterprise: 9.7k&lt;br&gt;Total: 28.0k"/></g><g class="col" tabindex="0"><line class="cross" x1="620.5" x2="620.5" y1="32" y2="306"/><rect class="hit" x="588.9" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Aug 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 5.1k&lt;br&gt;Business: 11.1k&lt;br&gt;Enterprise: 10.2k&lt;br&gt;Total: 29.0k"/></g><g class="col" tabindex="0"><line class="cross" x1="683.7" x2="683.7" y1="32" y2="306"/><rect class="hit" x="652.1" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Sep 2026&lt;/b&gt;&lt;br&gt;Starter: 2.6k&lt;br&gt;Team: 5.2k&lt;br&gt;Business: 11.1k&lt;br&gt;Enterprise: 10.8k&lt;br&gt;Total: 29.6k"/></g><g class="col" tabindex="0"><line class="cross" x1="746.8" x2="746.8" y1="32" y2="306"/><rect class="hit" x="715.2" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Oct 2026&lt;/b&gt;&lt;br&gt;Starter: 2.6k&lt;br&gt;Team: 5.3k&lt;br&gt;Business: 11.1k&lt;br&gt;Enterprise: 11.4k&lt;br&gt;Total: 30.4k"/></g><g class="col" tabindex="0"><line class="cross" x1="810.0" x2="810.0" y1="32" y2="306"/><rect class="hit" x="778.4" y="32" width="63.2" height="274" data-tip="&lt;b&gt;Nov 2026&lt;/b&gt;&lt;br&gt;Starter: 2.6k&lt;br&gt;Team: 5.4k&lt;br&gt;Business: 11.5k&lt;br&gt;Enterprise: 11.7k&lt;br&gt;Total: 31.3k"/></g></svg><svg class="n" viewBox="0 0 360 300" role="img" aria-label="Active users per month by plan, stacked, from 21.9k to 31.3k"><line class="ax" x1="36" x2="256" y1="266.0" y2="266.0"/><text x="28.0" y="270.0" text-anchor="end" font-size="11" class="" >0</text><line class="gl" x1="36" x2="256" y1="196.0" y2="196.0"/><text x="28.0" y="200.0" text-anchor="end" font-size="11" class="" >10k</text><line class="gl" x1="36" x2="256" y1="126.0" y2="126.0"/><text x="28.0" y="130.0" text-anchor="end" font-size="11" class="" >20k</text><line class="gl" x1="36" x2="256" y1="56.0" y2="56.0"/><text x="28.0" y="60.0" text-anchor="end" font-size="11" class="" >30k</text><text x="28.0" y="14.0" text-anchor="start" font-size="11" class="" >Active users (thousands)</text><polygon class="area a1" points="36.0,223.9 54.3,220.9 72.7,218.5 91.0,214.4 109.3,210.3 127.7,209.2 146.0,204.4 164.3,202.2 182.7,198.2 201.0,194.6 219.3,190.5 237.7,186.4 256.0,184.1 256.0,266.0 237.7,266.0 219.3,266.0 201.0,266.0 182.7,266.0 164.3,266.0 146.0,266.0 127.7,266.0 109.3,266.0 91.0,266.0 72.7,266.0 54.3,266.0 36.0,266.0"/><polygon class="area a2" points="36.0,160.6 54.3,155.9 72.7,152.1 91.0,148.1 109.3,141.9 127.7,137.4 146.0,133.1 164.3,128.7 182.7,122.7 201.0,116.5 219.3,113.0 237.7,108.5 256.0,103.4 256.0,184.1 237.7,186.4 219.3,190.5 201.0,194.6 182.7,198.2 164.3,202.2 146.0,204.4 127.7,209.2 109.3,210.3 91.0,214.4 72.7,218.5 54.3,220.9 36.0,223.9"/><polygon class="area a3" points="36.0,130.6 54.3,125.5 72.7,121.0 91.0,116.5 109.3,109.6 127.7,104.6 146.0,99.8 164.3,94.7 182.7,87.6 201.0,81.0 219.3,76.8 237.7,71.2 256.0,65.5 256.0,103.4 237.7,108.5 219.3,113.0 201.0,116.5 182.7,122.7 164.3,128.7 146.0,133.1 127.7,137.4 109.3,141.9 91.0,148.1 72.7,152.1 54.3,155.9 36.0,160.6"/><polygon class="area a4" points="36.0,113.0 54.3,108.2 72.7,103.8 91.0,99.5 109.3,92.3 127.7,87.0 146.0,82.3 164.3,77.3 182.7,69.9 201.0,63.3 219.3,58.8 237.7,53.1 256.0,47.2 256.0,65.5 237.7,71.2 219.3,76.8 201.0,81.0 182.7,87.6 164.3,94.7 146.0,99.8 127.7,104.6 109.3,109.6 91.0,116.5 72.7,121.0 54.3,125.5 36.0,130.6"/><text x="266.0" y="229.0" text-anchor="start" font-size="12" class="t-ink" >Enterprise <tspan class="t-ink t-b">11.7k</tspan></text><text x="266.0" y="147.7" text-anchor="start" font-size="12" class="t-ink" >Business <tspan class="t-ink t-b">11.5k</tspan></text><text x="266.0" y="88.4" text-anchor="start" font-size="12" class="t-ink" >Team <tspan class="t-ink t-b">5.4k</tspan></text><text x="266.0" y="60.3" text-anchor="start" font-size="12" class="t-ink" >Starter <tspan class="t-ink t-b">2.6k</tspan></text><text x="254.0" y="39.2" text-anchor="end" font-size="12" class="t-ink t-b" >Total 31.3k</text><text x="36.0" y="290.0" text-anchor="middle" font-size="11" class="" >Nov 2025</text><text x="146.0" y="290.0" text-anchor="middle" font-size="11" class="" >May</text><text x="256.0" y="290.0" text-anchor="middle" font-size="11" class="" >Nov 2026</text><g class="col" tabindex="0"><line class="cross" x1="36.0" x2="36.0" y1="28" y2="266"/><rect class="hit" x="26.8" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Nov 2025&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.3k&lt;br&gt;Business: 9.0k&lt;br&gt;Enterprise: 6.0k&lt;br&gt;Total: 21.9k"/></g><g class="col" tabindex="0"><line class="cross" x1="54.3" x2="54.3" y1="28" y2="266"/><rect class="hit" x="45.2" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Dec 2025&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.3k&lt;br&gt;Business: 9.3k&lt;br&gt;Enterprise: 6.4k&lt;br&gt;Total: 22.5k"/></g><g class="col" tabindex="0"><line class="cross" x1="72.7" x2="72.7" y1="28" y2="266"/><rect class="hit" x="63.5" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Jan 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.4k&lt;br&gt;Business: 9.5k&lt;br&gt;Enterprise: 6.8k&lt;br&gt;Total: 23.2k"/></g><g class="col" tabindex="0"><line class="cross" x1="91.0" x2="91.0" y1="28" y2="266"/><rect class="hit" x="81.8" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Feb 2026&lt;/b&gt;&lt;br&gt;Starter: 2.4k&lt;br&gt;Team: 4.5k&lt;br&gt;Business: 9.5k&lt;br&gt;Enterprise: 7.4k&lt;br&gt;Total: 23.8k"/></g><g class="col" tabindex="0"><line class="cross" x1="109.3" x2="109.3" y1="28" y2="266"/><rect class="hit" x="100.2" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Mar 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.6k&lt;br&gt;Business: 9.8k&lt;br&gt;Enterprise: 8.0k&lt;br&gt;Total: 24.8k"/></g><g class="col" tabindex="0"><line class="cross" x1="127.7" x2="127.7" y1="28" y2="266"/><rect class="hit" x="118.5" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Apr 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.7k&lt;br&gt;Business: 10.3k&lt;br&gt;Enterprise: 8.1k&lt;br&gt;Total: 25.6k"/></g><g class="col" tabindex="0"><line class="cross" x1="146.0" x2="146.0" y1="28" y2="266"/><rect class="hit" x="136.8" y="28" width="18.3" height="238" data-tip="&lt;b&gt;May 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.8k&lt;br&gt;Business: 10.2k&lt;br&gt;Enterprise: 8.8k&lt;br&gt;Total: 26.2k"/></g><g class="col" tabindex="0"><line class="cross" x1="164.3" x2="164.3" y1="28" y2="266"/><rect class="hit" x="155.2" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Jun 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 4.9k&lt;br&gt;Business: 10.5k&lt;br&gt;Enterprise: 9.1k&lt;br&gt;Total: 27.0k"/></g><g class="col" tabindex="0"><line class="cross" x1="182.7" x2="182.7" y1="28" y2="266"/><rect class="hit" x="173.5" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Jul 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 5.0k&lt;br&gt;Business: 10.8k&lt;br&gt;Enterprise: 9.7k&lt;br&gt;Total: 28.0k"/></g><g class="col" tabindex="0"><line class="cross" x1="201.0" x2="201.0" y1="28" y2="266"/><rect class="hit" x="191.8" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Aug 2026&lt;/b&gt;&lt;br&gt;Starter: 2.5k&lt;br&gt;Team: 5.1k&lt;br&gt;Business: 11.1k&lt;br&gt;Enterprise: 10.2k&lt;br&gt;Total: 29.0k"/></g><g class="col" tabindex="0"><line class="cross" x1="219.3" x2="219.3" y1="28" y2="266"/><rect class="hit" x="210.2" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Sep 2026&lt;/b&gt;&lt;br&gt;Starter: 2.6k&lt;br&gt;Team: 5.2k&lt;br&gt;Business: 11.1k&lt;br&gt;Enterprise: 10.8k&lt;br&gt;Total: 29.6k"/></g><g class="col" tabindex="0"><line class="cross" x1="237.7" x2="237.7" y1="28" y2="266"/><rect class="hit" x="228.5" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Oct 2026&lt;/b&gt;&lt;br&gt;Starter: 2.6k&lt;br&gt;Team: 5.3k&lt;br&gt;Business: 11.1k&lt;br&gt;Enterprise: 11.4k&lt;br&gt;Total: 30.4k"/></g><g class="col" tabindex="0"><line class="cross" x1="256.0" x2="256.0" y1="28" y2="266"/><rect class="hit" x="246.8" y="28" width="18.3" height="238" data-tip="&lt;b&gt;Nov 2026&lt;/b&gt;&lt;br&gt;Starter: 2.6k&lt;br&gt;Team: 5.4k&lt;br&gt;Business: 11.5k&lt;br&gt;Enterprise: 11.7k&lt;br&gt;Total: 31.3k"/></g></svg>
+<figcaption>Starter barely moved; most new active users sit in Business and Enterprise.</figcaption></figure>
+<figure><div class="ftitle">Cancellation by usage quartile</div><div class="funit">Customers live in Jun 2026, split into four equal groups by the share of paid seats that were active</div>
+<svg class="w" viewBox="0 0 960 250" role="img" aria-label="Share of customers that cancelled by usage quarter"><text x="8.0" y="18.0" text-anchor="start" font-size="12" class="" >Customers that cancelled by Nov 2026 (% of customers in the group)</text><line class="ax" x1="8.0" x2="8.0" y1="30" y2="216"/><text x="8.0" y="234.0" text-anchor="middle" font-size="12" class="" >0%</text><line class="gl" x1="232.0" x2="232.0" y1="30" y2="216"/><text x="232.0" y="234.0" text-anchor="middle" font-size="12" class="" >5%</text><line class="gl" x1="456.0" x2="456.0" y1="30" y2="216"/><text x="456.0" y="234.0" text-anchor="middle" font-size="12" class="" >10%</text><line class="gl" x1="680.0" x2="680.0" y1="30" y2="216"/><text x="680.0" y="234.0" text-anchor="middle" font-size="12" class="" >15%</text><line class="gl" x1="904.0" x2="904.0" y1="30" y2="216"/><text x="904.0" y="234.0" text-anchor="middle" font-size="12" class="" >20%</text><text x="8.0" y="49.0" text-anchor="start" font-size="13" class="" ><tspan class="t-ink t-b">Lowest usage</tspan> <tspan>(44% of seats active)</tspan></text><rect class="bar-dn" x="8.0" y="56.0" width="693.1" height="16" rx="3" tabindex="0" data-tip="&lt;b&gt;Lowest usage&lt;/b&gt;&lt;br&gt;15.5% cancelled&lt;br&gt;530 customers, 44% of seats active in Jun"/><text x="709.1" y="69.0" text-anchor="start" font-size="13" class="t-ink t-b" >15.5%</text><text x="8.0" y="94.5" text-anchor="start" font-size="13" class="" ><tspan class="t-ink t-b">Second lowest</tspan> <tspan>(58% of seats active)</tspan></text><rect class="bar-muted" x="8.0" y="101.5" width="549.4" height="16" rx="3" tabindex="0" data-tip="&lt;b&gt;Second lowest&lt;/b&gt;&lt;br&gt;12.3% cancelled&lt;br&gt;530 customers, 58% of seats active in Jun"/><text x="565.4" y="114.5" text-anchor="start" font-size="13" class="t-ink t-b" >12.3%</text><text x="8.0" y="140.0" text-anchor="start" font-size="13" class="" ><tspan class="t-ink t-b">Second highest</tspan> <tspan>(67% of seats active)</tspan></text><rect class="bar-muted" x="8.0" y="147.0" width="473.4" height="16" rx="3" tabindex="0" data-tip="&lt;b&gt;Second highest&lt;/b&gt;&lt;br&gt;10.6% cancelled&lt;br&gt;530 customers, 67% of seats active in Jun"/><text x="489.4" y="160.0" text-anchor="start" font-size="13" class="t-ink t-b" >10.6%</text><text x="8.0" y="185.5" text-anchor="start" font-size="13" class="" ><tspan class="t-ink t-b">Highest usage</tspan> <tspan>(80% of seats active)</tspan></text><rect class="bar-muted" x="8.0" y="192.5" width="304.3" height="16" rx="3" tabindex="0" data-tip="&lt;b&gt;Highest usage&lt;/b&gt;&lt;br&gt;6.8% cancelled&lt;br&gt;530 customers, 80% of seats active in Jun"/><text x="320.3" y="205.5" text-anchor="start" font-size="13" class="t-ink t-b" >6.8%</text></svg><svg class="n" viewBox="0 0 360 270" role="img" aria-label="Share of customers that cancelled by usage quarter"><text x="8.0" y="18.0" text-anchor="start" font-size="11" class="" >Customers that cancelled by Nov 2026 (% of customers in the group)</text><line class="ax" x1="8.0" x2="8.0" y1="30" y2="236"/><text x="8.0" y="254.0" text-anchor="middle" font-size="11" class="" >0%</text><line class="gl" x1="82.0" x2="82.0" y1="30" y2="236"/><text x="82.0" y="254.0" text-anchor="middle" font-size="11" class="" >5%</text><line class="gl" x1="156.0" x2="156.0" y1="30" y2="236"/><text x="156.0" y="254.0" text-anchor="middle" font-size="11" class="" >10%</text><line class="gl" x1="230.0" x2="230.0" y1="30" y2="236"/><text x="230.0" y="254.0" text-anchor="middle" font-size="11" class="" >15%</text><line class="gl" x1="304.0" x2="304.0" y1="30" y2="236"/><text x="304.0" y="254.0" text-anchor="middle" font-size="11" class="" >20%</text><text x="8.0" y="49.0" text-anchor="start" font-size="12" class="" ><tspan class="t-ink t-b">Lowest usage</tspan> <tspan>(44% active)</tspan></text><rect class="bar-dn" x="8.0" y="56.0" width="229.0" height="16" rx="3" tabindex="0" data-tip="&lt;b&gt;Lowest usage&lt;/b&gt;&lt;br&gt;15.5% cancelled&lt;br&gt;530 customers, 44% of seats active in Jun"/><text x="245.0" y="69.0" text-anchor="start" font-size="12" class="t-ink t-b" >15.5%</text><text x="8.0" y="99.5" text-anchor="start" font-size="12" class="" ><tspan class="t-ink t-b">Second lowest</tspan> <tspan>(58% active)</tspan></text><rect class="bar-muted" x="8.0" y="106.5" width="181.5" height="16" rx="3" tabindex="0" data-tip="&lt;b&gt;Second lowest&lt;/b&gt;&lt;br&gt;12.3% cancelled&lt;br&gt;530 customers, 58% of seats active in Jun"/><text x="197.5" y="119.5" text-anchor="start" font-size="12" class="t-ink t-b" >12.3%</text><text x="8.0" y="150.0" text-anchor="start" font-size="12" class="" ><tspan class="t-ink t-b">Second highest</tspan> <tspan>(67% active)</tspan></text><rect class="bar-muted" x="8.0" y="157.0" width="156.4" height="16" rx="3" tabindex="0" data-tip="&lt;b&gt;Second highest&lt;/b&gt;&lt;br&gt;10.6% cancelled&lt;br&gt;530 customers, 67% of seats active in Jun"/><text x="172.4" y="170.0" text-anchor="start" font-size="12" class="t-ink t-b" >10.6%</text><text x="8.0" y="200.5" text-anchor="start" font-size="12" class="" ><tspan class="t-ink t-b">Highest usage</tspan> <tspan>(80% active)</tspan></text><rect class="bar-muted" x="8.0" y="207.5" width="100.5" height="16" rx="3" tabindex="0" data-tip="&lt;b&gt;Highest usage&lt;/b&gt;&lt;br&gt;6.8% cancelled&lt;br&gt;530 customers, 80% of seats active in Jun"/><text x="116.5" y="220.5" text-anchor="start" font-size="12" class="t-ink t-b" >6.8%</text></svg>
+<figcaption>15.5% of the lowest-usage quarter had cancelled by November, against 6.8% of the highest. Churn is where low usage shows up first.</figcaption></figure>
+</section>
+
+<section id="concentration"><h2>A few large accounts carry most of the MRR</h2>
+<p class="lead">The Gini coefficient of MRR is 0.83. The largest 1% of accounts (22 of them) pay 22% of MRR, so one large cancellation moves churn more than dozens of small ones.</p>
+<div class="two"><figure><div class="ftitle">Lorenz curve of MRR</div><div class="funit">Cumulative share of MRR against cumulative share of 2,234 accounts, Nov 2026</div>
+<svg class="w" viewBox="0 0 520 440" role="img" aria-label="Lorenz curve of MRR across accounts"><text x="0.0" y="18.0" text-anchor="start" font-size="12" class="" >Share of MRR held by the smallest accounts</text><line class="ax" x1="56" x2="416.0" y1="392.0" y2="392.0"/><text x="48.0" y="396.0" text-anchor="end" font-size="12" class="" >0%</text><text x="56.0" y="409.0" text-anchor="middle" font-size="12" class="" >0%</text><line class="gl" x1="56" x2="416.0" y1="302.0" y2="302.0"/><text x="48.0" y="306.0" text-anchor="end" font-size="12" class="" >25%</text><text x="146.0" y="409.0" text-anchor="middle" font-size="12" class="" >25%</text><line class="gl" x1="56" x2="416.0" y1="212.0" y2="212.0"/><text x="48.0" y="216.0" text-anchor="end" font-size="12" class="" >50%</text><text x="236.0" y="409.0" text-anchor="middle" font-size="12" class="" >50%</text><line class="gl" x1="56" x2="416.0" y1="122.0" y2="122.0"/><text x="48.0" y="126.0" text-anchor="end" font-size="12" class="" >75%</text><text x="326.0" y="409.0" text-anchor="middle" font-size="12" class="" >75%</text><line class="gl" x1="56" x2="416.0" y1="32.0" y2="32.0"/><text x="48.0" y="36.0" text-anchor="end" font-size="12" class="" >100%</text><text x="416.0" y="409.0" text-anchor="middle" font-size="12" class="" >100%</text><text x="236.0" y="428.0" text-anchor="middle" font-size="12" class="" >Accounts, smallest to largest (% of all accounts)</text><polygon points="56.0,392.0 416.0,32.0 416.0,32.0 413.7,87.5 411.3,128.8 408.9,158.3 406.5,181.6 404.1,199.3 401.7,214.6 399.2,228.5 396.8,241.0 394.4,252.0 392.0,262.0 389.6,271.1 387.2,279.7 384.7,287.7 382.3,295.0 379.9,301.8 377.5,308.0 375.1,313.7 372.7,318.8 370.2,323.4 367.8,327.5 365.4,331.2 363.0,334.5 360.6,337.5 358.1,340.0 355.7,342.2 353.3,344.1 350.9,345.8 348.5,347.4 346.1,348.9 343.6,350.4 341.2,351.8 338.8,353.2 336.4,354.5 334.0,355.8 331.6,357.1 329.1,358.3 326.7,359.5 324.3,360.6 321.9,361.7 319.5,362.8 317.1,363.9 314.6,364.9 312.2,365.8 309.8,366.8 307.4,367.7 305.0,368.5 302.6,369.4 300.1,370.2 297.7,370.9 295.3,371.7 292.9,372.4 290.5,373.1 288.1,373.8 285.6,374.4 283.2,375.0 280.8,375.6 278.4,376.2 276.0,376.8 273.5,377.3 271.1,377.8 268.7,378.3 266.3,378.8 263.9,379.2 261.5,379.7 259.0,380.1 256.6,380.4 254.2,380.8 251.8,381.2 249.4,381.6 247.0,381.9 244.5,382.2 242.1,382.5 239.7,382.8 237.3,383.1 234.9,383.3 232.5,383.6 230.0,383.9 227.6,384.1 225.2,384.4 222.8,384.6 220.4,384.9 218.0,385.1 215.5,385.3 213.1,385.5 210.7,385.8 208.3,386.0 205.9,386.2 203.4,386.4 201.0,386.6 198.6,386.8 196.2,387.0 193.8,387.2 191.4,387.4 188.9,387.5 186.5,387.7 184.1,387.9 181.7,388.0 179.3,388.2 176.9,388.4 174.4,388.5 172.0,388.6 169.6,388.8 167.2,388.9 164.8,389.0 162.4,389.2 159.9,389.3 157.5,389.4 155.1,389.6 152.7,389.7 150.3,389.8 147.9,389.9 145.4,390.0 143.0,390.1 140.6,390.2 138.2,390.3 135.8,390.4 133.4,390.5 130.9,390.5 128.5,390.6 126.1,390.7 123.7,390.7 121.3,390.8 118.8,390.9 116.4,390.9 114.0,391.0 111.6,391.1 109.2,391.1 106.8,391.2 104.3,391.3 101.9,391.3 99.5,391.4 97.1,391.4 94.7,391.5 92.3,391.5 89.8,391.5 87.4,391.6 85.0,391.6 82.6,391.6 80.2,391.7 77.8,391.7 75.3,391.7 72.9,391.8 70.5,391.8 68.1,391.8 65.7,391.9 63.3,391.9 60.8,391.9 58.4,392.0 56.0,392.0" fill="var(--gain)" opacity=".10"/><line x1="56.0" y1="392.0" x2="416.0" y2="32.0" stroke="var(--sec)" stroke-width="1.2" stroke-dasharray="5 4"/><polyline points="56.0,392.0 58.4,392.0 60.8,391.9 63.3,391.9 65.7,391.9 68.1,391.8 70.5,391.8 72.9,391.8 75.3,391.7 77.8,391.7 80.2,391.7 82.6,391.6 85.0,391.6 87.4,391.6 89.8,391.5 92.3,391.5 94.7,391.5 97.1,391.4 99.5,391.4 101.9,391.3 104.3,391.3 106.8,391.2 109.2,391.1 111.6,391.1 114.0,391.0 116.4,390.9 118.8,390.9 121.3,390.8 123.7,390.7 126.1,390.7 128.5,390.6 130.9,390.5 133.4,390.5 135.8,390.4 138.2,390.3 140.6,390.2 143.0,390.1 145.4,390.0 147.9,389.9 150.3,389.8 152.7,389.7 155.1,389.6 157.5,389.4 159.9,389.3 162.4,389.2 164.8,389.0 167.2,388.9 169.6,388.8 172.0,388.6 174.4,388.5 176.9,388.4 179.3,388.2 181.7,388.0 184.1,387.9 186.5,387.7 188.9,387.5 191.4,387.4 193.8,387.2 196.2,387.0 198.6,386.8 201.0,386.6 203.4,386.4 205.9,386.2 208.3,386.0 210.7,385.8 213.1,385.5 215.5,385.3 218.0,385.1 220.4,384.9 222.8,384.6 225.2,384.4 227.6,384.1 230.0,383.9 232.5,383.6 234.9,383.3 237.3,383.1 239.7,382.8 242.1,382.5 244.5,382.2 247.0,381.9 249.4,381.6 251.8,381.2 254.2,380.8 256.6,380.4 259.0,380.1 261.5,379.7 263.9,379.2 266.3,378.8 268.7,378.3 271.1,377.8 273.5,377.3 276.0,376.8 278.4,376.2 280.8,375.6 283.2,375.0 285.6,374.4 288.1,373.8 290.5,373.1 292.9,372.4 295.3,371.7 297.7,370.9 300.1,370.2 302.6,369.4 305.0,368.5 307.4,367.7 309.8,366.8 312.2,365.8 314.6,364.9 317.1,363.9 319.5,362.8 321.9,361.7 324.3,360.6 326.7,359.5 329.1,358.3 331.6,357.1 334.0,355.8 336.4,354.5 338.8,353.2 341.2,351.8 343.6,350.4 346.1,348.9 348.5,347.4 350.9,345.8 353.3,344.1 355.7,342.2 358.1,340.0 360.6,337.5 363.0,334.5 365.4,331.2 367.8,327.5 370.2,323.4 372.7,318.8 375.1,313.7 377.5,308.0 379.9,301.8 382.3,295.0 384.7,287.7 387.2,279.7 389.6,271.1 392.0,262.0 394.4,252.0 396.8,241.0 399.2,228.5 401.7,214.6 404.1,199.3 406.5,181.6 408.9,158.3 411.3,128.8 413.7,87.5 416.0,32.0" fill="none" stroke="var(--gain)" stroke-width="2.6" stroke-linejoin="round"/><line x1="380.0" x2="380.0" y1="301.8" y2="392.0" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="380.0" cy="301.8" r="5.5" fill="var(--gain)" stroke="var(--surface)" stroke-width="2.5"/><text x="84.8" y="57.2" text-anchor="start" font-size="14" class="callout" font-weight="600">Top 10% of accounts hold</text><text x="84.8" y="76.2" text-anchor="start" font-size="14" class="callout" font-weight="600">75% of MRR</text><circle class="hit" cx="380.0" cy="301.8" r="16" tabindex="0" data-tip="&lt;b&gt;Top 10% of accounts&lt;/b&gt;&lt;br&gt;74.8% of MRR&lt;br&gt;Bottom 90%: 25.0%"/></svg><svg class="n" viewBox="0 0 360 350" role="img" aria-label="Lorenz curve of MRR across accounts"><text x="38.0" y="16.0" text-anchor="start" font-size="11" class="" >Share of MRR held by the smallest accounts</text><line class="ax" x1="46" x2="320.0" y1="304.0" y2="304.0"/><text x="38.0" y="308.0" text-anchor="end" font-size="11" class="" >0%</text><text x="46.0" y="321.0" text-anchor="middle" font-size="11" class="" >0%</text><line class="gl" x1="46" x2="320.0" y1="235.5" y2="235.5"/><text x="38.0" y="239.5" text-anchor="end" font-size="11" class="" >25%</text><text x="114.5" y="321.0" text-anchor="middle" font-size="11" class="" >25%</text><line class="gl" x1="46" x2="320.0" y1="167.0" y2="167.0"/><text x="38.0" y="171.0" text-anchor="end" font-size="11" class="" >50%</text><text x="183.0" y="321.0" text-anchor="middle" font-size="11" class="" >50%</text><line class="gl" x1="46" x2="320.0" y1="98.5" y2="98.5"/><text x="38.0" y="102.5" text-anchor="end" font-size="11" class="" >75%</text><text x="251.5" y="321.0" text-anchor="middle" font-size="11" class="" >75%</text><line class="gl" x1="46" x2="320.0" y1="30.0" y2="30.0"/><text x="38.0" y="34.0" text-anchor="end" font-size="11" class="" >100%</text><text x="320.0" y="321.0" text-anchor="middle" font-size="11" class="" >100%</text><text x="183.0" y="340.0" text-anchor="middle" font-size="11" class="" >Accounts, smallest to largest (% of all accounts)</text><polygon points="46.0,304.0 320.0,30.0 320.0,30.0 318.3,72.3 316.4,103.7 314.6,126.1 312.8,143.9 310.9,157.4 309.1,169.0 307.2,179.5 305.4,189.1 303.6,197.5 301.7,205.0 299.9,212.0 298.0,218.5 296.2,224.6 294.4,230.2 292.5,235.4 290.7,240.1 288.8,244.4 287.0,248.3 285.2,251.8 283.3,254.9 281.5,257.7 279.6,260.3 277.8,262.5 276.0,264.4 274.1,266.1 272.3,267.5 270.4,268.8 268.6,270.0 266.8,271.2 264.9,272.3 263.1,273.4 261.3,274.5 259.4,275.5 257.6,276.5 255.7,277.4 253.9,278.4 252.1,279.3 250.2,280.1 248.4,281.0 246.5,281.8 244.7,282.6 242.9,283.4 241.0,284.1 239.2,284.8 237.3,285.5 235.5,286.1 233.7,286.8 231.8,287.4 230.0,288.0 228.1,288.6 226.3,289.1 224.5,289.6 222.6,290.1 220.8,290.6 218.9,291.1 217.1,291.5 215.3,292.0 213.4,292.4 211.6,292.8 209.7,293.2 207.9,293.6 206.1,293.9 204.2,294.3 202.4,294.6 200.5,294.9 198.7,295.2 196.9,295.5 195.0,295.8 193.2,296.1 191.3,296.3 189.5,296.6 187.7,296.8 185.8,297.0 184.0,297.2 182.1,297.4 180.3,297.6 178.5,297.8 176.6,298.0 174.8,298.2 172.9,298.4 171.1,298.6 169.3,298.7 167.4,298.9 165.6,299.1 163.7,299.3 161.9,299.4 160.1,299.6 158.2,299.7 156.4,299.9 154.5,300.0 152.7,300.2 150.9,300.3 149.0,300.5 147.2,300.6 145.3,300.7 143.5,300.9 141.7,301.0 139.8,301.1 138.0,301.2 136.1,301.3 134.3,301.4 132.5,301.5 130.6,301.6 128.8,301.7 126.9,301.8 125.1,301.9 123.3,302.0 121.4,302.1 119.6,302.2 117.8,302.3 115.9,302.4 114.1,302.5 112.2,302.5 110.4,302.6 108.6,302.7 106.7,302.8 104.9,302.8 103.0,302.9 101.2,302.9 99.4,303.0 97.5,303.0 95.7,303.1 93.8,303.1 92.0,303.2 90.2,303.2 88.3,303.3 86.5,303.3 84.6,303.4 82.8,303.4 81.0,303.5 79.1,303.5 77.3,303.6 75.4,303.6 73.6,303.6 71.8,303.6 69.9,303.7 68.1,303.7 66.2,303.7 64.4,303.7 62.6,303.8 60.7,303.8 58.9,303.8 57.0,303.8 55.2,303.9 53.4,303.9 51.5,303.9 49.7,303.9 47.8,304.0 46.0,304.0" fill="var(--gain)" opacity=".10"/><line x1="46.0" y1="304.0" x2="320.0" y2="30.0" stroke="var(--sec)" stroke-width="1.2" stroke-dasharray="5 4"/><polyline points="46.0,304.0 47.8,304.0 49.7,303.9 51.5,303.9 53.4,303.9 55.2,303.9 57.0,303.8 58.9,303.8 60.7,303.8 62.6,303.8 64.4,303.7 66.2,303.7 68.1,303.7 69.9,303.7 71.8,303.6 73.6,303.6 75.4,303.6 77.3,303.6 79.1,303.5 81.0,303.5 82.8,303.4 84.6,303.4 86.5,303.3 88.3,303.3 90.2,303.2 92.0,303.2 93.8,303.1 95.7,303.1 97.5,303.0 99.4,303.0 101.2,302.9 103.0,302.9 104.9,302.8 106.7,302.8 108.6,302.7 110.4,302.6 112.2,302.5 114.1,302.5 115.9,302.4 117.8,302.3 119.6,302.2 121.4,302.1 123.3,302.0 125.1,301.9 126.9,301.8 128.8,301.7 130.6,301.6 132.5,301.5 134.3,301.4 136.1,301.3 138.0,301.2 139.8,301.1 141.7,301.0 143.5,300.9 145.3,300.7 147.2,300.6 149.0,300.5 150.9,300.3 152.7,300.2 154.5,300.0 156.4,299.9 158.2,299.7 160.1,299.6 161.9,299.4 163.7,299.3 165.6,299.1 167.4,298.9 169.3,298.7 171.1,298.6 172.9,298.4 174.8,298.2 176.6,298.0 178.5,297.8 180.3,297.6 182.1,297.4 184.0,297.2 185.8,297.0 187.7,296.8 189.5,296.6 191.3,296.3 193.2,296.1 195.0,295.8 196.9,295.5 198.7,295.2 200.5,294.9 202.4,294.6 204.2,294.3 206.1,293.9 207.9,293.6 209.7,293.2 211.6,292.8 213.4,292.4 215.3,292.0 217.1,291.5 218.9,291.1 220.8,290.6 222.6,290.1 224.5,289.6 226.3,289.1 228.1,288.6 230.0,288.0 231.8,287.4 233.7,286.8 235.5,286.1 237.3,285.5 239.2,284.8 241.0,284.1 242.9,283.4 244.7,282.6 246.5,281.8 248.4,281.0 250.2,280.1 252.1,279.3 253.9,278.4 255.7,277.4 257.6,276.5 259.4,275.5 261.3,274.5 263.1,273.4 264.9,272.3 266.8,271.2 268.6,270.0 270.4,268.8 272.3,267.5 274.1,266.1 276.0,264.4 277.8,262.5 279.6,260.3 281.5,257.7 283.3,254.9 285.2,251.8 287.0,248.3 288.8,244.4 290.7,240.1 292.5,235.4 294.4,230.2 296.2,224.6 298.0,218.5 299.9,212.0 301.7,205.0 303.6,197.5 305.4,189.1 307.2,179.5 309.1,169.0 310.9,157.4 312.8,143.9 314.6,126.1 316.4,103.7 318.3,72.3 320.0,30.0" fill="none" stroke="var(--gain)" stroke-width="2.6" stroke-linejoin="round"/><line x1="292.6" x2="292.6" y1="235.4" y2="304.0" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="292.6" cy="235.4" r="5.5" fill="var(--gain)" stroke="var(--surface)" stroke-width="2.5"/><text x="67.9" y="49.2" text-anchor="start" font-size="13" class="callout" font-weight="600">Top 10% of accounts hold</text><text x="67.9" y="68.2" text-anchor="start" font-size="13" class="callout" font-weight="600">75% of MRR</text><circle class="hit" cx="292.6" cy="235.4" r="16" tabindex="0" data-tip="&lt;b&gt;Top 10% of accounts&lt;/b&gt;&lt;br&gt;74.8% of MRR&lt;br&gt;Bottom 90%: 25.0%"/></svg>
+<figcaption>Dashed line: every account pays the same. The further the curve bows below it, the more concentrated the revenue.</figcaption></figure>
+<div class="tbl"><table><caption><b>Table 2.</b> Seven largest accounts by MRR, Nov 2026</caption>
+<thead><tr><th>Account</th><th>Plan</th><th class="n">MRR</th><th class="n">Share of MRR</th><th class="n">12-month change</th></tr></thead><tbody><tr><td>A-3076 <span style="color:var(--sec)">Retail</span></td><td>Enterprise</td><td class="n">$33k</td><td class="n"><span class="share"><i style="width:70px"></i>1.4%</span></td><td class="n">+36%</td></tr><tr><td>A-3068 <span style="color:var(--sec)">Media</span></td><td>Enterprise</td><td class="n">$33k</td><td class="n"><span class="share"><i style="width:70px"></i>1.4%</span></td><td class="n">+30%</td></tr><tr><td>A-3044 <span style="color:var(--sec)">Travel</span></td><td>Enterprise</td><td class="n">$32k</td><td class="n"><span class="share"><i style="width:66px"></i>1.3%</span></td><td class="n">+40%</td></tr><tr><td>A-3282 <span style="color:var(--sec)">Fintech</span></td><td>Enterprise</td><td class="n">$30k</td><td class="n"><span class="share"><i style="width:63px"></i>1.2%</span></td><td class="n">New in year</td></tr><tr><td>A-3070 <span style="color:var(--sec)">Energy</span></td><td>Enterprise</td><td class="n">$29k</td><td class="n"><span class="share"><i style="width:61px"></i>1.2%</span></td><td class="n">+66%</td></tr><tr><td>A-3064 <span style="color:var(--sec)">Logistics</span></td><td>Enterprise</td><td class="n">$26k</td><td class="n"><span class="share"><i style="width:54px"></i>1.1%</span></td><td class="n">+35%</td></tr><tr><td>A-3050 <span style="color:var(--sec)">Health</span></td><td>Enterprise</td><td class="n">$26k</td><td class="n"><span class="share"><i style="width:53px"></i>1.0%</span></td><td class="n">+83%</td></tr></tbody></table></div></div>
+</section>
+
+<section id="definitions"><h2>Definitions</h2>
+<div class="tbl"><table><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody><tr><td><b>MRR</b></td><td>Monthly recurring revenue: the sum of every active customer's monthly subscription fee at the end of the month, in US dollars. One-off fees are excluded.</td></tr><tr><td><b>Net revenue retention</b></td><td>MRR today from the customers who were paying twelve months ago, divided by what those same customers paid then. New customers are excluded, so a value above 100% means existing customers grew.</td></tr><tr><td><b>Churn</b></td><td>MRR lost in a month because a customer cancelled, shown as a share of MRR at the start of that month.</td></tr><tr><td><b>Expansion</b></td><td>MRR added by an existing customer: more seats or a move to a higher plan.</td></tr><tr><td><b>Contraction</b></td><td>MRR lost from an existing customer that stays but pays less: fewer seats or a lower plan.</td></tr><tr><td><b>Active user</b></td><td>A person who signed in and ran at least one report in the last 28 days. Seats that are paid for but unused do not count.</td></tr><tr><td><b>Cohort</b></td><td>All customers whose first payment fell in the same calendar month.</td></tr><tr><td><b>Gini coefficient</b></td><td>A measure of how unequal revenue is across customers, from 0 (everyone pays the same) to 1 (one customer pays everything).</td></tr></tbody></table></div></section>
+
+<details><summary>Method notes</summary>
+<p style="margin-top:10px">The data is simulated for illustration: 2,942 customer accounts across four plans, each with seats, a price per seat, a usage rate and monthly chances of expansion, contraction and cancellation. Nothing here describes a real company. Active users are seats multiplied by each account's usage rate. Net revenue retention uses the 2,086 customers paying in November 2025.</p></details>
+<footer>Fernlight is a fictional company. All numbers are synthetic.</footer>
+</main><script>
+(function(){var tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+function show(el,x,y){tip.innerHTML=el.getAttribute('data-tip');tip.style.opacity=1;var w=tip.offsetWidth,h=tip.offsetHeight;
+var L=Math.min(Math.max(8,x+14),innerWidth-w-8),T=y-h-14<8?y+18:y-h-14;tip.style.left=L+'px';tip.style.top=T+'px'}
+function hide(){tip.style.opacity=0}
+document.addEventListener('pointermove',function(e){var el=e.target.closest&&e.target.closest('[data-tip]');if(el)show(el,e.clientX,e.clientY);else hide()});
+document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('[data-tip]');if(el)show(el,e.clientX,e.clientY);else hide()});
+document.addEventListener('focusin',function(e){var el=e.target.closest&&e.target.closest('[data-tip]');if(!el&&e.target.querySelector)el=e.target.querySelector('[data-tip]');
+if(el){var r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top)}});
+document.addEventListener('focusout',hide);document.addEventListener('pointerleave',hide);
+})();
+</script></body></html>

@@ -1,0 +1,7 @@
+[
+  {"label": "Equations", "kinds": ["equation"]},
+  {"label": "Tables", "kinds": ["table"]},
+  {"label": "Figures", "kinds": ["figure"]},
+  {"label": "Results", "section": "Results"},
+  {"label": "Everything else"}
+]

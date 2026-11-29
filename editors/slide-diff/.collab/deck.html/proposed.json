@@ -1,0 +1,17 @@
+[
+ {
+  "id": "P1",
+  "page": 6,
+  "mode": "insert",
+  "anchor": "pipeline",
+  "author": "Claude",
+  "ts": 1795935057.914422,
+  "note": "staged for your approval",
+  "blocks": [
+   "<div class=\"draft-slide first\" data-slide=\"renewals\"><h2>Proposal: a renewal owner for every Enterprise account</h2></div>",
+   "<div class=\"draft-slide last\" data-slide=\"renewals\"><ul><li>Assign one customer-success owner to each of the 125 Enterprise accounts before the Q4 renewal window.</li><li>Expected gain: Enterprise net revenue retention from 110% toward the 119% that Business reaches.</li><li>Cost: two hires, starting in October.</li></ul></div>"
+  ],
+  "status": "pending",
+  "replaces": null
+ }
+]

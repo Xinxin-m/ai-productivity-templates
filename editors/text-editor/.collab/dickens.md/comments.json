@@ -1,0 +1,74 @@
+[
+ {
+  "id": "C1",
+  "author": "You",
+  "ts": 1795928140.962059,
+  "quote": "died before the play began",
+  "para": "The mention of Marley's funeral brings me back to the point I started from. There is no doubt that Marley was dead. This must be distinctly understood, or nothing wonderful can come of the story I am going to relate. Please keep that in mind. If we were not perfectly convinced that Hamlet's father died before the play began, there would be nothing more remarkable in his taking a stroll at night, in an easterly wind, upon his own ramparts, than there would be in any other middle-aged gentleman going out after dark to a windy spot, say Saint Paul's Churchyard, just to astonish his son's weak mind.",
+  "text": "The Hamlet comparison is the most dated reference. Keep it? Say the point more plainly.",
+  "resolved": true,
+  "replies": [
+   {
+    "author": "Claude",
+    "ts": 1795928141.192822,
+    "text": "done: kept Hamlet but cut the dashes and \"rashly turning out\" so the sentence is half as long."
+   }
+  ],
+  "resolution": "claude"
+ },
+ {
+  "id": "C2",
+  "author": "You",
+  "ts": 1795928141.0193942,
+  "quote": "his sole friend and sole mourner",
+  "para": "Scrooge knew he was dead? Of course he did. Scrooge and he were partners for I don't know how many years. Scrooge was his sole executor, administrator and heir. He was also his sole friend and sole mourner. And even Scrooge was not so dreadfully cut up by the sad event, but that he was an excellent man of business on the very day of the funeral, and celebrated it with an undoubted bargain.",
+  "text": "Too heavy a list for a modern reader? Maybe three roles are enough.",
+  "resolved": true,
+  "replies": [
+   {
+    "author": "Claude",
+    "ts": 1795928141.249701,
+    "text": "done: now two short sentences, first three roles together, friend and mourner after."
+   }
+  ],
+  "resolution": "claude"
+ },
+ {
+  "id": "C3",
+  "author": "You",
+  "ts": 1795928141.0771751,
+  "quote": "a door-nail (the plate",
+  "para": "Mind! I don't mean to say that I know, of my own knowledge, what there is particularly dead about a door-nail (the plate a door-knocker strikes). I might have been inclined, myself, to regard a coffin-nail as the deadest piece of hardware in the trade. But the wisdom of our ancestors is in the simile; and my unhallowed hands shall not disturb it, or the Country's done for. You will therefore permit me to repeat, emphatically, that Marley was as dead as a door-nail.",
+  "text": "Is the door-nail joke needed twice in a row? It feels like a repeat.",
+  "resolved": false,
+  "replies": [
+   {
+    "author": "Claude",
+    "ts": 1795928141.30956,
+    "text": "working on it: the gloss is in; checking whether a footnote reads better than the bracket."
+   }
+  ]
+ },
+ {
+  "id": "C4",
+  "author": "Claude",
+  "ts": 1795928141.366271,
+  "quote": "a door-nail (the plate",
+  "para": "Mind! I don't mean to say that I know, of my own knowledge, what there is particularly dead about a door-nail (the plate a door-knocker strikes). I might have been inclined, myself, to regard a coffin-nail as the deadest piece of hardware in the trade. But the wisdom of our ancestors is in the simile; and my unhallowed hands shall not disturb it, or the Country's done for. You will therefore permit me to repeat, emphatically, that Marley was as dead as a door-nail.",
+  "text": "N1. Answered your bracket on the door-nail: added a short gloss of what a door-nail is, because the joke only works if the reader knows it is a dead, hammered-flat object. The repeat in the next paragraph stays, as the narrator says so himself.",
+  "resolved": false,
+  "replies": [],
+  "kind": "note"
+ },
+ {
+  "id": "C5",
+  "author": "Claude",
+  "ts": 1795928141.424201,
+  "quote": "his sole executor, administrator",
+  "para": "Scrooge knew he was dead? Of course he did. Scrooge and he were partners for I don't know how many years. Scrooge was his sole executor, administrator and heir. He was also his sole friend and sole mourner. And even Scrooge was not so dreadfully cut up by the sad event, but that he was an excellent man of business on the very day of the funeral, and celebrated it with an undoubted bargain.",
+  "text": "N2. Split the long list in two sentences and shared the word \"sole\" across the first three roles. The list is still a pile-up, which is the joke, but it now takes one breath less.",
+  "resolved": false,
+  "replies": [],
+  "kind": "note"
+ }
+]

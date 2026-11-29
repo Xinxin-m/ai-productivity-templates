@@ -1,0 +1,226 @@
+/* A fixed 1280 x 720 paper stage. The viewer scales the complete page.
+   Set the type, margins and semantic palette here for both HTML and SVG. */
+:root {
+  --font-title: Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --fs-cover: 80px; --fs-title: 45px; --fs-body: 23px; --fs-chart: 19px; --fs-stat: 102px; --fs-page: 16px;
+  --pad-x: 80px; --pad-top: 53px; --pad-bottom: 75px; --frame-inset: 15px;
+  --paper: #f8f5ee; --bg: var(--paper); --panel: #fffcf6; --ink: #302e29; --ink-soft: #504f48; --muted: #686961;
+  --line: #dcd9cf; --axis: #9f9f93; --accent: #786437; --accent-soft: #eee9db;
+  --buy: #326c91; --sell: #a45a3e; --position: #76688d; --hedge: #896a22;
+  --spread: #337965; --informed: #944863;
+  --k1: var(--buy); --k2: var(--sell); --k3: var(--spread); --k4: var(--hedge);
+  --k5: var(--informed); --k6: #69793e; --k7: var(--position); --k8: #a44242; --k0: var(--muted);
+  --stage-shadow: none; --radius: 4px; --build-gap: .32s; --build-start: .3s;
+}
+[data-theme=dark] {
+  --paper: #202320; --bg: var(--paper); --panel: #282c28; --ink: #f2efe6; --ink-soft: #d3d2c7; --muted: #afb3a8;
+  --line: #404640; --axis: #81867b; --accent: #d2bf8f; --accent-soft: #35372e;
+  --buy: #85bdd9; --sell: #eca281; --position: #b9aacf; --hedge: #debf70;
+  --spread: #86cbb2; --informed: #eca3ba; --k6: #c1ce91; --k8: #fa9e98;
+}
+.k0 { --k: var(--k0); } .k1 { --k: var(--k1); } .k2 { --k: var(--k2); } .k3 { --k: var(--k3); } .k4 { --k: var(--k4); }
+.k5 { --k: var(--k5); } .k6 { --k: var(--k6); } .k7 { --k: var(--k7); } .k8 { --k: var(--k8); } .kink { --k: var(--ink); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-body); overflow: hidden; }
+
+/* ---- Viewer: the stage is scaled to the window by --scale (set in the viewer script) ---- */
+#viewport { position: fixed; inset: 0; background: var(--bg); }
+#deck { position: absolute; left: 50%; top: calc((100% - var(--bar, 56px)) / 2); width: 1280px; height: 720px;
+  transform: translate(-50%, -50%) scale(var(--scale, 1)); }
+section.slide { position: absolute; inset: 0; width: 1280px; height: 720px; background: var(--bg); color: var(--ink);
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom); display: none; flex-direction: column; overflow: hidden; }
+section.slide.active { display: flex; }
+section.slide::before { content: ""; position: absolute; inset: var(--frame-inset); border: 1px solid var(--line); pointer-events: none; }
+section.slide::after { content: attr(data-n); position: absolute; right: 32px; bottom: 21px; font-size: var(--fs-page); color: var(--muted); }
+
+section.center { justify-content: center; }
+
+/* ---- Controls (outside the stage, always visible except in a slideshow) ---- */
+#controls { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 20; display: flex; gap: 4px;
+  align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 30px; padding: 5px 8px;
+  transition: opacity .3s; white-space: nowrap; }
+#controls button { border: 0; background: transparent; color: var(--ink); font: 600 15px var(--font-body); padding: 6px 11px;
+  border-radius: 20px; cursor: pointer; min-width: 44px; min-height: 36px; }
+#controls button:hover, #controls button:focus-visible { background: var(--accent-soft); outline: none; }
+#controls .pos { font-size: 14px; color: var(--muted); min-width: 52px; text-align: center; }
+#controls [data-act=exit] { display: none; }
+
+@media (max-width: 480px) {
+  #controls { gap: 0; padding: 4px; bottom: 8px; }
+  #controls button { padding: 6px 6px; min-width: 34px; font-size: 13px; }
+  #controls .pos { min-width: 40px; font-size: 13px; }
+}
+
+/* ---- Slideshow (window.deck.present()): full window, no bar; controls show while the pointer moves ---- */
+html.presenting { --bar: 0px; }
+html.presenting #controls { opacity: 0; pointer-events: none; }
+html.presenting.pointer-awake #controls { opacity: 1; pointer-events: auto; }
+html.presenting #controls [data-act=present] { display: none; }
+html.presenting #controls [data-act=exit] { display: inline-block; }
+html.presenting:not(.pointer-awake) { cursor: none; }
+
+/* ---- Title and body. The body is the title band's remainder: an optional answer strip at its top, then the
+   exhibit (with any bullets under it) centered vertically in what is left. ---- */
+.hero-title { font-family: var(--font-title); font-weight: 700; font-size: var(--fs-cover); line-height: 1.01; letter-spacing: -.034em; max-width: 1080px; }
+.hero-title :is(em, i) { color: var(--accent); }
+.hero-sub { font-family: var(--font-title); font-style: italic; font-size: 26px; color: var(--muted); margin-top: 18px; max-width: 1000px; }
+.meta { margin-top: 44px; font-size: 20px; color: var(--ink-soft); }
+.title { font-family: var(--font-title); font-size: var(--fs-title); font-weight: 700; line-height: 1.11; letter-spacing: -.034em; max-width: 1160px; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 16px; }
+.main { margin: auto 0; min-height: 0; display: flex; flex-direction: column; }
+.main.fill { flex: 1; margin: 0; }
+.textslide .main { padding-bottom: 14px; row-gap: 18px; }
+.main > .lst:not(:first-child) { margin-top: 18px; }
+.two { display: grid; column-gap: 28px; align-items: center; }
+
+.ans { font-size: 19px; line-height: 1.4; background: var(--accent-soft); border-left: 4px solid var(--accent);
+  padding: 9px 14px; margin-bottom: 10px; border-radius: 0 var(--radius) var(--radius) 0; }
+
+/* ---- Bullets (at most five) ---- */
+.lst { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.lst li { position: relative; padding-left: 22px; font-size: var(--fs-body); line-height: 1.38; }
+.lst li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.lst.big { gap: 26px; }  .lst.big li { font-size: 24px; line-height: 1.45; }
+.lst b { font-weight: 600; }
+
+/* ---- Automatic builds: the children of any [data-build] element rise and fade in one after another when the
+   slide appears. Child order sets the delay (--i). Builds never take a click; reduced motion, print and
+   ?static show everything at once. ---- */
+.active [data-build] > * { animation: build-in .5s cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(var(--i, 0) * var(--build-gap) + var(--build-start) + var(--build-after, 0s)); }
+.active .eqbox + [data-build] { --build-after: .4s; }   /* definitions start once the equation is in */
+.active .eqbox { animation: fade-in .5s ease both; }
+@keyframes build-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+[data-build] > :nth-child(2) { --i: 1; } [data-build] > :nth-child(3) { --i: 2; } [data-build] > :nth-child(4) { --i: 3; }
+[data-build] > :nth-child(5) { --i: 4; } [data-build] > :nth-child(6) { --i: 5; } [data-build] > :nth-child(7) { --i: 6; }
+[data-build] > :nth-child(8) { --i: 7; } [data-build] > :nth-child(9) { --i: 8; } [data-build] > :nth-child(n+10) { --i: 9; }
+
+/* ---- Equation: HTML only, no external library; every variable is defined under it ---- */
+.eqbox { font-family: var(--font-title); font-size: 40px; text-align: center; padding: 14px 0 10px; display: flex;
+  justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.eqbox .v { font-style: italic; }
+.eqbox sub { font-size: .62em; } .eqbox sub sub { font-size: .8em; }
+sub, sup { font-size: .8em; line-height: 0; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
+.frac > span:first-child { border-bottom: 2px solid var(--ink); padding: 0 8px 3px; }
+.frac > span:last-child { padding: 3px 8px 0; }
+.defs { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 36px; margin-top: 18px; }
+.defs li { font-size: 21px; line-height: 1.4; }
+.defs .v { font-family: var(--font-title); font-style: italic; font-weight: 700; color: var(--accent); margin-right: 6px; }
+
+/* ---- Tables: one size, numbers right-aligned, key cells in bold text, no fill ---- */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { text-align: left; font-weight: 600; color: var(--ink-soft); font-size: 20px; line-height: 1.3; padding: 12px 14px; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+.tbl td { font-size: 24px; padding: 18px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.tbl .num { text-align: right; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl tr.group td { border-top: 2px solid var(--ink-soft); }
+.hl { color: var(--accent); font-weight: 700; }
+.keydot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--k); margin-right: 10px; vertical-align: .05em; }
+
+/* ---- Callout, figure ---- */
+.callout { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 18px; font-size: 19px; line-height: 1.45; }
+.exhibit svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ---- Chart marks, shared by built charts and scenes. A mark takes its color from the slot class (k1..k8) on it
+   or on a parent group; use matching label ink when the label identifies a series. ---- */
+html { font-variant-numeric: lining-nums tabular-nums; }
+svg text { fill: var(--ink); font-family: var(--font-body); }
+svg .tick { font-size: var(--fs-chart); fill: var(--ink-soft); font-variant-numeric: tabular-nums; }
+svg .axis-title { font-size: var(--fs-chart); font-weight: 600; fill: var(--ink-soft); }
+svg .legend { font-size: var(--fs-chart); font-weight: 600; fill: var(--ink); }
+svg .note { font-size: var(--fs-chart); fill: var(--ink-soft); }
+svg .value { font-size: 18px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1.15; }
+svg .zero { stroke: var(--ink-soft); stroke-width: 1.2; }
+svg .line { fill: none; stroke: var(--k, var(--ink)); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+svg .line.thin { stroke-width: 1.65; }
+svg .band { fill: var(--k, var(--ink)); opacity: .16; stroke: none; }
+svg .area { fill: var(--k, var(--ink)); opacity: .12; stroke: none; }
+svg .dot { fill: var(--k, var(--ink)); stroke: var(--bg); stroke-width: 2.5; }
+svg .bar { fill: var(--k, var(--ink)); }
+svg .leader { stroke: var(--ink-soft); stroke-width: 1; fill: none; }
+svg .ghost { opacity: .35; stroke-dasharray: 6 5; }
+svg .cursor, svg .playhead { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 4; }
+
+/* ---- Chart entrance (built charts): axes fade in, then the data is drawn from left to right, then the labels.
+   Bars grow from their baseline one after another (--i). Reduced motion, print and ?static show the end state. ---- */
+.active .chart .ax { animation: fade-in .45s ease both; }
+.active .chart .data { animation: wipe 1.3s cubic-bezier(.45, 0, .2, 1) .35s both; }
+.active .chart .after { animation: fade-in .45s ease both; animation-delay: calc(1.55s + var(--i, 0) * .12s); }
+.active .chart .grow { transform-box: fill-box; animation: grow .55s cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(.4s + var(--i, 0) * .45s); }
+.active .chart .grow.up { transform-origin: 50% 100%; }
+.active .chart .grow.down { transform-origin: 50% 0%; }
+.active .chart .after-bar { animation: fade-in .35s ease both; animation-delay: calc(.8s + var(--i, 0) * .45s); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wipe { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px -20px -20px -20px); } }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Data figures, annotated equations and the closing balance. */
+.study-figure { display: block; width: 100%; height: auto; overflow: visible; }
+.observations { margin: 16px 0 0; gap: 5px; }
+.observations li { color: var(--ink-soft); padding-left: 20px; }
+.observations li::before { background: var(--muted); }
+
+.equation { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: baseline; gap: 16px; text-align: left; padding: 0; margin-bottom: 48px; }
+.eq-term, .eq-op { font: italic 49px/1.25 var(--font-title); white-space: nowrap; }
+.eq-op { font-style: normal; font-size: 42px; }
+.eq-term sub { font-size: .6em; }
+.definitions sub { font-size: 16px; }
+.eq-caption { display: block; font: 550 20px/1.3 var(--font-body); margin-top: 12px; }
+.definitions { display: grid; grid-template-columns: 1fr 1fr; column-gap: 46px; border-top: 1px solid var(--axis); padding-top: 20px; }
+.def-row { display: grid; grid-template-columns: 66px 1fr; gap: 8px; align-items: baseline; padding: 8px 0; }
+.def-row dt { font: italic 23px var(--font-title); }
+.def-row dd { font: 21px/1.3 var(--font-body); color: var(--ink-soft); }
+
+.close-body { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; margin-bottom: 44px; }
+.net-outcome { font: 550 var(--fs-stat)/1 var(--font-body); letter-spacing: -.065em; font-variant-numeric: lining-nums tabular-nums; }
+.net-label { font-size: 25px; color: var(--ink-soft); margin-top: 18px; }
+.ledger { width: 100%; border-collapse: collapse; border-block: 1px solid var(--axis); }
+.ledger-row th, .ledger-row td { padding: 26px 0; vertical-align: baseline; font-size: 24px; }
+.ledger-row th { text-align: left; font-weight: 400; }
+.ledger-row td { text-align: right; font-weight: 550; }
+.ledger-row + .ledger-row { border-top: 1px solid var(--line); }
+
+/* ---- Hover definitions: tap or focus on a phone ---- */
+.hv { border-bottom: 1px dotted var(--muted); cursor: help; position: relative; }
+.hv .tip { display: none; position: absolute; left: 0; top: 1.6em; z-index: 30; width: 26em; background: var(--ink); color: var(--bg);
+  font: 400 16px/1.4 var(--font-body); padding: 8px 12px; border-radius: 6px; }
+.hv:hover .tip, .hv:focus .tip { display: block; }
+
+/* ---- Animated scenes (see references/animation.md) ---- */
+.scene { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.scene .stagebox { flex: 1; min-height: 0; }
+.scene .cue { font-size: 20px; line-height: 1.4; min-height: 56px; padding-top: 8px; color: var(--ink); }
+.scene .hint { font-size: 16px; color: var(--muted); }
+.hidden-part { opacity: 0; }
+.scene svg .rowlabel { font-size: 18px; font-weight: 600; fill: var(--ink-soft); }
+
+/* ---- Speaker notes: hidden; key n shows the current slide's notes ---- */
+aside.notes { display: none; }
+#notes-panel { display: none; position: fixed; left: 0; right: 0; bottom: 56px; max-height: 40vh; overflow: auto; z-index: 15;
+  background: var(--ink); color: var(--bg); font: 400 18px/1.45 var(--font-body); padding: 14px 26px 18px; }
+html.presenter #notes-panel { display: block; }
+html.presenting #notes-panel { bottom: 0; }
+
+/* ---- No motion: reduced-motion setting, ?static, print. Every build and chart shows its end state. ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .001ms !important; }
+}
+html.static *, html.static *::before, html.static *::after { animation: none !important; }
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  html, body { overflow: visible; height: auto; }
+  #viewport { position: static; }
+  #deck { position: static; transform: none; height: auto; }
+  section.slide { position: relative; display: flex; break-after: page; animation: none; }
+  section.slide * { animation: none !important; }
+  #controls, #notes-panel { display: none !important; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  section.slide { break-inside: avoid; }
+  section.slide:last-child { break-after: auto; }
+}

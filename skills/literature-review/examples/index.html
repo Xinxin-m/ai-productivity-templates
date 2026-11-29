@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Overview · Market Making And Liquidity</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('litrev-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="../template/assets/site.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="site-data.js"></script>
+<script defer src="../template/assets/site.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Market Making And Liquidity</a><div class="top-actions"><button id="search-toggle" aria-label="Search pages and papers" aria-expanded="false">Search <kbd>/</kbd></button><button id="theme-toggle" aria-label="Switch light and dark theme">Theme</button><button id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">Menu</button></div></header>
+<div class="site-layout">
+<aside class="sidebar" id="sidebar" aria-label="Site menu"></aside>
+<main id="main"><div class="reader">
+<div class="eyebrow">Literature / Methods</div>
+<h1>Market Making And Liquidity</h1>
+<p class="lead">Nine published papers on how market makers supply liquidity, in two topics, and one method explainer. Each paper card gives the main result, the key equation with every symbol defined, the data and the limits.</p>
+<nav class="directory-jumps" aria-label="Jump to section"><a href="#literature">Literature &darr;</a><a href="#methods">Methods &darr;</a></nav>
+<section class="directory-section" id="literature">
+<div class="directory-heading"><h2>Literature</h2><p>Two topics: how fast traders make markets, and how dealer inventory moves prices.</p></div>
+<div class="directory-list">
+<a class="directory-entry" href="speed-and-market-making.html"><span class="directory-copy"><strong>Speed And Market Making</strong><span>How fast traders earn the spread, manage positions and change the cost of liquidity.</span></span><span class="directory-end">5 Papers <b aria-hidden="true">&#8599;</b></span></a>
+<a class="directory-entry" href="dealer-inventory-and-prices.html"><span class="directory-copy"><strong>Dealer Inventory And Prices</strong><span>How dealers’ inventory and capital move prices and liquidity.</span></span><span class="directory-end">4 Papers <b aria-hidden="true">&#8599;</b></span></a>
+</div>
+</section>
+<section class="directory-section" id="methods">
+<div class="directory-heading"><h2>Methods</h2><p>Explainers for the models the papers estimate.</p></div>
+<div class="directory-list">
+<a class="directory-entry" href="kalman-filter.html"><span class="directory-copy"><strong>Kalman Filter</strong><span>Split an observed price into a lasting and a temporary part, as in Brogaard, Hendershott and Riordan (2014).</span></span><span class="directory-end"><b aria-hidden="true">&#8599;</b></span></a>
+</div>
+</section>
+</div></main></div>
+<dialog id="site-search" aria-label="Search pages and papers"><div class="search-head"><label for="site-search-input">Search pages and papers</label><button id="search-close">Close</button></div><input id="site-search-input" type="search" placeholder="Paper, author or page"><div id="site-search-results"></div></dialog>
+</body>
+</html>

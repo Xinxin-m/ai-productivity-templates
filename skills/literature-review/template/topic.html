@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Topic Name · Literature Review</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('litrev-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="site-data.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Literature Review</a><div class="top-actions"><button id="search-toggle" aria-label="Search pages and papers" aria-expanded="false">Search <kbd>/</kbd></button><button id="theme-toggle" aria-label="Switch light and dark theme">Theme</button><button id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">Menu</button></div></header>
+<div class="site-layout">
+<aside class="sidebar" id="sidebar" aria-label="Site menu"></aside>
+<main id="main"><div class="reader">
+
+<div class="eyebrow">Literature / Topic Name</div>
+<h1>Topic Name</h1>
+<p class="lead">The answer this group of papers gives, in one or two sentences, before any paper. A reader who stops here should know what the literature says on the topic.</p>
+
+<div class="paper-tools"><label>Filter papers <input class="paper-filter" type="search" placeholder="Author, title or finding"></label><button class="expand-all" data-action="expand">Expand All</button><button class="expand-all" data-action="collapse">Collapse All</button><span class="filter-count" aria-live="polite"></span></div>
+
+<!-- One <article class="paper"> per paper. The id is the author-year slug; site-data.js links to topic.html#id. -->
+<article class="paper" id="author-2020">
+<div class="paper-overview">
+<h2>Title Of The Paper In Title Case</h2>
+<p class="paper-meta">Author &amp; Author · 2020 · Journal</p>
+<p class="finding">The paper's main result in one sentence, with its headline number and unit and the sample it holds for: what moved, by how much, compared with what.</p>
+<div class="key-equation"><span class="micro-label">Key Equation</span><div class="math-scroll">\[y_{i,t} = \alpha_i + \beta\, x_{i,t} + \gamma' z_{i,t} + \varepsilon_{i,t}\]</div></div>
+<button class="paper-toggle" aria-expanded="false" aria-controls="details-author-2020">Read Paper Details <span aria-hidden="true">+</span></button>
+</div>
+<div class="paper-details" id="details-author-2020" hidden>
+<div class="detail-row"><h3>Main Question</h3><p>The question the paper asks, as one question, in the paper's own terms.</p></div>
+<div class="detail-row"><h3>Data</h3><p>Market or setting, source, sample period, number of units, and what identifies the actors. Write "None; a model of ..." for a theory paper.</p></div>
+<div class="detail-row"><h3>Unit Of Observation</h3><p>What one row is, for example stock &times; day, with the sample size N.</p></div>
+<div class="detail-row"><h3>Equations And Variables</h3><div class="equations">
+<div class="equation-item">
+<p class="micro-label">Equation 1</p>
+<div class="math-scroll">\[y_{i,t} = \alpha_i + \beta\, x_{i,t} + \gamma' z_{i,t} + \varepsilon_{i,t}\]</div>
+<dl class="variables">
+<dt>\(y_{i,t}\)</dt><dd>Outcome for unit \(i\) in period \(t\), with its unit (for example basis points).</dd>
+<dt>\(x_{i,t}\)</dt><dd>The variable whose effect the paper reports.</dd>
+<dt>\(z_{i,t}\)</dt><dd>Vector of controls; list them or say where the paper lists them.</dd>
+<dt>\(\alpha_i\)</dt><dd>Unit fixed effect.</dd>
+<dt>\(\beta\)</dt><dd>The reported coefficient: what a positive value means.</dd>
+<dt>\(\gamma\)</dt><dd>Coefficients on the controls, usually not reported.</dd>
+<dt>\(\varepsilon_{i,t}\)</dt><dd>Error term.</dd>
+</dl>
+<div class="eq-estimation"><strong>Estimation.</strong> <p>Estimator, fixed effects, clustering of standard errors, and sample, as the paper states them.</p></div>
+<div class="eq-results"><strong>Result.</strong> <ul><li>The coefficient with its unit, standard error or t-statistic, and what it means in words (Table 3, p. 14).</li><li>A second result if the paper's claim needs it (Table 4, p. 16).</li></ul></div>
+<p class="source-ref">Eq. 2, p. 9; Tables 3 and 4</p>
+</div>
+</div></div>
+<div class="detail-row"><h3>Limits</h3><p>What the design cannot show, in the paper's own setting: the sample it covers, what is assumed rather than tested, what is association rather than cause.</p></div>
+<div class="detail-row"><h3>Primary Source</h3><ul><li><a href="https://doi.org/10.0000/placeholder" target="_blank" rel="noopener noreferrer">Publisher record (DOI)</a></li></ul></div>
+<details class="provenance"><summary>Reading Status</summary><p>Which version was read (published article, working paper of a given date, or abstract only) and which parts were checked against it.</p></details>
+</div>
+</article>
+
+<article class="paper" id="author-2015">
+<div class="paper-overview">
+<h2>A Theory Paper With One Key Equation</h2>
+<p class="paper-meta">Author · 2015 · Journal</p>
+<p class="finding">A model paper states its main prediction here: which quantity rises with which, and under what assumption.</p>
+<div class="key-equation"><span class="micro-label">Key Equation</span><div class="math-scroll">\[\Delta p = \frac{\lambda\, \sigma^2\, q}{N}\]</div></div>
+<button class="paper-toggle" aria-expanded="false" aria-controls="details-author-2015">Read Paper Details <span aria-hidden="true">+</span></button>
+</div>
+<div class="paper-details" id="details-author-2015" hidden>
+<div class="detail-row"><h3>Main Question</h3><p>The question the model answers.</p></div>
+<div class="detail-row"><h3>Data</h3><p>None; a model of the setting in one sentence.</p></div>
+<div class="detail-row"><h3>Equations And Variables</h3><div class="equations">
+<div class="equation-item">
+<p class="micro-label">Equation 1</p>
+<div class="math-scroll">\[\Delta p = \frac{\lambda\, \sigma^2\, q}{N}\]</div>
+<dl class="variables">
+<dt>\(\Delta p\)</dt><dd>Price concession, in the model's price units.</dd>
+<dt>\(\lambda\)</dt><dd>Risk aversion.</dd>
+<dt>\(\sigma^2\)</dt><dd>Variance of the asset's value.</dd>
+<dt>\(q\)</dt><dd>Size of the order.</dd>
+<dt>\(N\)</dt><dd>Number of dealers sharing the order.</dd>
+</dl>
+<p class="source-ref">Eq. 7, p. 12</p>
+</div>
+</div></div>
+<div class="detail-row"><h3>Limits</h3><p>The assumptions the result depends on.</p></div>
+<div class="detail-row"><h3>Primary Source</h3><ul><li><a href="https://doi.org/10.0000/placeholder" target="_blank" rel="noopener noreferrer">Publisher record (DOI)</a></li></ul></div>
+</div>
+</article>
+
+</div></main></div>
+<dialog id="site-search" aria-label="Search pages and papers"><div class="search-head"><label for="site-search-input">Search pages and papers</label><button id="search-close">Close</button></div><input id="site-search-input" type="search" placeholder="Paper, author or page"><div id="site-search-results"></div></dialog>
+</body>
+</html>

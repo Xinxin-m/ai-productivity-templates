@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Kalman Filter · Market Making And Liquidity</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('litrev-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="../template/assets/site.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="site-data.js"></script>
+<script defer src="../template/assets/site.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Market Making And Liquidity</a><div class="top-actions"><button id="search-toggle" aria-label="Search pages and papers" aria-expanded="false">Search <kbd>/</kbd></button><button id="theme-toggle" aria-label="Switch light and dark theme">Theme</button><button id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">Menu</button></div></header>
+<div class="site-layout">
+<aside class="sidebar" id="sidebar" aria-label="Site menu"></aside>
+<main id="main"><div class="reader">
+<div class="eyebrow">Methods / Kalman Filter</div><h1 id="kalman-filter-learning-a-hidden-price">Kalman Filter: Learning A Hidden Price</h1>
+<p><strong>A Kalman filter updates an estimate of an unobserved state when a new observation arrives.</strong> An observed midquote can mix a lasting efficient-price movement with a temporary deviation. The filter uses assumed dynamics and estimated uncertainty to divide each new price surprise between those hidden components. This is model-based inference, not a direct observation of fundamental value.</p>
+<p>The lesson begins with a teaching model, then applies the method to <a href="https://doi.org/10.1093/rfs/hhu032" target="_blank" rel="noopener noreferrer">Brogaard, Hendershott and Riordan (2014), Review of Financial Studies</a>. Equations and page references were checked against the <a href="https://faculty.haas.berkeley.edu/hender/HFT-PD.pdf" target="_blank" rel="noopener noreferrer">published article PDF</a>, especially pp. 2278–2280.</p>
+<h2 id="the-hidden-state-problem">The Hidden-State Problem</h2>
+<p>Imagine one observed midquote per second. A price rise could reflect news that persists, temporary trading pressure, or both. A single quote does not label the cause. A <strong>state-space model</strong> specifies how hidden components evolve and combine into the observed quote.</p>
+<p><strong>Teaching model.</strong> Let \(p_{t}\) be the observed log midquote, \(m_{t}\) a hidden lasting component, and \(s_{t}\) a hidden temporary deviation:</p>
+<div class="math-scroll">\[p_{t} = m_{t} + s_{t} + \epsilon_{t},\qquad m_{t} = m_{t - 1} + \eta_{t},\qquad s_{t} = \phi s_{t - 1} + \nu_{t},\quad|\phi| &lt; 1.\]</div>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(p_{t}\)</td>
+<td>Observed log midquote in interval \(t\)</td>
+</tr>
+<tr class="even">
+<td>\(m_{t}\)</td>
+<td>Latent efficient log price, modeled as a random walk</td>
+</tr>
+<tr class="odd">
+<td>\(s_{t}\)</td>
+<td>Latent transitory log-price deviation</td>
+</tr>
+<tr class="even">
+<td>\(\phi\)</td>
+<td>Persistence of the deviation per interval</td>
+</tr>
+<tr class="odd">
+<td>\(\eta_{t},\nu_{t}\)</td>
+<td>New permanent and transitory disturbances</td>
+</tr>
+<tr class="even">
+<td>\(\epsilon_{t}\)</td>
+<td>Optional observation error, set to zero if the quote is the exact state sum</td>
+</tr>
+</tbody>
+</table></div>
+<p>A one-time addition to \(m_{t}\) remains in its future conditional mean. A one-time addition to \(s_{t}\) has expected effect \(\phi^{h}\) after \(h\) intervals. “Permanent” means permanent <strong>within this model</strong>. Later news can still move the price.</p>
+<p>Write \(x_{t} = \left( m_{t},s_{t} \right)'\), \(F = \begin{pmatrix}
+1 &amp; 0 \\
+0 &amp; \phi
+\end{pmatrix}\), and \(H = (1,1)\). Then</p>
+<div class="math-scroll">\[x_{t} = Fx_{t - 1} + q_{t},\qquad p_{t} = Hx_{t} + \epsilon_{t},\qquad q_{t} = \left( \eta_{t},\nu_{t} \right)'.\]</div>
+<p>Assume mean-zero, Gaussian new disturbances independent across time and from the previous state, with \(\operatorname{Var}\left( q_{t} \right) = Q\) and \(\operatorname{Var}\left( \epsilon_{t} \right) = R\). Observation error \(\epsilon_{t}\) is also independent of the state disturbances. This independence yields the covariance used in the update. A linear transformation of Gaussian variables remains Gaussian, so a mean and covariance describe the state distribution conditional on observed quotes.</p>
+<h2 id="derive-the-filter">Derive The Filter</h2>
+<p>Suppose quotes through \(t - 1\) imply \(x_{t} \mid p_{1:t - 1} \sim N\left( a_{t},P_{t}^{-} \right)\). The predicted quote is \(Ha_{t}\). Its <strong>innovation</strong> is \(e_{t} = p_{t} - Ha_{t}\), with</p>
+<div class="math-scroll">\[S_{t} = \operatorname{Var}\left( e_{t} \right) = HP_{t}^{-}H'+ R,\qquad\operatorname{Cov}\left( x_{t},e_{t} \right) = P_{t}^{-}H'.\]</div>
+<p>To see why the update is exact, choose \(K_{t} = P_{t}^{-}H'S_{t}^{- 1}\) and set the residual \(r_{t} = x_{t} - a_{t} - K_{t}e_{t}\). Then \(\operatorname{Cov}\left( r_{t},e_{t} \right) = P_{t}^{-}H'- K_{t}S_{t} = 0\). Joint Gaussianity makes \(r_{t}\) independent of \(e_{t}\), which gives the conditional mean and covariance:</p>
+<div class="math-scroll">\[E\left( x_{t} \mid p_{1:t} \right) = a_{t} + P_{t}^{-}H'S_{t}^{- 1}e_{t},\qquad\operatorname{Var}\left( x_{t} \mid p_{1:t} \right) = P_{t}^{-} - P_{t}^{-}H'S_{t}^{- 1}HP_{t}^{-}.\]</div>
+<p>The <strong>Kalman gain</strong> \(K_{t} = P_{t}^{-}H'S_{t}^{- 1}\) distributes one quote surprise among hidden states according to their predicted uncertainty. It is a statistical weight, not an economic price-impact coefficient. The complete recursion is</p>
+<div class="math-scroll">\[\begin{aligned}
+{\text{predict:}\quad} &amp; a_{t} = F{\hat{x}}_{t - 1},&amp; P_{t}^{-} &amp; = FP_{t - 1}F'+ Q,\\
+{\text{compare:}\quad} &amp; e_{t} = p_{t} - Ha_{t},&amp; S_{t} &amp; = HP_{t}^{-}H'+ R,\\
+{\text{update:}\quad} &amp; K_{t} = P_{t}^{-}H'S_{t}^{- 1},&amp; {\hat{x}}_{t} &amp; = a_{t} + K_{t}e_{t},\quad P_{t} = P_{t}^{-} - K_{t}S_{t}K_{t}'.\end{aligned}\]</div>
+<p>Here \({\hat{x}}_{t - 1}\) and \(P_{t - 1}\) are the mean and covariance after observing quotes through \(t - 1\). \(P_{t}^{-}\) is uncertainty before seeing quote \(t\); \(P_{t}\) is uncertainty after it. \(Q\) adds uncertainty from state evolution; \(R\) adds observation uncertainty. The symbols \('\) and \(^{- 1}\) mean transpose and matrix inverse. An initial state mean and covariance start the recursion.</p>
+<p><strong>Scalar arithmetic, invented for teaching.</strong> A hidden value has prior mean \(100\) and variance \(4\). An observation is \(102\) with independent error variance \(1\). Then \(e = 2\), \(S = 5\), and \(K = 4/5 = 0.8\). The updated mean is \(100 + 0.8(2) = 101.6\) and variance is \(4 - 0.8(5)(0.8) = 0.8\).</p>
+<p><strong>Two-state price arithmetic, also hypothetical.</strong> Take \(a_{t} = (100,0.2)'\), \(P_{t}^{-} = \operatorname{diag}(4,1)\), \(H = (1,1)\), \(R = 0\), and an observed price of \(101.2\) on an arbitrary scaled axis. The predicted quote is \(100.2\), so \(e_{t} = 1\), \(S_{t} = 5\), and \(K_{t} = (0.8,0.2)'\). The revised state is \({\hat{x}}_{t} = (100.8,0.4)'\), with posterior covariance \(P_{t} = \begin{pmatrix}
+0.8 &amp; {- 0.8} \\
+{- 0.8} &amp; 0.8
+\end{pmatrix}\). The sum is known exactly, while its allocation between the two states remains uncertain. This split follows the assumed covariance; these numbers are <strong>not</strong> estimates from the paper.</p>
+<h2 id="estimation-filtering-smoothing">Estimation, Filtering, Smoothing</h2>
+<ul>
+<li><strong>Parameter estimation:</strong> Choose unknown parameters such as \(\phi\), \(Q\), and trade-flow loadings. For one Gaussian price observation per interval, the forward filter gives the innovation log likelihood \(\ell(\theta) = - \frac{1}{2}\sum_{t}\left\lbrack \log(2\pi) + \log S_{t} + e_{t}^{2}/S_{t} \right\rbrack\), subject to initialization. Numerical maximum likelihood searches over \(\theta\).</li>
+<li><strong>Filtering:</strong> With parameters fixed, calculate \(E\left( x_{t} \mid p_{1:t} \right)\) sequentially. This uses information through \(t\).</li>
+<li><strong>Smoothing:</strong> After the full sample ends at \(T\), a backward recursion calculates \(E\left( x_{t} \mid p_{1:T} \right)\) for earlier \(t\). This uses later prices and is appropriate for a historical decomposition, not a real-time signal at \(t\).</li>
+</ul>
+<p>For real-time use, parameter estimates and initialization must also use only information available at that time. Estimating parameters from the full stock-day makes even a forward-filtered series retrospective.</p>
+<p>The paper estimates its state-space model by Kalman-filter maximum likelihood for each stock-day. It explicitly describes the Kalman smoother as using past, current, and future prices to estimate the historical components (<a href="https://faculty.haas.berkeley.edu/hender/HFT-PD.pdf" target="_blank" rel="noopener noreferrer">published article, footnote 11 and Section 2.2, pp. 2278–2280</a>).</p>
+<h2 id="the-papers-actual-model">The Paper’s Actual Model</h2>
+<p>The paper observes <strong>signed dollar trade flow as well as price</strong>. The NASDAQ trade file covers 2008–2009 for a stratified stock sample; its trades are NASDAQ executions, while the NBBO midpoint is market-wide. After two stocks are dropped, the price sample has 118 stocks. Its main price series is the log NBBO midpoint for stock \(i\) in second \(t\). A NASDAQ best bid and offer subsample uses trade-event time. The authors estimate three variants separately: total HFT flow, HFT and non-HFT <strong>liquidity-demanding</strong> flow, and HFT and non-HFT <strong>liquidity-supplying</strong> flow. The demanding-flow equations are (<a href="https://faculty.haas.berkeley.edu/hender/HFT-PD.pdf" target="_blank" rel="noopener noreferrer">published article, Section 2.1, pp. 2278–2279</a>):</p>
+<div class="math-scroll">\[\begin{aligned}
+p_{i,t} &amp; = m_{i,t} + s_{i,t},\\
+m_{i,t} &amp; = m_{i,t - 1} + w_{i,t},\\
+w_{i,t} &amp; = \kappa_{i,HFT}^{D}{\widetilde{HFT}}_{i,t}^{D} + \kappa_{i,nHFT}^{D}n{\widetilde{HFT}}_{i,t}^{D} + \mu_{i,t},\\
+s_{i,t} &amp; = \phi s_{i,t - 1} + \psi_{i,HFT}^{D}HFT_{i,t}^{D} + \psi_{i,nHFT}^{D}nHFT_{i,t}^{D} + \upsilon_{i,t}.\end{aligned}\]</div>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paper symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(p_{i,t}\)</td>
+<td>Observed log midquote for stock \(i\) at interval \(t\)</td>
+</tr>
+<tr class="even">
+<td>\(m_{i,t},s_{i,t}\)</td>
+<td>Hidden efficient-price level and transitory pricing error</td>
+</tr>
+<tr class="odd">
+<td>\(w_{i,t}\)</td>
+<td>Efficient-price increment</td>
+</tr>
+<tr class="even">
+<td>\(HFT_{i,t}^{D},nHFT_{i,t}^{D}\)</td>
+<td>HFT and non-HFT <strong>taker</strong> dollar flow: buyer-initiated less seller-initiated volume</td>
+</tr>
+<tr class="odd">
+<td>\({\widetilde{HFT}}_{i,t}^{D},n{\widetilde{HFT}}_{i,t}^{D}\)</td>
+<td>Surprises in these flows, residuals from their joint VAR with 10 one-second lags</td>
+</tr>
+<tr class="even">
+<td>\(\kappa_{i,HFT}^{D},\kappa_{i,nHFT}^{D}\)</td>
+<td>Loadings of <strong>surprise flow</strong> on the permanent-price increment</td>
+</tr>
+<tr class="odd">
+<td>\(\psi_{i,HFT}^{D},\psi_{i,nHFT}^{D}\)</td>
+<td>Loadings of <strong>raw flow</strong> on the transitory-price component</td>
+</tr>
+<tr class="even">
+<td>\(\mu_{i,t},\upsilon_{i,t}\)</td>
+<td>Remaining permanent and transitory disturbances, assumed conditionally uncorrelated</td>
+</tr>
+<tr class="odd">
+<td>\(\phi\)</td>
+<td>Persistence of the transitory component</td>
+</tr>
+</tbody>
+</table></div>
+<p>The authors choose the 10-second flow-VAR lag by the Akaike information criterion. <strong>Surprise flow enters \(w_{i,t}\); raw flow enters \(s_{i,t}\).</strong> Their identification assumption is \(\operatorname{Cov}\left( \mu_{i,t},\upsilon_{i,t} \right) = 0\) conditional on the included trading variables (<a href="https://faculty.haas.berkeley.edu/hender/HFT-PD.pdf" target="_blank" rel="noopener noreferrer">published article, Section 2.1, p. 2279</a>). A flow-VAR residual is unexpected relative to modeled past flow; it is not automatically an exogenous causal shock.</p>
+<p>To connect the exact paper model to the filter, treat current observed flow as known before updating the latent state from the current price, and set \(x_{i,t} = \left( m_{i,t},s_{i,t} \right)'\). Use \(F = \operatorname{diag}(1,\phi)\), \(H = (1,1)\), and the observed current-flow input</p>
+<div class="math-scroll">\[b_{i,t} = \begin{pmatrix}
+{\kappa_{i,HFT}^{D}{\widetilde{HFT}}_{i,t}^{D} + \kappa_{i,nHFT}^{D}n{\widetilde{HFT}}_{i,t}^{D}} \\
+{\psi_{i,HFT}^{D}HFT_{i,t}^{D} + \psi_{i,nHFT}^{D}nHFT_{i,t}^{D}}
+\end{pmatrix}.\]</div>
+<p>The conditional disturbance covariance is \(Q = \operatorname{diag}\left( \sigma_{\mu}^{2},\sigma_{\upsilon}^{2} \right)\) under the paper’s conditional zero-covariance restriction, where the two variances describe the remaining permanent and temporary disturbances. Then \(a_{i,t} = F{\hat{x}}_{i,t - 1} + b_{i,t}\) and the price innovation is \(e_{i,t} = p_{i,t} - \left( a_{i,t}^{m} + a_{i,t}^{s} \right)\). The paper’s observation equation has <strong>no separate quote-error term</strong>, so its direct matrix representation sets \(R = 0\). The predicted price variance \(S_{i,t} = HP_{i,t}^{-}H'\) remains positive when the state sum is uncertain. This matrix form explains filtering mechanics; it is not an additional estimated equation in the paper.</p>
+<p><strong>Estimation in practice.</strong> The following sequence combines the paper’s stated data and model with the standard Kalman calculation; it does not claim to reproduce unpublished optimizer code.</p>
+<ol type="1">
+<li>For each stock-day, align the second-by-second log midpoint with signed HFT and non-HFT flow for the selected trade role. The paper uses NASDAQ executions for flow and the NBBO for its main price measure.</li>
+<li>Estimate the joint flow VAR with 10 one-second lags and retain its two residual series as surprise flows.</li>
+<li>For candidate parameters, build \(b_{i,t}\) from current raw and surprise flows, predict the hidden state, update it from the price innovation, and add that innovation’s Gaussian log-likelihood contribution.</li>
+<li>Numerically maximize the stock-day likelihood over admissible parameters. The published text reports Kalman-filter maximum likelihood and convergence, but does not fully specify initialization and optimizer details in Section 2.2.</li>
+<li>With fitted parameters, filter forward and, for a historical state decomposition, smooth backward using later prices. The paper describes the smoother’s role; this list does not assert a particular software implementation.</li>
+</ol>
+<p>The supplying-flow variant replaces \(D\) with \(S\) and uses signed HFT and non-HFT <strong>maker</strong> volume from the resting side of each trade. A passive HFT buy and an aggressive HFT buy have different market roles, although both are positive signed HFT flow. The total-HFT variant combines roles. The variants are estimated separately (<a href="https://faculty.haas.berkeley.edu/hender/HFT-PD.pdf" target="_blank" rel="noopener noreferrer">published article, Section 2.1, pp. 2278–2279, and Tables 2–4, pp. 2281–2284</a>).</p>
+<h2 id="interpretation-and-limits">Interpretation And Limits</h2>
+<p>A positive taker \(\kappa\) is a positive conditional loading of unexpected net buying on the <strong>modeled</strong> efficient-price increment. A negative taker \(\psi\) is a negative conditional loading of net buying on the transitory deviation, holding its lag and the other included flow fixed. The paper interprets the sign pattern as consistent with trading against a temporary pricing error. The published paper reports these sign patterns for HFT and non-HFT taker flow; passive HFT flow shows the opposite pattern and is described as adversely selected (<a href="https://faculty.haas.berkeley.edu/hender/HFT-PD.pdf" target="_blank" rel="noopener noreferrer">Tables 3–4 and discussion, pp. 2281–2284</a>). Loadings are reported in basis points per $10,000 of signed flow. They are model associations, not proof that an individual trade caused fundamental value to move.</p>
+<p>One quote observes only the <strong>sum</strong> \(m + s\). Distinct state dynamics, the flow terms, innovation variances, and the conditional zero-covariance restriction separate the two states. If \(\phi = 1\), the two-state observability matrix \(\begin{pmatrix}
+H \\
+{HF}
+\end{pmatrix} = \begin{pmatrix}
+1 &amp; 1 \\
+1 &amp; \phi
+\end{pmatrix}\) loses rank; separation is also weak when \(\phi\) is near \(1\). Omitted news, stale quotes, misclassified trade roles, and a wrong flow model can shift variation between the inferred components. The paper notes that the transitory term can include longer-lived information awaiting price incorporation and that the NASDAQ quote subsample reduces possible trade–quote timestamp discrepancies (<a href="https://faculty.haas.berkeley.edu/hender/HFT-PD.pdf" target="_blank" rel="noopener noreferrer">published article, Section 2.2 and discussion, pp. 2280–2282</a>).</p>
+</div></main></div>
+<dialog id="site-search" aria-label="Search pages and papers"><div class="search-head"><label for="site-search-input">Search pages and papers</label><button id="search-close">Close</button></div><input id="site-search-input" type="search" placeholder="Paper, author or page"><div id="site-search-results"></div></dialog>
+</body>
+</html>

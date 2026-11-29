@@ -1,0 +1,20 @@
+{
+  "name": "collab-note-editor",
+  "private": true,
+  "scripts": {
+    "build": "esbuild editor.js --bundle --minify --format=iife --global-name=CollabNotes --legal-comments=external --outfile=../note-editor.js"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-image": "3.35.1",
+    "@tiptap/extension-list": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/markdown": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
+    "dompurify": "3.5.0",
+    "marked": "18.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

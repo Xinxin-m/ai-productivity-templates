@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequential games · A method for thinking aloud</title>
+<script>
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('qr-theme');
+  } catch {}
+  if (!['light', 'dark'].includes(document.documentElement.dataset.theme)) {
+    document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark' : 'light';
+  }
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" rel="stylesheet"/>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root {
+  --bg: #fafaf8;
+  --ink: #242827;
+  --muted: #666d6b;
+  --line: #dce2df;
+  --accent: #087f78;
+  --soft: #f0f2f0;
+  --rail: 250px;
+  --bar: 60px;
+  --radius: 6px;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --serif: "Iowan Old Style", Georgia, serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #161616;
+  --ink: #e9eae7;
+  --muted: #afb4b1;
+  --line: #363938;
+  --accent: #52d6c3;
+  --soft: #222323;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--bar) + 28px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.7 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button { color: inherit; font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  background: var(--bg);
+}
+.icon-button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+}
+.icon-button:hover { background: var(--soft); }
+.icon-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.top-links { display: flex; margin-left: auto; gap: 24px; align-items: center; font-size: 14px; }
+.top-links a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top-links a:hover { text-decoration: underline; }
+.top-links a[aria-current="page"] { color: var(--ink); border-bottom: 2px solid var(--accent); }
+.skip-link { position: fixed; top: -70px; left: 20px; z-index: 50; background: var(--bg); padding: 10px; }
+.skip-link:focus { top: 8px; }
+
+#toc {
+  position: fixed;
+  inset: var(--bar) auto 0 0;
+  z-index: 15;
+  width: var(--rail);
+  padding: 24px 19px 36px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+.nav-label { margin: 0 0 16px; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+#toc a {
+  display: block;
+  padding: 9px 0 9px 12px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+#toc a:hover { color: var(--ink); }
+#toc a[aria-current="location"] { color: var(--accent); border-color: var(--accent); }
+#toc .toc-unit { margin: 5px 0; border: 0; }
+#toc .toc-unit > summary { padding: 9px 18px 9px 12px; min-height: 0; font-size: 13px; font-weight: 450; color: var(--ink); }
+#toc .toc-unit > summary::after { top: 7px; right: 0; font-size: 15px; color: var(--muted); }
+#toc .toc-unit.current > summary { color: var(--accent); }
+#toc .toc-unit[open] > summary { margin-bottom: 0; }
+#toc .toc-submenu { margin: 0 0 12px 24px; }
+#toc .toc-submenu a { padding: 6px 0 6px 10px; font-size: 12px; line-height: 1.45; }
+.scrim { display: none; }
+.menu-closed #toc { display: none; }
+.menu-closed main { margin-left: 0; }
+
+main { margin-left: var(--rail); padding: 0 54px 120px; }
+.wrap { max-width: 820px; margin: 0 auto; }
+.hero { padding: 46px 0 24px; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.035em; line-height: 1.14; }
+h1 { max-width: 720px; margin: 0 0 14px; font-size: 44px; }
+h2 { margin: 12px 0 23px; font-size: 34px; }
+h3 { margin: 42px 0 16px; font-size: 23px; font-weight: 550; line-height: 1.4; letter-spacing: -.02em; }
+p { margin: 0 0 19px; }
+strong { font-weight: 600; }
+.lede { max-width: 690px; margin-bottom: 0; color: var(--muted); font: 17px/1.65 var(--sans); }
+.unit { margin-top: 66px; padding-top: 30px; border-top: 1px solid var(--line); }
+.unit ul, .unit ol { margin: 16px 0 28px; padding-left: 25px; }
+.unit li { margin-bottom: 11px; padding-left: 3px; }
+.opening { margin-bottom: 24px; font-size: 18px; }
+.example, .drill { margin: 28px 0; }
+.drill + .drill { padding-top: 2px; border-top: 1px solid var(--line); }
+.page-footer {
+  margin-top: 100px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+details { margin: 22px 0; border-top: 1px solid var(--line); }
+summary {
+  position: relative;
+  min-height: 48px;
+  padding: 16px 32px 16px 0;
+  list-style: none;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.6;
+  cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; position: absolute; right: 5px; top: 14px; font-size: 21px; font-weight: 400; }
+details[open] > summary::after { content: "−"; }
+details[open] > summary { margin-bottom: 18px; }
+details > :last-child { margin-bottom: 26px; }
+.depth { font-size: 16px; }
+.depth > summary { color: var(--muted); font-weight: 450; }
+.depth[open] > summary { color: var(--ink); }
+
+.tablewrap { overflow: auto; max-width: 100%; margin: 24px 0; border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; line-height: 1.6; }
+th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--soft); }
+tbody tr:last-child td { border-bottom: 0; }
+
+.equation { margin: 20px 0; }
+.katex { font-size: 1em; }
+.katex-display { margin: 0; padding: 8px 0; overflow-x: auto; overflow-y: hidden; }
+.katex-display > .katex { min-width: max-content; }
+
+.term { border-bottom: 1px dotted transparent; cursor: help; }
+.term:hover, .term:focus { border-bottom-color: var(--accent); }
+#tooltip {
+  position: fixed;
+  z-index: 30;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .14);
+  font-size: 14px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+@media (max-width: 999px) {
+  #toc { display: none; width: min(290px, 82vw); }
+  .menu-open #toc { display: block; }
+  .menu-open .scrim {
+    display: block;
+    position: fixed;
+    inset: var(--bar) 0 0;
+    z-index: 14;
+    background: rgb(0 0 0 / .24);
+    border: 0;
+    width: 100%;
+  }
+  main { margin-left: 0; padding: 0 36px 90px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .topbar { padding: 0 10px; gap: 4px; }
+  .top-links { margin-left: 8px; gap: 10px; flex: 1; font-size: 13px; }
+  .top-links .icon-button { margin-left: auto; }
+  main { padding: 0 22px 72px; }
+  .hero { padding-top: 32px; }
+  h1 { font-size: 35px; }
+  h2 { font-size: 29px; }
+  h3 { margin-top: 36px; font-size: 21px; }
+  .opening { font-size: 17px; }
+  .unit { margin-top: 48px; padding-top: 28px; }
+  th, td { padding: 9px 10px; }
+  .katex-display > .katex { font-size: .95em; }
+}
+@media print {
+  .topbar, #toc, .scrim, .skip-link, #tooltip { display: none !important; }
+  main { margin: 0; padding: 0; }
+  .hero { padding-top: 0; }
+  .unit { margin-top: 50px; }
+  body { font-size: 11pt; background: white; color: black; }
+  a { color: inherit; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to reading</a>
+<header class="topbar">
+  <button aria-controls="toc" aria-label="Toggle contents" class="icon-button" id="menu" title="Toggle contents" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+  <div class="top-links">
+    <a href="#main" aria-current="page">Interview practice</a>
+    <button aria-label="Change theme" class="icon-button" id="theme" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"></path></svg></button>
+  </div>
+</header>
+<nav id="toc" aria-label="Contents">
+  <p class="nav-label">Contents</p>
+  <a href="#sg-start-heading">Read a complete problem, then derive its decision rule</a>
+  <a href="#sg-model-heading">State the decision problem, then work backward</a>
+  <details class="toc-unit" open>
+    <summary>Worked examples</summary>
+    <div class="toc-submenu">
+      <a href="#sg-example-dice-heading">1. Turn a reroll into a continuation value</a> <a href="#sg-example-cards-heading">2. Track the remaining deck</a> <a href="#sg-example-update-heading">3. Update after an informed action</a> <a href="#sg-example-kelly-heading">4. Choose the bankroll objective before the stake</a> <a href="#sg-example-auction-heading">5. Condition on the event that you trade</a> <a href="#sg-example-duel-heading">6. Optimize the chance of winning</a> <a href="#sg-example-bluff-heading">7. Derive both mixing probabilities</a> <a href="#sg-example-invariant-heading">8. Prove the response always exists</a>
+    </div>
+  </details>
+  <a href="#sg-stuck-heading">Explain partial progress precisely</a>
+  <details class="toc-unit">
+    <summary>Practice complete decision arguments</summary>
+    <div class="toc-submenu">
+      <a href="#sg-drills-heading">Practice complete decision arguments</a>
+      <a href="#sg-drill-1-heading">Drill 1</a> <a href="#sg-drill-2-heading">Drill 2</a> <a href="#sg-drill-3-heading">Drill 3</a> <a href="#sg-drill-6-heading">Drill 4</a> <a href="#sg-drill-7-heading">Drill 5</a> <a href="#sg-drill-8-heading">Drill 6</a>
+    </div>
+  </details>
+  Original question bank
+</nav>
+<button type="button" class="scrim" id="scrim" aria-label="Close contents" tabindex="-1"></button>
+<main id="main" tabindex="-1"><div class="wrap"><div class="hero"><h1>A method for sequential games</h1><p class="lede">Build the decision rule, explain the reasoning, and make useful progress when a solution takes time.</p></div><section class="unit" id="sg-start"><h2 id="sg-start-heading">Read a complete problem, then derive its decision rule</h2>
+<p>The eight worked examples below are self-contained. Each states the rules, what the players know, the available choices, and the objective before introducing notation. Open the solution to follow the calculation and the proof that the proposed strategy is optimal. Each retained variation and practice question includes its own rules and answer.</p>
+<p>For any new game, follow this sequence:</p>
+<ol><li><strong>Fix the rules and objective.</strong> Specify who moves when, what each player sees, costs, tie rules, and whether success means expected profit, growth, or winning probability.</li><li><strong>Define the state.</strong> Retain the information that changes future rewards, legal actions, or conditional probabilities.</li><li><strong>Evaluate the final decision.</strong> State the terminal payoff, then compare earlier actions using their continuation values.</li><li><strong>Verify the <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span>.</strong> Check every available action, equality cases, and boundaries. In a strategic game, check both players’ best responses.</li><li><strong>Explain the conclusion.</strong> State the action rule, its value, and the assumptions under which the derivation holds.</li></ol>
+<p>Read the method section first, then work through the examples in order. The original 40-question bank supplies further practice after this guide; no question-bank knowledge is assumed here.</p></section>
+<section class="unit" id="sg-model">
+<h2 id="sg-model-heading">State the decision problem, then work backward</h2>
+<p class="opening">A state contains everything currently known that changes the legal actions, future probabilities, or rewards. Two histories can share a state only if every available action gives the same conditional distribution of rewards and successor states. For independent replacement rolls, the current face and remaining rolls suffice. For sampling without replacement, retain the remaining counts. With hidden information, retain the <span aria-label="posterior: Your probability distribution after observing evidence. It combines the prior distribution with the likelihood of the observation." class="term" data-definition="Your probability distribution after observing evidence. It combines the prior distribution with the likelihood of the observation." tabindex="0">posterior</span> beliefs needed to predict future observations and payoffs.</p>
+<div aria-label="Scrollable table" class="tablewrap" role="region" tabindex="0"><table>
+<thead><tr><th>Element</th><th>What must be specified</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>State and time</td><td>What is known now, and how many decisions remain?</td><td>Current face \(x\) and \(k\) remaining replacements.</td></tr>
+<tr><td>Actions and timing</td><td>Which choices are legal, what does each consume, and can an earlier choice be recovered?</td><td>Discard \(x\) permanently and pay a fee before seeing a replacement.</td></tr>
+<tr><td>Information</td><td>What does each player see before committing?</td><td>Each player sees only their own initial draw in a simultaneous duel.</td></tr>
+<tr><td>Objective</td><td>Which random payoff is being maximized?</td><td>Expected final dollars, expected log wealth, or the probability of beating a rival.</td></tr>
+</tbody>
+</table></div>
+<p>For a finite problem, let \(V_{n}(s)\) be the greatest expected reward available from state \(s\) with \(n\) decisions left. An action \(a\) belongs to the legal set \(A(s)\), earns an immediate reward \(r(s,a,S')\), and produces the random successor state \(S'\). Let \(h(s)\) be the terminal reward when no decisions remain. With all expectations conditional on the current state and chosen action, the recursion is</p>
+<div class="equation">\[
+\begin{gathered}
+V_0(s)=h(s),\\
+V_n(s)=\max_{a\in A(s)} E\bigl[r(s,a,S')+V_{n-1}(S')\mid s,a\bigr].
+\end{gathered}
+\]</div>
+<p>Assume rewards have finite expectations and each maximum is attained; otherwise use a <span aria-label="supremum: The least upper bound of a set of attainable values. An optimum may be approached arbitrarily closely even when no action attains it." class="term" data-definition="The least upper bound of a set of attainable values. An optimum may be approached arbitrarily closely even when no action attains it." tabindex="0">supremum</span> and discuss approximation. Banked rewards are excluded from \(V\) and counted exactly once in \(r\). If stopping pays \(g(s)\), its action value is \(g(s)\) with no further reward. Equivalently, stopping can enter an <span aria-label="absorbing state: A state that cannot be left once entered. A stopped game can be represented by an absorbing state with zero future reward." class="term" data-definition="A state that cannot be left once entered. A stopped game can be represented by an absorbing state with zero future reward." tabindex="0">absorbing state</span> with zero continuation reward. If the objective is terminal <span aria-label="utility: A numerical representation of preferences over outcomes. The objective may be expected money, log wealth, probability of winning, or another specified quantity." class="term" data-definition="A numerical representation of preferences over outcomes. The objective may be expected money, log wealth, probability of winning, or another specified quantity." tabindex="0">utility</span>, such as log wealth, record intermediate cash changes in the wealth state and put the <span aria-label="utility: A numerical representation of preferences over outcomes. The objective may be expected money, log wealth, probability of winning, or another specified quantity." class="term" data-definition="A numerical representation of preferences over outcomes. The objective may be expected money, log wealth, probability of winning, or another specified quantity." tabindex="0">utility</span> in \(h\); adding intermediate dollars to terminal <span aria-label="utility: A numerical representation of preferences over outcomes. The objective may be expected money, log wealth, probability of winning, or another specified quantity." class="term" data-definition="A numerical representation of preferences over outcomes. The objective may be expected money, log wealth, probability of winning, or another specified quantity." tabindex="0">utility</span> would change the objective.</p>
+<p><strong>Why the recursion proves optimality.</strong> At \(n=0\) the stated terminal reward is unavoidable. Suppose the values for \(n-1\) decisions are correct. Any <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> chooses a first action and then, after observing \(S'\), earns at most \(V_{n-1}(S')\) in expectation. Its value is therefore at most the displayed maximum. Choosing a maximizing first action and a maximizing continuation in every successor state attains that bound. Induction proves both the value and the <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> for every <span aria-label="finite horizon: A game with a fixed last decision or maximum number of steps. This supplies the terminal condition for backward induction." class="term" data-definition="A game with a fixed last decision or maximum number of steps. This supplies the terminal condition for backward induction." tabindex="0">finite horizon</span>. A small state table is an exact implementation of this proof.</p>
+<p><strong>When a <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span> follows.</strong> After observing \(x\), let \(K(x)\) be the value of keeping and \(C(x)\) the value of continuing, conditional on all other state variables. Keep precisely when \(K(x)-C(x)\ge 0\). If \(K\) is increasing and \(C\) is constant in \(x\), the keep region is an upper interval. More generally, prove that their difference crosses from negative to nonnegative at most once. Costs, a changing horizon, and information in \(x\) can change \(C\); a <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span> from a different state needs a new comparison.</p>
+<details class="depth"><summary>Chance, opponents, and infinite horizons</summary>
+<p>A chance node averages over its conditional outcomes. Your decision maximizes your expected payoff. At a fully observed opponent decision in a sequential <span aria-label="zero-sum: One player’s gain is the other player’s loss. Opposing payoffs permit minimax analysis." class="term" data-definition="One player’s gain is the other player’s loss. Opposing payoffs permit minimax analysis." tabindex="0">zero-sum</span> game, the opponent minimizes your continuation payoff. At a simultaneous <span aria-label="zero-sum: One player’s gain is the other player’s loss. Opposing payoffs permit minimax analysis." class="term" data-definition="One player’s gain is the other player’s loss. Opposing payoffs permit minimax analysis." tabindex="0">zero-sum</span> node, solve the payoff matrix over mixed strategies; a written ordering of the actions does not reveal either hidden action. In a general-sum game, specify each player's payoff and check each player's <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span>. An <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span> requires that every player's strategy is a <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span> to the others under the stated information.</p>
+<p>An unlimited-horizon <span aria-label="Bellman equation: A recursion expressing the value of a state as the best immediate reward plus expected future value. It requires a state that retains all information relevant to future rewards." class="term" data-definition="A recursion expressing the value of a state as the best immediate reward plus expected future value. It requires a state that retains all information relevant to future rewards." tabindex="0">Bellman equation</span> also needs a verification argument. Establish that the proposed <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> has a well-defined expected payoff and that its stopping or limiting behavior justifies the equation. For example, a <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> that waits for a specified die face stops <span aria-label="almost surely: With probability 1 under the stated random model. Exceptional outcomes may exist but have probability 0." class="term" data-definition="With probability 1 under the stated random model. Exceptional outcomes may exist but have probability 0." tabindex="0">almost surely</span> and has finite expected waiting time. Writing a fixed-point equation alone does not prove that a candidate is the attainable optimal value. The finite-horizon principle and its extensions are developed in <a href="https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/">Bertsekas's MIT dynamic programming course</a>.</p>
+</details>
+</section>
+<section class="unit" id="sg-example-dice">
+<h2 id="sg-example-dice-heading">1. Turn a reroll into a continuation value</h2><div class="example">
+<p><strong>Problem.</strong> Roll a fair 6-sided die with faces 1 through 6. After observing the face, either accept it as your dollar payout and end the game, or discard it permanently and roll independently again. There are no fees. With 1 optional reroll, the second roll must be accepted. Find the strategy maximizing expected payout and the value before the first roll. Solve again with 2 optional rerolls, and describe the rule for any finite number \(k\).</p>
+<details><summary>Solution: compare the face with the entire remaining game</summary>
+<p>Let \(v_{k}\) be the maximum expected payout before a free roll when \(k\) further rerolls are available. With no rerolls, \(v_{0} = (1+2+3+4+5+6)/6 = \frac{7}{2}\). After observing \(x\) with \(k \ge  1\) rerolls available, accepting pays \(x\). Rejecting leaves a fresh roll with \(k-1\) further rerolls, worth \(v_{k-1}\). Therefore:</p>
+<div class="equation">\[
+v_k=\frac{1}{6}\sum_{x=1}^6 \max\{x,v_{k-1}\}.
+\]</div>
+<p>Accept when \(x &gt; v_{k-1}\), reroll when \(x &lt; v_{k-1}\), and choose either at equality. <span aria-label="Backward induction: Start at the last decision, solve it, and substitute that value into the previous decision. Repeat until the initial state." class="term" data-definition="Start at the last decision, solve it, and substitute that value into the previous decision. Repeat until the initial state." tabindex="0">Backward induction</span> proves optimality: the last roll is forced; at every preceding decision the formula compares both legal actions using an already optimal continuation.</p>
+<div class="equation">\[
+\begin{aligned}
+v_1&amp;=\frac{3(\frac{7}{2})+4+5+6}{6}=\frac{17}{4}=4.25.\\
+v_2&amp;=\frac{4(\frac{17}{4})+5+6}{6}=\frac{14}{3}\approx4.6667.
+\end{aligned}
+\]</div>
+<p>With 1 reroll, accept 4, 5, or 6. With 2 rerolls, first accept only 5 or 6; if you reroll, accept 4 or higher on the next roll; accept the final roll regardless. Values increase with \(k\) because an extra option can be ignored. They are bounded above by 6. They approach 6: the feasible strategy that waits for a 6 through \(k+1\) rolls, accepting the last face if needed, pays at least \(6-5(\frac{5}{6})^{k+1}\) in expectation. Unlimited free rerolls attain 6 by waiting for a 6, which arrives <span aria-label="almost surely: With probability 1 under the stated random model. Exceptional outcomes may exist but have probability 0." class="term" data-definition="With probability 1 under the stated random model. Exceptional outcomes may exist but have probability 0." tabindex="0">almost surely</span>.</p>
+</details>
+<p><strong>Cost twist.</strong> A fair 6-sided die with faces 1 through 6 is rolled repeatedly and independently. After each observed roll you may stop for a dollar payout equal to that face, or discard it permanently and reroll. There is no limit on rerolls. The first roll is free; every reroll costs $1. Fees are deducted from the final payout and impose no bankroll limit. Maximize expected net payout over policies that eventually stop. What is the value and <span aria-label="optimal stopping: Choose when to stop observing and collect a payoff. Compare the payoff from stopping now with the expected value of continuing." class="term" data-definition="Choose when to stop observing and collect a payoff. Compare the payoff from stopping now with the expected value of continuing." tabindex="0">optimal stopping</span> rule?</p>
+<details><summary>Solution: verify the infinite-horizon rule</summary>
+<p>Let \(V\) be the value before the free first roll. Rerolling from face \(x\) costs 1 and restarts the same problem, suggesting \(V=E[\max\{X,V-1\}]\), where \(X\) is a fresh uniform face. \(V = 4\) satisfies this equation:</p>
+<div class="equation">\[
+E[\max\{X,3\}]=\frac{3+3+3+4+5+6}{6}=4.
+\]</div>
+<p>Accept 4, 5, or 6; reject 1 or 2; either action is optimal at 3. To prove this beyond a fixed-point calculation, define \(H(x)=\max\{x,3\}\). Accepting pays \(x \le  H(x)\), and continuing has <span aria-label="expected value: The probability-weighted average payoff: E[X] = sum over outcomes x of x times P(X=x)." class="term" data-definition="The probability-weighted average payoff: \(E[X]\) = sum over outcomes \(x\) of \(x\) times \(P(X=x)\)." tabindex="0">expected value</span> \(-1+E[H(X)] = 3 \le  H(x)\). Thus \(H(\text{current face})\) minus fees already paid is a <span aria-label="supermartingale: A process whose conditional expected next value is at most its current value. It can provide an upper bound on the payoff of any admissible stopping strategy." class="term" data-definition="A process whose conditional expected next value is at most its current value. It can provide an upper bound on the payoff of any admissible stopping strategy." tabindex="0">supermartingale</span>: its conditional <span aria-label="expected value: The probability-weighted average payoff: E[X] = sum over outcomes x of x times P(X=x)." class="term" data-definition="The probability-weighted average payoff: \(E[X]\) = sum over outcomes \(x\) of \(x\) times \(P(X=x)\)." tabindex="0">expected value</span> cannot increase after a reroll.</p>
+<p>For a <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> stopping at roll \(T\), its net payoff is \(X_{T}-(T-1)\). If \(E[T]\) is finite, apply the preceding inequality up to \(T\) or \(n\), whichever comes first, and let \(n\) increase. \(H\) is bounded between 3 and 6, and the stopped fee count is bounded by the integrable \(T-1\), so taking limits gives \(E[X_{T}-(T-1)] \le  E[H(X_{1})] = 4\). If \(E[T]\) is infinite, the bounded final face and infinite expected fees give expected payoff \(-\infty\). A <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> that never stops with positive probability is assigned payoff \(-\infty\) on those paths.</p>
+<p>The rule accepting 4 or higher stops with probability \(\frac{1}{2}\) on each roll. Its expected accepted face is 5 and expected number of paid rerolls is \((1-\frac{1}{2})/(\frac{1}{2}) = 1\), so its value is 4 and it attains the upper bound. Accepting 3 or higher also attains 4: the final face averages 4.5 and paid rerolls average \(\frac{1}{2}\). Any history-dependent choice at the tied face 3 also attains 4 when the strict decisions follow this rule; acceptance probability is always at least \(\frac{1}{2}\), and every chosen action preserves the verification equality.</p>
+</details>
+</div></section>
+<section class="unit" id="sg-example-cards">
+<h2 id="sg-example-cards-heading">2. Track the remaining deck</h2><div class="example">
+<p><strong>Problem.</strong> A uniformly shuffled deck contains exactly 2 red and 2 black cards. Draw without replacement, observing each color. Every red adds $1 to your cumulative profit and every black subtracts $1. Before the first draw and after each subsequent draw, you may stop and keep that cumulative profit, including a loss. If you exhaust the deck, the game ends. There are no fees or borrowing constraints. Find the maximum expected profit and an optimal action at every possible remaining deck.</p>
+<details><summary>Solution: a complete value and <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> table</summary>
+<p>Let \(r\) and \(b\) be the remaining counts of red and black cards. Conditional on the observed history, the next card is red with probability \(r/(r+b)\). Let \(F(r,b)\) be the maximum expected <em>additional</em> profit from this state; earlier gains are already earned. Thus stopping has additional payoff 0. Define \(C(r,b)\) as the expected additional profit from drawing now and acting optimally afterward:</p>
+<div class="equation">\[
+\begin{gathered}
+C(r,b)=\frac{r(1+F(r-1,b))+b(-1+F(r,b-1))}{r+b},\\
+F(r,b)=\max\{0,C(r,b)\}\quad\text{for }r+b&gt;0.
+\end{gathered}
+\]</div>
+<p>A term with a zero card count is omitted. The terminal boundary is \(F(0,0)=0\). If only reds remain, drawing them all yields \(F(r,0)=r\); if only blacks remain, stop and obtain \(F(0,b)=0\). Since each draw reduces \(r+b\), induction on that count proves the <span aria-label="recurrence: An equation relating values in one state to values in smaller or later states. Supply a terminal value before using it." class="term" data-definition="An equation relating values in one state to values in smaller or later states. Supply a terminal value before using it." tabindex="0">recurrence</span> and its maximizing actions are optimal, including against randomized or history-dependent policies.</p>
+<div aria-label="Scrollable table" class="tablewrap" role="region" tabindex="0"><table>
+<thead><tr><th>Reds \(r\)</th><th>Blacks \(b\)</th><th>Draw value \(C(r,b)\)</th><th>Optimal value \(F(r,b)\)</th><th>Optimal action</th></tr></thead>
+<tbody>
+<tr><td>\(0\)</td><td>\(0\)</td><td>Unavailable</td><td>\(0\)</td><td>Game ends</td></tr>
+<tr><td>\(0\)</td><td>\(1\)</td><td>\(-1\)</td><td>\(0\)</td><td>Stop</td></tr>
+<tr><td>\(0\)</td><td>\(2\)</td><td>\(-1\)</td><td>\(0\)</td><td>Stop</td></tr>
+<tr><td>\(1\)</td><td>\(0\)</td><td>\(1\)</td><td>\(1\)</td><td>Draw</td></tr>
+<tr><td>\(1\)</td><td>\(1\)</td><td>\(\frac{1}{2}\)</td><td>\(\frac{1}{2}\)</td><td>Draw</td></tr>
+<tr><td>\(1\)</td><td>\(2\)</td><td>\(0\)</td><td>\(0\)</td><td>Either</td></tr>
+<tr><td>\(2\)</td><td>\(0\)</td><td>\(2\)</td><td>\(2\)</td><td>Draw</td></tr>
+<tr><td>\(2\)</td><td>\(1\)</td><td>\(\frac{4}{3}\)</td><td>\(\frac{4}{3}\)</td><td>Draw</td></tr>
+<tr><td>\(2\)</td><td>\(2\)</td><td>\(\frac{2}{3}\)</td><td>\(\frac{2}{3}\)</td><td>Draw</td></tr>
+</tbody>
+</table></div>
+<p>The interior entries follow directly:</p>
+<div class="equation">\[
+\begin{aligned}
+F(1,1)&amp;=\frac{1+0+(-1+1)}{2}=\frac12,\\
+F(1,2)&amp;=\max\Bigl\{0,\frac{1+0+2(-1+\frac12)}{3}\Bigr\}=0,\\
+F(2,1)&amp;=\frac{2(1+\frac12)+(-1+2)}{3}=\frac43,\\
+F(2,2)&amp;=\frac{2(1+0)+2(-1+\frac43)}{4}=\frac23.
+\end{aligned}
+\]</div>
+<p>One optimal <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> draws first, stops after an initial red, and continues after an initial black according to the table. Stopping after that red is a tie: the remaining state \((1,2)\) also allows a zero-value continuation. Current cumulative profit is \(b-r\) because the starting deck was balanced; total expected final profit from a state is \(b-r+F(r,b)\). The initial value is therefore \(\$\frac{2}{3}\). The next card has zero expected gain at \((1,1)\), yet drawing has value \(\frac{1}{2}\) because later stopping choices retain value.</p>
+</details>
+</div></section>
+<section class="unit" id="sg-example-update">
+<h2 id="sg-example-update-heading">3. Update after an informed action</h2><div class="example">
+<p><strong>Problem.</strong> Independently roll 3 fair 6-sided dice \(D_{1}\), \(D_{2}\), and \(D_{3}\), all hidden from you. A contract settles at \(S = D_{1}+D_{2}+D_{3}\) dollars. Before seeing an order, you quote a bid \(10.5-h\) and offer \(10.5+h\) for 1 contract, where \(h \ge  0\). A trader's type is independent of the dice: with probability \(\frac{1}{2}\) the trader is informed and observes \(D_{1}\); otherwise the trader is noise. An informed trader buys if \(E[S \mid  D_{1}]\) exceeds your offer, sells if it is below your bid, and abstains otherwise, including equality. A noise trader buys or sells with probability \(\frac{1}{2}\) each, independently of all dice. There is at most 1 trade. You must execute the trader's choice at your quote. Your profit is \(\text{offer}-S\) after a buy, \(S-\text{bid}\) after a sell, and 0 after abstention. For \(h=2\), compute expected profit per quote and the conditional fair value after a buy. Find the break-even \(h\) under these same rules.</p>
+<details><summary>Solution: condition on the order-generating rule</summary>
+<p>The <span aria-label="prior: The probability distribution before the new observation." class="term" data-definition="The probability distribution before the new observation." tabindex="0">prior</span> mean is \(E[S]=3(3.5)=10.5\). Given \(D_{1}=d\), the other dice remain independent with sum mean 7, so \(E[S \mid  D_{1}=d]=d+7\). At \(h=2\) the quotes are 8.5 and 12.5. The informed trader therefore buys only at \(d=6\), sells only at \(d=1\), and abstains at \(d=2,3,4,5\). Each prescribed trade maximizes the trader's conditional expected profit because abstention pays 0 and the selected side has positive conditional profit.</p>
+<p>Let \(B\) denote a buy and \(I\) denote an informed trader. Bayes' rule gives the type <span aria-label="posterior: Your probability distribution after observing evidence. It combines the prior distribution with the likelihood of the observation." class="term" data-definition="Your probability distribution after observing evidence. It combines the prior distribution with the likelihood of the observation." tabindex="0">posterior</span> from the joint event probabilities:</p>
+<div class="equation">\[
+\begin{aligned}
+P(I\cap B)&amp;=\Bigl(\frac12\Bigr)\Bigl(\frac16\Bigr)=\frac1{12},\\
+P(\text{noise}\cap B)&amp;=\Bigl(\frac12\Bigr)\Bigl(\frac12\Bigr)=\frac14,\\
+P(B)&amp;=\frac13,\\
+P(I\mid B)&amp;=\frac{\frac1{12}}{\frac13}=\frac14.
+\end{aligned}
+\]</div>
+<p>An informed buy fixes \(D_{1}=6\), so its settlement mean is 13. A noise buy leaves the <span aria-label="prior: The probability distribution before the new observation." class="term" data-definition="The probability distribution before the new observation." tabindex="0">prior</span> mean 10.5 unchanged. Hence:</p>
+<div class="equation">\[
+E[S\mid B]=\Bigl(\frac14\Bigr)13+\Bigl(\frac34\Bigr)10.5=\frac{89}{8}=11.125.
+\]</div>
+<p>A buy earns \(12.5-11.125=\frac{11}{8}\) in <span aria-label="conditional expectation: An average computed after restricting to the information you currently have. New information can change both probabilities and the best action." class="term" data-definition="An average computed after restricting to the information you currently have. New information can change both probabilities and the best action." tabindex="0">conditional expectation</span>. For total profit per quote, a noise trader trades with certainty and generates expected spread revenue 2, contributing \((\frac{1}{2})2=1\). An informed trader trades on 2 of the 6 signal faces, and each selected trade costs you \(\frac{1}{2}\) in <span aria-label="conditional expectation: An average computed after restricting to the information you currently have. New information can change both probabilities and the best action." class="term" data-definition="An average computed after restricting to the information you currently have. New information can change both probabilities and the best action." tabindex="0">conditional expectation</span>. The informed contribution is \(-(\frac{1}{2})(\frac{2}{6})(\frac{1}{2})=-\frac{1}{12}\). Thus:</p>
+<div class="equation">\[
+E[\text{profit per quote}]=1-\frac1{12}=\frac{11}{12}.
+\]</div>
+<p>As a check, a sell has settlement mean \(\frac{79}{8}=9.875\) and conditional profit \(9.875-8.5=\frac{11}{8}\). Buys and sells each occur with probability \(\frac{1}{3}\), so \((\frac{2}{3})(\frac{11}{8})=\frac{11}{12}\); the remaining quotes produce abstention and 0 profit.</p>
+<p>For arbitrary \(h\), the informed trader's conditional deviation from the <span aria-label="prior: The probability distribution before the new observation." class="term" data-definition="The probability distribution before the new observation." tabindex="0">prior</span> mean has magnitude \(a \in  {\frac{1}{2},\frac{3}{2},\frac{5}{2}}\), each with probability \(\frac{1}{3}\) conditional on informed type. Trading occurs only when \(a &gt; h\) and costs you \(a-h\). With \((z)_+=\max\{z,0\}\), expected profit is:</p>
+<div class="equation">\[
+\begin{aligned}
+\Pi(h)&amp;=\frac{h}{2}-\frac16\Bigl[\Bigl(\frac12-h\Bigr)_{\!+}+\Bigl(\frac32-h\Bigr)_{\!+}\\
+&amp;\qquad\qquad+\Bigl(\frac52-h\Bigr)_{\!+}\Bigr].
+\end{aligned}
+\]</div>
+<p>For \(\frac{1}{2} \le  h \le  \frac{3}{2}\), this becomes \(\Pi (h)=h/2-(4-2h)/6=(5h-4)/6\), giving \(h=\frac{4}{5}=0.8\). This root lies in its stated interval. \(\Pi \) is continuous and strictly increasing on \(h \ge  0\): the noise term increases strictly, and every subtracted positive-part term decreases or stays fixed. Since \(\Pi (0)=-\frac{3}{4}\), the root is unique; narrower quotes lose money and wider quotes earn money under the assumed constant noise participation. At \(h\) equal to a signal magnitude, informed traders abstain by the stated rule, and that face contributes 0 to \(\Pi \) either way.</p>
+</details>
+</div></section>
+<section class="unit" id="sg-example-kelly">
+<h2 id="sg-example-kelly-heading">4. Choose the bankroll objective before the stake</h2><div class="example">
+<p><strong>Problem.</strong> Start with wealth \(W_{0} &gt; 0\). Independent coin flips have known heads probability \(p=0.6\) and tails probability \(q=0.4\). Before each flip you may stake a fraction \(f\) of current wealth on heads at even money: heads returns the stake plus an equal profit, and tails loses the stake. Borrowing and betting on tails are forbidden, so \(0 \le  f \le  1\); choosing 0 is allowed. There are no fees. Find the constant fraction maximizing long-run exponential wealth growth, defined as the almost-sure limit of \(n^{-1} \ln(W_{n}/W_{0})\). Explain how the answer changes if the objective is expected terminal wealth after a fixed positive number \(N\) of flips.</p>
+<details><summary>Solution: log growth is strictly concave</summary>
+<p>For \(0 \le  f &lt; 1\), wealth multiplies by \(1+f\) after heads and by \(1-f\) after tails. If \(H_{n}\) is the number of heads in \(n\) flips, then:</p>
+<div class="equation">\[
+\begin{gathered}
+\frac{W_n}{W_0}=(1+f)^{H_n}(1-f)^{n-H_n},\\
+\frac1n\ln(W_n/W_0)\longrightarrow g(f)\\
+=0.6\ln(1+f)+0.4\ln(1-f).
+\end{gathered}
+\]</div>
+<p>The limit follows from \(H_{n}/n \to  0.6\) <span aria-label="almost surely: With probability 1 under the stated random model. Exceptional outcomes may exist but have probability 0." class="term" data-definition="With probability 1 under the stated random model. Exceptional outcomes may exist but have probability 0." tabindex="0">almost surely</span>, the <span aria-label="law of large numbers: For independent identically distributed observations with a finite mean, the sample average converges to that mean; the strong version gives convergence with probability 1." class="term" data-definition="For independent identically distributed observations with a finite mean, the sample average converges to that mean; the strong version gives convergence with probability 1." tabindex="0">law of large numbers</span> for independent flips. Thus the stated growth objective equals expected log return per flip. Its derivatives are:</p>
+<div class="equation">\[
+\begin{aligned}
+g'(f)&amp;=\frac{0.6}{1+f}-\frac{0.4}{1-f}=\frac{0.2-f}{1-f^2},\\
+g''(f)&amp;=-\frac{0.6}{(1+f)^2}-\frac{0.4}{(1-f)^2}&lt;0.
+\end{aligned}
+\]</div>
+<p>The unique stationary point is \(f=0.2\). The negative second derivative proves it is the unique maximum on \(0 \le  f &lt; 1\); equivalently \(g'\) is positive below 0.2 and negative above it. The boundary \(f=0\) gives growth 0. As \(f\) tends to 1, \(g(f)\) tends to \(-\infty\). At \(f=1\) itself, the first tail causes permanent ruin; a tail occurs eventually with probability 1, so the log-growth value is \(-\infty\). Therefore the optimal stake is 20% of current wealth each flip, with:</p>
+<div class="equation">\[
+\begin{aligned}
+g(0.2)&amp;=0.6\ln(1.2)+0.4\ln(0.8)\\
+&amp;\approx0.0201355\text{ per flip}.
+\end{aligned}
+\]</div>
+<p>The same fraction also maximizes expected log wealth at every <span aria-label="finite horizon: A game with a fixed last decision or maximum number of steps. This supplies the terminal condition for backward induction." class="term" data-definition="A game with a fixed last decision or maximum number of steps. This supplies the terminal condition for backward induction." tabindex="0">finite horizon</span>: conditional on all past outcomes, the expected next log increment from any chosen fraction is at most \(g(0.2)\). Adding those conditional inequalities over \(N\) flips gives \(E[\ln(W_{N}/W_{0})] \le  Ng(0.2)\), attained by choosing 0.2 every time.</p>
+<p>Expected terminal wealth gives a different comparison. With a constant fraction, independence yields \(E[W_{N}]=W_{0}(1+0.2f)^{N}\), which increases in \(f\). More generally, for a fraction \(f_{t}\) chosen from past information, \(E[W_{t+1} \mid  \text{past}]=W_{t}(1+0.2f_{t}) \le  1.2W_{t}\). Iterating bounds \(E[W_{N}]\) by \(W_{0}1.2^{N}\), attained by staking everything whenever wealth is positive. This strategy ends at \(2^{N}W_{0}\) only if every flip is heads, probability \(0.6^{N}\), and otherwise ends at 0. These outcomes produce the same expectation and show its ruin exposure directly.</p>
+</details>
+<p><strong>Odds twist.</strong> Start with positive wealth and bet a constant fraction \(f\in [0,1]\) of current wealth on each of an unlimited sequence of independent fair coin flips. Net odds are 2 to 1: a win returns the stake and earns twice its amount in profit; a loss forfeits the stake. There are no fees or borrowing, and a zero stake is allowed. Find the fraction maximizing the almost-sure long-run average logarithmic wealth growth per flip.</p>
+<details><summary>Solution: change the wealth multiplier before differentiating</summary>
+<p>Heads multiplies wealth by \(1+2f\), tails by \(1-f\). For \(0 \le  f &lt; 1\):</p>
+<div class="equation">\[
+\begin{aligned}
+g(f)&amp;=\frac12\ln(1+2f)+\frac12\ln(1-f),\\
+g'(f)&amp;=\frac{1}{1+2f}-\frac{1}{2(1-f)},\\
+g''(f)&amp;=-\frac{2}{(1+2f)^2}-\frac{1}{2(1-f)^2}&lt;0.
+\end{aligned}
+\]</div>
+<p>Setting \(g'=0\) gives \(2(1-f)=1+2f\), hence \(f=\frac{1}{4}\). <span aria-label="Strict concavity: A function lies strictly above every chord joining distinct domain points. For a twice differentiable function on an interval, a strictly negative second derivative implies strict concavity and at most one maximizer." class="term" data-definition="A function lies strictly above every chord joining distinct domain points. For a twice differentiable function on an interval, a strictly negative second derivative implies strict concavity and at most one maximizer." tabindex="0">Strict concavity</span> proves uniqueness; \(g(0)=0\) and \(f=1\) again causes eventual ruin. The optimal growth is \((\frac{1}{2})\ln(1.5)+(\frac{1}{2})\ln(0.75)=(\frac{1}{2})\ln(\frac{9}{8})\approx 0.0588915\) per flip.</p>
+</details>
+</div></section>
+<section class="unit" id="sg-example-auction">
+<h2 id="sg-example-auction-heading">5. Condition on the event that you trade</h2><div class="example">
+<p><strong>Question.</strong> An object's value \(V\) to its seller is drawn uniformly from \([0,100]\). The seller observes \(V\); you know only its distribution. The object is worth \(1.5V\) to you. You may make 1 nonnegative dollar offer \(B\), chosen before observing \(V\), or decline to bid. The seller accepts exactly when \(B\ge V\). Acceptance transfers the object to you and costs you \(B\); rejection and declining both give profit 0. There are no other costs or later decisions. You maximize expected dollar profit. What should you offer, and why does valuing the object more than the seller fail to guarantee a profitable bid?</p>
+<details><summary>Worked solution: condition on acceptance, then check every bid</summary>
+<p>For \(0&lt;B\le 100\), acceptance has probability \(B/100\). Conditional on acceptance, \(V\) is uniform on \([0,B]\), so its mean is \(B/2\). Your expected profit conditional on buying is therefore \(1.5(B/2)-B=-B/4\). Multiplying by the acceptance probability gives:</p>
+<div class="equation">\[
+\begin{gathered}
+E[\text{profit}\mid\text{offer }B]=\Bigl(\frac{B}{100}\Bigr)\Bigl(-\frac{B}{4}\Bigr)\\
+=-\frac{B^2}{400},\quad 0&lt;B\le 100.
+\end{gathered}
+\]</div>
+<p>For \(B&gt;100\), every seller accepts. Your expected profit is \(1.5E[V]-B=75-B&lt;0\). At \(B=100\), both formulas give \(-25\). At \(B=0\), acceptance occurs only at \(V=0\), a probability-0 event, so expected profit is 0. Declining also gives 0. Thus bidding 0 or declining is optimal; every positive bid strictly loses in expectation. Randomizing over bids cannot improve on 0 because its expected payoff is an average of these payoffs.</p>
+<p>For example, \(B=60\) buys with probability 0.6. Accepted objects have average seller value 30 and average buyer value 45, so each purchase loses 15 on average and the unconditional expected loss is 9. The potential gain \(0.5V\) from transferring a known object does not remove selection: low-value sellers accept the same offer as high-value sellers, and acceptance changes the value distribution relevant to your profit.</p>
+</details>
+<h3>Variant: a first-price private-value auction</h3>
+<p><strong>Question.</strong> You and 1 rival have independent private values \(v\) and \(w\), each uniform on \([0,1]\). Each sees only their own value and simultaneously submits a nonnegative sealed bid. The higher bidder receives the object and pays their own bid; the loser pays 0. Ties are settled by a fair coin. Each bidder maximizes <span aria-label="expected value: The probability-weighted average payoff: E[X] = sum over outcomes x of x times P(X=x)." class="term" data-definition="The probability-weighted average payoff: \(E[X]\) = sum over outcomes \(x\) of \(x\) times \(P(X=x)\)." tabindex="0">expected value</span> minus payment. Find a symmetric <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span> strategy, meaning the same bidding rule is a <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span> to itself for every own value \(v\in [0,1]\).</p>
+<details><summary>Worked solution: verify the conjecture over the full bid range</summary>
+<p>Suppose the rival bids \(w/2\). For \(0\le b\le \frac{1}{2}\), your bid wins with probability \(P(w&lt;2b)=2b\); ties have probability 0. Your expected surplus is:</p>
+<div class="equation">\[
+\begin{aligned}
+U(b;v)&amp;=2b(v-b),\\
+\frac{\partial U}{\partial b}&amp;=2v-4b,\qquad \frac{\partial^2 U}{\partial b^2}=-4.
+\end{aligned}
+\]</div>
+<p>The strictly concave quadratic has its maximum at \(b=v/2\), which is feasible for every \(v\in [0,1]\), including the endpoints. Its payoff is \(v^{2}/2\). A bid \(b&gt;\frac{1}{2}\) wins surely and earns \(v-b&lt;v-\frac{1}{2}\). Such a bid cannot improve on the proposed choice because:</p>
+<div class="equation">\[
+\frac{v^2}{2}-\Bigl(v-\frac12\Bigr)=\frac{(v-1)^2}{2}\ge0.
+\]</div>
+<p>Even at \(v=1\), where the displayed inequality is equality, bidding strictly above \(\frac{1}{2}\) costs strictly more and is worse. At \(v=0\), bidding 0 earns 0 and every positive bid loses in expectation. Thus \(b(v)=v/2\) is a <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span> to the same rule for all types and establishes a symmetric <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span>. Randomizing cannot beat a maximizing pure bid. The independence assumption matters: winning reveals a low rival value, while your own known value \(v\) stays fixed.</p>
+</details>
+</div></section>
+<section class="unit" id="sg-example-duel">
+<h2 id="sg-example-duel-heading">6. Optimize the chance of winning</h2><div class="example">
+<p><strong>Question.</strong> You and an opponent each privately receive a draw uniform on \([0,1]\). After seeing your own draw, you either keep it or discard it and take 1 new uniform draw, which you must keep. Redrawing is free. All initial and replacement draws are independent. Neither player observes the other's draws or keep/redraw decision before choosing. The higher final number wins; a tie is settled by a fair coin. Each player maximizes their probability of winning. Find a symmetric <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span> and prove that its rule is optimal for every first draw, even against deviations that use a different kind of rule.</p>
+<details><summary>Worked solution: compare each observed draw with a constant <span aria-label="continuation value: The expected payoff from continuing under the specified future strategy, conditional on what you know now." class="term" data-definition="The expected payoff from continuing under the specified future strategy, conditional on what you know now." tabindex="0">continuation value</span></summary>
+<p>Suppose the opponent redraws below <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span> \(t\in [0,1]\) and keeps above it. Their choice at exactly \(t\) has probability 0. Let \(F_{t}(x)\) be the probability that their final number is at most \(x\). For \(0\le x\le 1\), the final number is at most \(x\) either because their first draw was below \(t\) and their replacement is at most \(x\), or because they kept a first draw between \(t\) and \(x\). These disjoint cases give:</p>
+<div class="equation">\[
+F_t(x)=tx+\max(0,x-t).
+\]</div>
+<p>The final distribution is continuous, so keeping your observed \(x\) wins with probability \(F_{t}(x)\). A fresh independent uniform draw \(U\) wins with the constant probability \(R(t)=E[F_{t}(U)]\). Integrating its 2 contributions gives:</p>
+<div class="equation">\[
+R(t)=\int_0^1 F_t(u)\,du=\frac{t}{2}+\frac{(1-t)^2}{2}.
+\]</div>
+<p>For an interior symmetric <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span>, keeping and redrawing must tie at \(x=t\). Since \(F_{t}(t)=t^{2}\), the equation is:</p>
+<div class="equation">\[
+\begin{gathered}
+t^2=\frac{t}{2}+\frac{(1-t)^2}{2}\\
+\Rightarrow t^2+t-1=0\\
+\Rightarrow t=\frac{\sqrt5-1}{2}\approx0.618034.
+\end{gathered}
+\]</div>
+<p>The other root is negative and infeasible. The endpoint \(t=0\) would make the opponent always keep, giving a redraw value \(\frac{1}{2}\) and making small draws prefer redrawing. The endpoint \(t=1\) would make the opponent always redraw, again giving redraw value \(\frac{1}{2}\) and making large draws prefer keeping.</p>
+<p>At the proposed interior \(t\), \(F_{t}\) is strictly increasing, with slope \(t\) below \(t\) and \(t+1\) above it. Hence \(x&lt;t\) strictly favors redrawing, \(x&gt;t\) strictly favors keeping, and \(x=t\) permits either action or any mixture. This checks the best action at every observation. Any other <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span>, including a randomized or nonthreshold <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span>, averages these same conditional choices and cannot improve the payoff. Both players using this rule therefore form an <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span>. Identical independent final distributions and probability-0 ties give each a win probability of \(\frac{1}{2}\). Because this is a constant-sum win/lose game and the opponent is already best responding, this strategy also guarantees at least \(\frac{1}{2}\) against any permitted opposing strategy.</p>
+</details>
+<h3>Variant: player 2 sees player 1's final score</h3>
+<p><strong>Question.</strong> Each of 2 players receives an initial uniform draw on \([0,1]\) and may either keep it or discard it for 1 fresh uniform draw that must be kept. All initial and replacement draws are independent; replacement is free. Player 1 completes this decision first. Player 2 observes player 1's final score \(a\), then receives a first draw \(y\) and decides whether to keep or replace it. Player 1 sees no player-2 draws before deciding. Higher final score wins; award ties to player 2. Both maximize winning probability. Find optimal strategies at every decision and player 1's overall winning probability.</p>
+<details><summary>Worked solution: solve the informed player's decision first</summary>
+<p>Facing \(a\), player 2 wins surely by keeping \(y\ge a\). For \(y&lt;a\), keeping loses, while redrawing wins with probability \(1-a\). Thus an optimal <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> is to keep \(y\ge a\) and redraw \(y&lt;a\). When \(a=1\) and \(y&lt;1\), both actions lose <span aria-label="almost surely: With probability 1 under the stated random model. Exceptional outcomes may exist but have probability 0." class="term" data-definition="With probability 1 under the stated random model. Exceptional outcomes may exist but have probability 0." tabindex="0">almost surely</span>, so either is optimal; the stated redraw <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> remains valid. When \(a=0\), every \(y\) wins by keeping. These endpoint cases preserve optimality.</p>
+<p>Under that <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span>, player 1 wins exactly when player 2's first and replacement draws are both below \(a\). Their independence gives probability \(a^{2}\). Player 1 therefore compares keeping an observed \(x\), worth \(x^{2}\), with redrawing, worth \(E[U^2]=\int_0^1 u^2\,du=\frac13\). Player 1 redraws when \(x&lt;s=\frac{1}{\sqrt3}\), keeps when \(x&gt;s\), and may choose either at equality. The resulting win probability is:</p>
+<div class="equation">\[
+\begin{aligned}
+P(\text{player 1 wins})&amp;=\int_0^s\frac13\,dx+\int_s^1x^2\,dx\\
+&amp;=\frac{s}{3}+\frac{1-s^3}{3}\\
+&amp;=\frac13+\frac{2}{9\sqrt3}\approx0.461633.
+\end{aligned}
+\]</div>
+<p>Player 2's optimal continuation was used for every final \(a\), and player 1 chose the better continuation for every initial \(x\). This <span aria-label="backward induction: Start at the last decision, solve it, and substitute that value into the previous decision. Repeat until the initial state." class="term" data-definition="Start at the last decision, solve it, and substitute that value into the previous decision. Repeat until the initial state." tabindex="0">backward induction</span> proves optimality throughout the sequential game.</p>
+</details>
+</div></section>
+<section class="unit" id="sg-example-bluff">
+<h2 id="sg-example-bluff-heading">7. Derive both mixing probabilities</h2><div class="example">
+<p><strong>Question.</strong> Two players, the bettor and the defender, each ante $1 into a pot. The bettor privately receives \(A\) or \(Q\), each with probability \(\frac{1}{2}\). The defender always holds \(K\); both know these rules. Ranks satisfy \(A&gt;K&gt;Q\). The bettor observes their card and either checks or bets an additional $1. Checking immediately reveals the cards and awards the pot to the higher card. After a bet, the defender sees the bet but not the bettor's card and either folds or calls by adding $1. A fold awards the pot to the bettor; a call reveals the cards and awards the pot to the higher card. There are no raises or later decisions. Both maximize expected net dollar profit, counting every ante and bet paid. Find <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span> actions for both bettor types and the defender, the probability that a bet is a bluff, and each player's expected profit.</p>
+<details><summary>Worked solution: account for the pot, then verify every <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span></summary>
+<p>A check settles a $2 pot. The winner receives $2 after paying $1, for net \(+1\); the loser earns \(-1\). Bet/fold settles a $3 pot: the bettor receives $3 after paying $2, for net \(+1\), while the defender loses their $1 ante. Bet/call settles a $4 pot: the winner receives $4 after paying $2, for net \(+2\), while the loser earns \(-2\). The bettor's net payoffs are:</p>
+<div aria-label="Scrollable table" class="tablewrap" role="region" tabindex="0"><table>
+<thead><tr><th>Bettor's card</th><th>Check</th><th>Bet, defender folds</th><th>Bet, defender calls</th></tr></thead>
+<tbody><tr><td>\(A\)</td><td>\(+1\)</td><td>\(+1\)</td><td>\(+2\)</td></tr><tr><td>\(Q\)</td><td>\(-1\)</td><td>\(+1\)</td><td>\(-2\)</td></tr></tbody>
+</table></div>
+<p>Let \(c\) be the defender's probability of calling a bet. \(A\) earns \(1+c\) by betting and 1 by checking, so betting is always a <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span> and is strictly better whenever \(c&gt;0\). Let \(q\) be the probability of betting with \(Q\). \(Q\) earns \(1-3c\) by betting and \(-1\) by checking. For \(Q\) to use both actions, the defender must choose:</p>
+<div class="equation">\[
+1-3c=-1\quad\Rightarrow\quad c=\frac23.
+\]</div>
+<p>Now determine which bluff frequency makes this defender mixture optimal. Write \(\pi =P(Q \mid  \text{bet})\). Folding gives the defender net \(-1\). Calling gives \(+2\) against \(Q\) and \(-2\) against \(A\), hence expected net profit \(4\pi -2\). <span aria-label="Indifference: Two actions give the same expected payoff. In equilibrium, actions assigned positive probability must be equally good against the opponent’s strategy." class="term" data-definition="Two actions give the same expected payoff. In equilibrium, actions assigned positive probability must be equally good against the opponent’s strategy." tabindex="0">Indifference</span> requires:</p>
+<div class="equation">\[
+4\pi-2=-1\quad\Rightarrow\quad \pi=\frac14.
+\]</div>
+<p>If \(A\) always bets and \(Q\) bets with probability \(q\), Bayes' rule gives \(\pi =[(\frac{1}{2})q]/[(\frac{1}{2})+(\frac{1}{2})q]=q/(1+q)\). Setting this to \(\frac{1}{4}\) yields \(q=\frac{1}{3}\). Thus the <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span> is: always bet \(A\), bet \(Q\) with probability \(\frac{1}{3}\) and otherwise check, and call a bet with probability \(\frac{2}{3}\). A bluff occurs on \(\frac{1}{3}\) of \(Q\) hands and accounts for \(\frac{1}{4}\) of observed bets.</p>
+<p>All decision points satisfy best-response conditions. At \(c=\frac{2}{3}\), \(A\) strictly prefers betting because \(\frac{5}{3}&gt;1\); \(Q\) is indifferent because both actions earn \(-1\). At <span aria-label="posterior: Your probability distribution after observing evidence. It combines the prior distribution with the likelihood of the observation." class="term" data-definition="Your probability distribution after observing evidence. It combines the prior distribution with the likelihood of the observation." tabindex="0">posterior</span> \(\pi =\frac{1}{4}\), the defender is indifferent between calling and folding, so the stated mixture is optimal. These are the bettor's only types and the defender's only decision. Any unilateral deviation, including a different mixture, is an average of the actions already checked and cannot improve expected profit.</p>
+<p>The boundary comparisons also explain how the <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span> resists exploitation. \(Q\) prefers betting if \(c&lt;\frac{2}{3}\) and checking if \(c&gt;\frac{2}{3}\). The defender prefers calling if \(\pi &gt;\frac{1}{4}\) and folding if \(\pi &lt;\frac{1}{4}\); at equality any call frequency is a <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span>. \(A\) remains indifferent only at \(c=0\) and strictly prefers betting for \(c&gt;0\).</p>
+<p>Conditional on \(A\), the bettor earns \((\frac{1}{3})(1)+(\frac{2}{3})(2)=\frac{5}{3}\). Conditional on \(Q\), either chosen action earns \(-1\). The bettor's ex ante expected profit is \([(\frac{5}{3})-1]/2=\frac{1}{3}\), and the defender's is \(-\frac{1}{3}\) because the players' net payoffs sum to 0 in every outcome.</p>
+</details>
+</div></section>
+<section class="unit" id="sg-example-invariant">
+<h2 id="sg-example-invariant-heading">8. Prove the response always exists</h2><div class="example">
+<p><strong>Question.</strong> A running integer total starts at 0. Two players alternate turns. A legal move adds an integer \(k\in \{1,\ldots ,10\}\) without taking the total above a fixed positive integer target \(N\). The player who makes the total exactly \(N\) wins immediately. Both observe every move and seek to guarantee a win against any opposing play. For \(N=50\), should you choose to move first or second, and what is your complete strategy? How does the answer change for \(N=55\)? Prove which states lose for the player about to move.</p>
+<details><summary>Worked solution: classify every remaining distance by induction</summary>
+<p>Let \(d=N-s\) be the distance from the current total \(s\) to the target. A legal move subtracts any \(k\) from 1 through \(\min(10,d)\). A losing state means that the player about to move cannot win against optimal play. Treat \(d=0\) as a terminal loss for that player: the preceding player has already reached the target and won, so no further turn actually occurs.</p>
+<p>The losing distances are exactly the multiples of 11. Prove this by strong induction on \(d\). The terminal distance 0 is the base case. If \(d&gt;0\) is a multiple of 11, every legal \(k\in \{1,\ldots ,10\}\) leaves \(d-k\) with nonzero remainder modulo 11. By the induction hypothesis each successor wins for the next player, so \(d\) loses. If \(d\) has remainder \(r\in \{1,\ldots ,10\}\), subtract \(k=r\). This move is legal because \(r\le 10\) and \(r\le d\). It leaves a multiple of 11, which is losing by induction, or reaches 0 and wins immediately. Thus every nonmultiple wins.</p>
+<p>For \(N=50\), the initial distance is 50, with remainder 6 modulo 11. Choose first and add 6. You have left the opponent a losing distance 44. Whenever the opponent then adds \(k\), reply by adding \(11-k\). This is an integer between 1 and 10. To check the target constraint as well, suppose your preceding move left remaining distance \(11m\) for some \(m\ge 1\). After the opponent adds \(k\), the remaining distance is \(11m-k\ge 11-k\), so your reply cannot overshoot. Your reply leaves \(11(m-1)\); when \(m=1\) it reaches the target and ends the game.</p>
+<div class="equation">\[
+\text{Your totals for }N=50\text{:}\quad 6,17,28,39,50.
+\]</div>
+<p>The intermediate totals \(6,17,28,39\) are losing states for the opponent who moves next. Total 50 is terminal, where you have already won. The opponent cannot reach 50 from any earlier protected total in a single move because at least 11 remains.</p>
+<p>For \(N=55\), the starting total 0 already leaves distance 55, a multiple of 11. Choose second. After the first player's addition \(k\), add \(11-k\) and restore totals \(11,22,33,44,55\). The same legality argument applies from the initial total 0 onward. More generally, choose first and open with \(N\) modulo 11 if that remainder is positive; choose second if the remainder is 0. When \(N\le 10\), opening with \(N\) wins immediately. If turn order is imposed, this classification tells you whether a guaranteed win exists: a player facing a multiple-of-11 distance loses against optimal opposition.</p>
+</details>
+</div></section>
+<section class="unit" id="sg-stuck"><h2 id="sg-stuck-heading">Explain partial progress precisely</h2>
+<p>When the answer takes time, state what you have established and the exact calculation that remains. A valid <span aria-label="recurrence: An equation relating values in one state to values in smaller or later states. Supply a terminal value before using it." class="term" data-definition="An equation relating values in one state to values in smaller or later states. Supply a terminal value before using it." tabindex="0">recurrence</span>, a proved <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span> structure, or a feasible strategy with a justified bound gives the interviewer something concrete to assess.</p>
+<div aria-label="Scrollable table" class="tablewrap" role="region" tabindex="0"><table><thead><tr><th>Situation</th><th>What to say and do</th></tr></thead><tbody>
+<tr><td>The rules are ambiguous.</td><td>“Does rejecting the current payoff consume a round? I need that to define the next state.” Write the two possible transitions and ask which applies.</td></tr>
+<tr><td>The full game is large.</td><td>“I’ll solve the last decision, then the case with two decisions remaining. That will show which information the <span aria-label="recurrence: An equation relating values in one state to values in smaller or later states. Supply a terminal value before using it." class="term" data-definition="An equation relating values in one state to values in smaller or later states. Supply a terminal value before using it." tabindex="0">recurrence</span> needs.” Calculate both cases.</td></tr>
+<tr><td>You expect a <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span>.</td><td>“Keeping has an increasing payoff, and the value of redrawing is constant in the observed draw. Their comparison therefore gives a cutoff.” Verify those premises before claiming the <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span>.</td></tr>
+<tr><td>You have a numerical approximation.</td><td>“This is the value of the <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> I simulated. To establish optimality, I still need to compare the available actions in every reachable state.” Describe that comparison.</td></tr>
+<tr><td>Your first approach fails.</td><td>“I optimized the expected score, but the objective is the probability of beating the opponent. I’ll replace the payoff with the appropriate winning probability.” Retain the valid distribution calculations.</td></tr>
+<tr><td>The interviewer changes a rule.</td><td>“That changes this transition or payoff. I’ll recompute it and check which parts of the argument still hold.” Identify the affected equation.</td></tr>
+</tbody></table></div>
+<p>A complete spoken answer follows the same order as a written proof: assumptions, state, action values, comparison, <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span>, and verification. Give exact fractions or equations when available; label numerical estimates and unproved conjectures explicitly.</p></section>
+<section class="unit" id="sg-drills">
+<h2 id="sg-drills-heading">Practice complete decision arguments</h2>
+<p>For each problem, state the objective, compare every available action, and explain why the resulting <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> is optimal. The answers include the boundary cases needed to check the calculation.</p>
+<section class="drill" id="sg-drill-1"><h3 id="sg-drill-1-heading">Drill 1: Pay $1 to replace a d8 with a d12</h3><p><strong>Question.</strong> A fair 8-sided die shows an integer from 1 to 8. After seeing it, you may keep that number of dollars or pay $1 to discard it and roll an independent fair 12-sided die. You must accept the replacement face in dollars and have no further choices. Maximize expected net dollars. Should you keep an observed 6? What is the optimal value before rolling the d8?</p><details>
+<summary>Worked solution</summary>
+<p><strong>Answer.</strong> The d12 has mean \((1+12)/2=6.5\), so replacing has net value \(6.5-1=5.5\) regardless of the observed face. Keeping \(x\) pays \(x\). Keep 6, 7, and 8; replace 1 through 5. In particular, keep 6. Averaging the optimal action values over the initial d8 gives</p>
+<div class="equation">\[
+V=\frac{5(5.5)+6+7+8}{8}=\frac{97}{16}=6.0625.
+\]</div>
+<p>These are the only 2 legal actions at every face, so their pointwise comparison proves optimality. A higher replacement fee lowers its <span aria-label="continuation value: The expected payoff from continuing under the specified future strategy, conditional on what you know now." class="term" data-definition="The expected payoff from continuing under the specified future strategy, conditional on what you know now." tabindex="0">continuation value</span> and makes keeping more faces optimal.</p>
+</details></section>
+<section class="drill" id="sg-drill-2"><h3 id="sg-drill-2-heading">Drill 2: Accept 0.60 with 2 future offers?</h3><p><strong>Question.</strong> You currently observe an offer of 0.60. You may accept it and stop, or reject it permanently. Rejection gives you up to 2 further independent offers, each uniform on \([0,1]\). After the first future offer you may accept or reject; you must accept the final offer if you reach it. There are no costs and no recall. Maximize the expected accepted amount. What should you do now?</p><details>
+<summary>Worked solution</summary>
+<p><strong>Answer.</strong> The mandatory final offer has <span aria-label="expected value: The probability-weighted average payoff: E[X] = sum over outcomes x of x times P(X=x)." class="term" data-definition="The probability-weighted average payoff: \(E[X]\) = sum over outcomes \(x\) of \(x\) times \(P(X=x)\)." tabindex="0">expected value</span> \(v_{1}=\frac{1}{2}\). With 2 future offers, accept the first if it is at least \(\frac{1}{2}\) and otherwise take the final offer. Its value is</p>
+<div class="equation">\[
+\begin{aligned}
+v_2&amp;=\int_0^{1/2}\frac12\,du+\int_{1/2}^1 u\,du\\
+&amp;=\frac14+\frac38=\frac58.
+\end{aligned}
+\]</div>
+<p>Reject 0.60 because \(0.60&lt;0.625\). Each comparison uses the optimal remaining game, established from the mandatory final offer, so <span aria-label="backward induction: Start at the last decision, solve it, and substitute that value into the previous decision. Repeat until the initial state." class="term" data-definition="Start at the last decision, solve it, and substitute that value into the previous decision. Repeat until the initial state." tabindex="0">backward induction</span> proves the <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span>. If the current offer were exactly \(\frac{5}{8}\), accepting and rejecting would tie.</p>
+</details></section>
+<section class="drill" id="sg-drill-3"><h3 id="sg-drill-3-heading">Drill 3: Stop with 1 red and 2 blacks remaining?</h3><p><strong>Question.</strong> A uniformly shuffled remaining deck contains exactly 1 red card and 2 black cards. Before each draw you may stop permanently. Drawing red earns $1 and drawing black loses $1; after drawing you again choose whether to continue. All past gains and losses are already banked, there is no wealth constraint, and an empty deck ends play. Maximize expected additional net profit. Is continuing optimal?</p><details>
+<summary>Worked solution</summary>
+<p><strong>Answer.</strong> Let \(F(r,b)\) be the greatest expected additional profit with \(r\) reds and \(b\) blacks left. Stopping earns 0. Hence \(F(0,b)=0\) and \(F(r,0)=r\). At 1 red and 1 black, continuing earns \((\frac{1}{2})(1+0)+(\frac{1}{2})(-1+1)=\frac{1}{2}\), so \(F(1,1)=\frac{1}{2}\). From the stated deck, continuing earns</p>
+<div class="equation">\[
+\begin{gathered}
+\frac13[1+F(0,2)]+\frac23[-1+F(1,1)]\\
+=\frac13-\frac13=0.
+\end{gathered}
+\]</div>
+<p>Stopping and continuing optimally tie at value 0. If you continue and draw red, stop; if you draw black, use the optimal 1-red/1-black <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span>. The next card alone has expected payoff \(-\frac{1}{3}\), while the later stopping option contributes \(+\frac{1}{3}\). Comparing stopping with the fully optimized continuation proves the tie.</p>
+</details></section>
+<section class="drill" id="sg-drill-6"><h3 id="sg-drill-6-heading">Drill 4: Select the larger of 2 hidden real numbers</h3><p><strong>Question.</strong> An adversary fixes any 2 distinct finite real numbers \(a&lt;b\) and places them in 2 envelopes. You have no <span aria-label="prior: The probability distribution before the new observation." class="term" data-definition="The probability distribution before the new observation." tabindex="0">prior</span> distribution over the pair. A fair independent coin selects 1 envelope to open, and you observe only its number \(x\). You must either keep it or switch to the other envelope, aiming to select the larger number. Your private randomization is independent of the fixed numbers and the reveal coin. Give a strategy whose success probability exceeds \(\frac{1}{2}\) for every pair. Can any strategy guarantee at least \(\frac{1}{2}+\varepsilon \) for a fixed \(\varepsilon &gt;0\) simultaneously for all pairs?</p><details>
+<summary>Worked solution</summary>
+<p><strong>Answer.</strong> Independently sample a <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span> \(T\) from a continuous distribution assigning positive probability to every nonempty open interval of the real line, such as a standard normal distribution. Keep \(x\) if \(x\ge T\) and switch if \(x&lt;T\). If \(T\le a\) or \(T\ge b\), the rule succeeds on exactly 1 of the 2 equally likely reveals. If \(a&lt;T&lt;b\), it succeeds on both: it switches from \(a\) and keeps \(b\). <span aria-label="Threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">Threshold</span> equalities have probability 0. Therefore</p>
+<div class="equation">\[
+\begin{gathered}
+P(\text{success}\mid a,b)=\frac12+\frac12 P(a&lt;t&lt;b)\\
+&gt;\frac12.
+\end{gathered}
+\]</div>
+<p>An exponential <span aria-label="threshold: A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." class="term" data-definition="A cutoff at which the preferred action changes. Derive it by equating action values, then check which action wins on each side." tabindex="0">threshold</span> has support only on the nonnegative half-line and gives exactly \(\frac{1}{2}\) for a pair of negative numbers. Full support over the allowed observation domain supplies the strict inequality.</p>
+<p>No strategy has a uniform positive margin over all real pairs. To prove this for every randomized rule, let \(q(x)\in [0,1]\) be its probability of keeping after observing \(x\). For a fixed pair, success equals \([1-q(a)+q(b)]/2\). A uniform margin \(\varepsilon \) would require \(q(b)-q(a)\ge 2\varepsilon \) for every \(a&lt;b\). Choose \(N+1\) increasing real numbers \(x_{0},\ldots ,x_{N}\). Summing the adjacent inequalities yields \(q(x_{N})-q(x_{0})\ge 2N\varepsilon \), which exceeds 1 for large \(N\) and contradicts \(q\in [0,1]\). Thus every pair can admit a strict edge while the worst-case guaranteed margin remains 0.</p>
+</details></section>
+<section class="drill" id="sg-drill-7"><h3 id="sg-drill-7-heading">Drill 5: Best response to an opponent's 0.5 redraw cutoff</h3><p><strong>Question.</strong> You and an opponent each privately receive an independent uniform draw on \([0,1]\). Each decides simultaneously, after seeing only their own initial draw, whether to keep it or replace it once with a fresh independent uniform draw. A replacement is mandatory to keep, costs nothing, and becomes the final score. Neither player sees the other's draw or decision before committing. Higher final score wins; a tie is split equally. Your opponent keeps initial draws at least \(\frac{1}{2}\) and redraws all lower draws. Find your strategy maximizing winning probability and its value.</p><details>
+<summary>Worked solution</summary>
+<p><strong>Answer.</strong> Let \(Y\) be the opponent's final score. For \(0\le x\le 1\), the event \(Y\le x\) comes from a replacement after an initial draw below \(\frac{1}{2}\), or a kept initial draw between \(\frac{1}{2}\) and \(x\). Its <span aria-label="cumulative distribution: For a random variable Y, F(x)=P(Y≤x). Against an independent continuous opposing score Y, keeping score x wins with probability F(x)." class="term" data-definition="For a random variable \(Y\), \(F(x)=P(Y\le x)\). Against an independent continuous opposing score \(Y\), keeping score \(x\) wins with probability \(F(x)\)." tabindex="0">cumulative distribution</span> is</p>
+<div class="equation">\[
+\begin{gathered}
+F(x)=P(Y\le x)=\frac12x+\max\Bigl(0,x-\frac12\Bigr)\\
+=\frac{x}{2}\text{ for }x\le\frac12,\quad
+\text{and }\frac{3x}{2}-\frac12\text{ for }x\ge\frac12.
+\end{gathered}
+\]</div>
+<p>All scores have continuous distributions, so ties occur with probability 0. Keeping your initial \(x\) wins with probability \(F(x)\). A fresh replacement \(U\) is independent of \(Y\), giving the constant redraw value</p>
+<div class="equation">\[
+\begin{aligned}
+C=E[F(U)]&amp;=\int_0^{1/2}\frac{x}{2}\,dx\\
+&amp;\quad+\int_{1/2}^1\Bigl(\frac{3x}{2}-\frac12\Bigr)\,dx\\
+&amp;=\frac1{16}+\frac5{16}=\frac38.
+\end{aligned}
+\]</div>
+<p>\(F\) is increasing, and \(F(\frac{1}{2})=\frac{1}{4}&lt;\frac{3}{8}\), so <span aria-label="indifference: Two actions give the same expected payoff. In equilibrium, actions assigned positive probability must be equally good against the opponent’s strategy." class="term" data-definition="Two actions give the same expected payoff. In equilibrium, actions assigned positive probability must be equally good against the opponent’s strategy." tabindex="0">indifference</span> occurs in the upper branch: \(3t/2-\frac{1}{2}=\frac{3}{8}\), giving \(t=\frac{7}{12}\). Redraw below \(\frac{7}{12}\) and keep above it; either action is optimal at equality. The resulting ex ante win probability is</p>
+<div class="equation">\[
+\begin{gathered}
+\int_0^t C\,dx+\int_t^1 F(x)\,dx\\
+=\frac{3t}{8}+\Bigl[\frac{3x^2}{4}-\frac{x}{2}\Bigr]_t^1\\
+=\frac{97}{192}\approx0.50521.
+\end{gathered}
+\]</div>
+<p>This <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> chooses the larger win probability at every observed draw, which proves it is a <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span> to the stated opponent <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span>. The opponent's cutoff is given; an <span aria-label="equilibrium: A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." class="term" data-definition="A profile of strategies where each player’s strategy is a best response to the others, under the specified game and information." tabindex="0">equilibrium</span> would additionally require that their <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> be a <span aria-label="best response: A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." class="term" data-definition="A strategy maximizing a player’s expected payoff against the specified strategies of other players, respecting the information available to that player." tabindex="0">best response</span> to yours.</p>
+</details></section>
+<section class="drill" id="sg-drill-8"><h3 id="sg-drill-8-heading">Drill 6: Prove that a stopping rule has a cutoff</h3><p><strong>Question.</strong> At a fixed stage and fixed values of all other state variables, you observe a real \(x\) in an interval \(I\). You have exactly 2 actions: stop, with conditional expected reward \(K(x)\), or continue, with conditional expected reward \(C(x)\) under an optimal future <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span>. Assume these values are finite and both actions are feasible throughout \(I\). Find a precise sufficient condition for an optimal <span aria-label="policy: A rule mapping each state or information set to an action, possibly randomized." class="term" data-definition="A rule mapping each state or information set to an action, possibly randomized." tabindex="0">policy</span> of the form “continue below a cutoff and stop above it.” Explain the tie cases and give an example showing why an increasing stopping reward alone is insufficient.</p><details>
+<summary>Worked solution</summary>
+<p><strong>Answer.</strong> Define \(D(x)=K(x)-C(x)\). If \(D\) is nondecreasing, its nonnegative set is an upper interval. Comparing the 2 action values gives an optimal rule that stops when \(D(x)\ge 0\) and continues when \(D(x)&lt;0\). If the set is empty, always continue; if it is all of \(I\), always stop. Otherwise its infimum is the cutoff, with the action at the cutoff determined by \(D\) there. Every \(x\) with \(D(x)=0\) permits either action; choosing stop throughout the zero set preserves an upper-interval stopping rule. Continuity is unnecessary. Strict increase of \(D\) gives at most 1 point of <span aria-label="indifference: Two actions give the same expected payoff. In equilibrium, actions assigned positive probability must be equally good against the opponent’s strategy." class="term" data-definition="Two actions give the same expected payoff. In equilibrium, actions assigned positive probability must be equally good against the opponent’s strategy." tabindex="0">indifference</span>.</p>
+<p>A weaker sufficient condition is that once \(D\) becomes nonnegative it remains nonnegative. Constant \(C\) and nondecreasing \(K\) satisfy the stronger condition automatically. Increasing \(K\) alone does not: on \(I=[0,1]\), take \(K(x)=x\) and \(C(x)=x+(\frac{1}{10})\sin(4\pi x)\). Both actions can represent immediate deterministic payouts, yet \(D(x)=-(\frac{1}{10})\sin(4\pi x)\) changes sign repeatedly. Its <span aria-label="optimal stopping: Choose when to stop observing and collect a payoff. Compare the payoff from stopping now with the expected value of continuing." class="term" data-definition="Choose when to stop observing and collect a payoff. Compare the payoff from stopping now with the expected value of continuing." tabindex="0">optimal stopping</span> regions alternate with continuation regions. A proof of a cutoff must compare the full action values, including any information in \(x\) that changes the continuation.</p>
+</details></section>
+</section>
+<footer class="page-footer">Study edition · October 24, 2026 · Worked examples are teaching constructions unless a source is explicitly named.</footer></div></main>
+<div id="tooltip" role="tooltip" hidden></div>
+<script>
+(() => {
+  const root = document.documentElement;
+  const body = document.body;
+  const main = document.querySelector('main');
+  const menu = document.getElementById('menu');
+  const toc = document.getElementById('toc');
+  const bar = document.querySelector('.topbar');
+  const theme = document.getElementById('theme');
+  const tip = document.getElementById('tooltip');
+  const mobile = matchMedia('(max-width: 999px)');
+  const preferredTheme = matchMedia('(prefers-color-scheme: dark)');
+  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  const sections = links.map(link => ({link, target: document.getElementById(link.hash.slice(1))}));
+
+  function setMenu(open) {
+    body.classList.toggle('menu-open', mobile.matches && open);
+    body.classList.toggle('menu-closed', !mobile.matches && !open);
+    menu.setAttribute('aria-expanded', String(open));
+    toc.inert = !open;
+  }
+
+  function setThemeLabel() {
+    const label = root.dataset.theme === 'dark' ? 'Use light theme' : 'Use dark theme';
+    theme.setAttribute('aria-label', label);
+    theme.title = label;
+  }
+
+  function setActive(link) {
+    for (const item of links) {
+      if (item === link) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    }
+    const group = link?.closest('.toc-unit');
+    for (const entry of toc.querySelectorAll('.toc-unit')) {
+      entry.classList.toggle('current', entry === group);
+    }
+  }
+
+  function updateContents() {
+    const barBottom = bar.getBoundingClientRect().bottom;
+    let active = null;
+    for (const {link, target} of sections) {
+      if (target && target.getBoundingClientRect().top <= barBottom + 40) active = link;
+    }
+    setActive(active);
+  }
+
+  function revealHash() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target || !main.contains(target)) return;
+    for (let node = target.parentElement; node && node !== main; node = node.parentElement) {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    }
+    const match = sections.find(({target: heading}) => heading === target || target.contains(heading));
+    const group = match?.link.closest('.toc-unit');
+    if (group) group.open = true;
+    target.scrollIntoView({block: 'start'});
+    updateContents();
+  }
+
+  function renderMath(element) {
+    if (window.renderMathInElement) {
+      renderMathInElement(element, {
+        delimiters: [
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: false
+      });
+    }
+  }
+
+  let tipTerm = null;
+
+  function showTip(term) {
+    tipTerm = term;
+    tip.textContent = term.dataset.definition;
+    renderMath(tip);
+    tip.hidden = false;
+    const box = term.getBoundingClientRect();
+    tip.style.left = Math.max(12, Math.min(box.left, innerWidth - tip.offsetWidth - 12)) + 'px';
+    tip.style.top = (box.bottom + tip.offsetHeight + 16 < innerHeight
+      ? box.bottom + 8
+      : Math.max(8, box.top - tip.offsetHeight - 8)) + 'px';
+  }
+
+  function hideTip() {
+    tip.hidden = true;
+    tipTerm = null;
+  }
+
+  setMenu(!mobile.matches);
+  setThemeLabel();
+  menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  mobile.addEventListener('change', () => setMenu(!mobile.matches));
+  document.getElementById('scrim').addEventListener('click', () => {
+    setMenu(false);
+    menu.focus();
+  });
+  toc.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    if (mobile.matches) setMenu(false);
+    if (link.hash && link.hash === location.hash) revealHash();
+  });
+  theme.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('qr-theme', root.dataset.theme); } catch {}
+    setThemeLabel();
+  });
+  preferredTheme.addEventListener('change', event => {
+    try {
+      if (localStorage.getItem('qr-theme')) return;
+    } catch {}
+    root.dataset.theme = event.matches ? 'dark' : 'light';
+    setThemeLabel();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (!tip.hidden) hideTip();
+    else if (menu.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menu.focus();
+    }
+  });
+  for (const term of main.querySelectorAll('.term[data-definition]')) {
+    term.addEventListener('pointerenter', () => showTip(term));
+    term.addEventListener('pointerleave', hideTip);
+    term.addEventListener('focus', () => showTip(term));
+    term.addEventListener('blur', hideTip);
+  }
+  document.addEventListener('click', event => {
+    const term = event.target.closest('.term[data-definition]');
+    if (term) showTip(term);
+    else hideTip();
+  });
+  let scrollFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(() => {
+      if (tipTerm) {
+        const box = tipTerm.getBoundingClientRect();
+        if (document.activeElement === tipTerm && box.bottom > bar.getBoundingClientRect().bottom && box.top < innerHeight) {
+          positionTip(tipTerm);
+        } else {
+          hideTip();
+        }
+      }
+      updateContents();
+      scrollFrame = 0;
+    });
+  }, {passive: true});
+  window.addEventListener('hashchange', revealHash);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderMath(main);
+    revealHash();
+  });
+
+  const printDetails = [...main.querySelectorAll('details')];
+  let beforePrint = [];
+  window.addEventListener('beforeprint', () => {
+    beforePrint = printDetails.map(details => details.open);
+    for (const details of printDetails) details.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    printDetails.forEach((details, index) => { details.open = beforePrint[index]; });
+  });
+})();
+</script>
+</body>
+</html>

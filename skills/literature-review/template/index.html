@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Overview · Literature Review</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('litrev-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="site-data.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Literature Review</a><div class="top-actions"><button id="search-toggle" aria-label="Search pages and papers" aria-expanded="false">Search <kbd>/</kbd></button><button id="theme-toggle" aria-label="Switch light and dark theme">Theme</button><button id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">Menu</button></div></header>
+<div class="site-layout">
+<aside class="sidebar" id="sidebar" aria-label="Site menu"></aside>
+<main id="main"><div class="reader">
+
+<div class="eyebrow">Literature / Methods</div>
+<h1>Title: The Field Or Question This Review Covers</h1>
+<p class="lead">One or two sentences: what the reader will find here, how many papers, and how they are grouped. For example: "Twelve published papers on X, grouped into three topics, with each paper's key equation, data and results, and two method explainers."</p>
+
+<nav class="directory-jumps" aria-label="Jump to section"><a href="#literature">Literature &darr;</a><a href="#methods">Methods &darr;</a></nav>
+
+<section class="directory-section" id="literature">
+<div class="directory-heading"><h2>Literature</h2><p>One line on how the topics divide the field.</p></div>
+<div class="directory-list">
+<a class="directory-entry" href="topic.html"><span class="directory-copy"><strong>Topic Name</strong><span>The question this group of papers answers, in one sentence. The same sentence is the page's summary in site-data.js.</span></span><span class="directory-end">2 Papers <b aria-hidden="true">&#8599;</b></span></a>
+</div>
+</section>
+
+<section class="directory-section" id="methods">
+<div class="directory-heading"><h2>Methods</h2><p>Explainers for the estimators and models the papers use.</p></div>
+<div class="directory-list">
+<a class="directory-entry" href="method.html"><span class="directory-copy"><strong>Method Name</strong><span>What the method estimates and when a paper in this review needs it, in one sentence.</span></span><span class="directory-end"><b aria-hidden="true">&#8599;</b></span></a>
+</div>
+</section>
+
+</div></main></div>
+<dialog id="site-search" aria-label="Search pages and papers"><div class="search-head"><label for="site-search-input">Search pages and papers</label><button id="search-close">Close</button></div><input id="site-search-input" type="search" placeholder="Paper, author or page"><div id="site-search-results"></div></dialog>
+</body>
+</html>
