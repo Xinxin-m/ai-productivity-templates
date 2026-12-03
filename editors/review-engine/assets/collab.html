@@ -1,27 +1,24 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shared edit</title>
 <style>
-:root{color-scheme:light;--bg:#faf9f6;--fg:#292925;--mut:#73736c;--line:#deded6;--card:#fffefa;--hov:#f0efe9;--code:#eeede6;--del:#92928b;
---c-note:#2f64c8;--c-me:#b83270;--c-claude:#2a7d4a;--c-codex:#2a7d4a;--c-chatgpt:#2a7d4a;--c-ext:#74746e;--tint:9%;--margin:clamp(300px,32%,500px);--gap:36px;--measure:70ch;--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root{color-scheme:light;--bg:#f6f1e7;--fg:#292925;--mut:#66665e;--line:#d9d0bc;--card:#fbf7ef;--hov:#ebe4d4;--code:#e9e1cf;--del:#5c5c55;
+--c-me:#a32a65;--c-claude:#21653c;--c-codex:#21653c;--c-chatgpt:#21653c;--c-ext:#5a5a54;--tint:9%;--margin:clamp(300px,32%,500px);--gap:36px;--measure:70ch;--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1c1d1c;--fg:#e1e0d9;--mut:#a2a39a;--line:#393b36;--card:#232521;--hov:#282a25;--code:#30322c;--del:#8e9087;
---c-note:#8fb2f5;--c-me:#ee94bc;--c-claude:#7fcf98;--c-codex:#7fcf98;--c-chatgpt:#7fcf98;--c-ext:#b1b2a9;--tint:10%}
+--c-me:#ee94bc;--c-claude:#7fcf98;--c-codex:#7fcf98;--c-chatgpt:#7fcf98;--c-ext:#b1b2a9;--tint:10%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.75 Georgia,"Times New Roman",serif}
 header{height:52px;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 28px;display:flex;align-items:center;gap:24px;font:13px/1.4 var(--ui)}
-header .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+header .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}.save-status{margin-right:auto}
 .counts{display:flex;gap:20px;font:12px/1.4 var(--ui);white-space:nowrap;font-variant-numeric:tabular-nums}
 .counts span{color:var(--mut)}.counts b{color:var(--fg);font-weight:500}.counts .over b{font-weight:700;text-decoration:underline dotted;text-underline-offset:3px}
 select,button{font:12px/1.4 var(--ui);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 9px;cursor:pointer}
 button:hover{background:var(--hov)}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--mut);outline-offset:3px}
 .reviewbar,main{max-width:calc(var(--measure) + 540px);margin:0 auto;padding-inline:14px}
-.reviewbar{display:grid;grid-template-columns:minmax(0,1fr) var(--margin);gap:var(--gap);padding-top:12px;padding-bottom:12px;color:var(--mut)}
+.reviewbar{display:flex;justify-content:flex-end;padding-top:12px;padding-bottom:12px;color:var(--mut)}.review-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .review-controls{font:12px/1.4 var(--ui);display:flex;align-items:center;gap:12px;min-width:0}
 .review-controls label{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
-:root[data-display=clean] .comparison,:root[data-display=clean] #legend,:root[data-display=clean] .row.deleted{display:none}
-#display{white-space:nowrap;flex:none}
-#base{width:190px;max-width:100%;text-overflow:ellipsis;background:transparent;border-color:transparent;padding-left:3px}
-#base:hover,#base:focus{border-color:var(--line)}
+:root[data-display=clean] .row.deleted{display:none}
 .legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-left:auto;font-size:11px}
 .legend span{white-space:nowrap}.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:2px}
 .margin-controls{font:12px/1.4 var(--ui);display:flex;align-items:center;gap:8px}
@@ -32,9 +29,6 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 .icon{border:none;background:none;padding:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);flex:none}.icon:hover{color:var(--fg);background:var(--hov)}
 .icon svg{width:18px;height:18px}
 .icon:disabled{opacity:.35;cursor:default}.icon:disabled:hover{background:none;color:var(--mut)}
-.slide-x{position:absolute;top:8px;right:40px;z-index:3;display:flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 11px/1 var(--ui);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
-.slide-x svg{width:14px;height:14px}.row:hover .slide-x,.slide-x:focus-visible,.slide-x.confirm{opacity:1;pointer-events:auto}
-.slide-x:hover,.slide-x.confirm{color:#c0392b;background:var(--card)}.slide-x.confirm{padding:4px 9px}
 .icon[hidden],.comment-more[hidden]{display:none}
 #slide-toggle[aria-expanded=true]{background:var(--hov);color:var(--fg)}
 #slide-sidebar{position:fixed;z-index:4;inset:var(--header-height,52px) auto 0 0;width:min(238px,76vw);overflow:auto;overscroll-behavior:contain;background:var(--bg);border-right:1px solid var(--line);padding:12px;font:12px/1.4 var(--ui)}
@@ -45,11 +39,11 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 .slide-link[aria-current=true]{border-color:var(--c-chatgpt);box-shadow:0 0 0 1px var(--c-chatgpt)}
 .slide-preview{display:block;position:relative;overflow:hidden;background:var(--hov);min-height:44px}
 .slide-preview-content{position:absolute;top:50%;left:50%;width:960px;transform:translate(-50%,-50%) scale(var(--preview-scale,1));background:var(--card);padding:0;text-align:start;pointer-events:none;white-space:normal}
-.slide-preview-content .tip,.slide-preview-content aside{display:none!important}
+.slide-preview-content .tip,.slide-preview-content aside{display:none!important}.slide-preview-content:has(section.slide){width:1280px;left:0;top:0;transform:none;zoom:var(--preview-scale,1)}.slide-preview-content section.slide{zoom:1}
 .slide-caption{display:block;padding:5px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slide-actions{display:flex;justify-content:flex-end;gap:2px;margin:3px 0 0}
 .slide-actions button{padding:3px 6px}.slide-actions button:disabled{opacity:.35;cursor:default}
-.slide-actions .icon svg{width:14px;height:14px}
+.slide-actions .icon svg{width:14px;height:14px}.tools .confirm,.slide-actions .confirm{color:#c0392b;background:var(--card);padding:3px 8px}.tools .confirm::after,.slide-actions .confirm::after{content:' Click again';font:600 11px var(--ui)}
 .slide-restore{margin-bottom:8px}
 #doc .row[data-slide]{scroll-margin-top:calc(var(--header-height,52px) + 12px)}
 @media(min-width:1100px){body.slides-open #workspace{margin-left:238px}}
@@ -72,46 +66,78 @@ a{color:inherit;text-underline-offset:3px}
 .para:hover .tools,.para:focus-within .tools{opacity:1;pointer-events:auto;visibility:visible;transition-delay:0s}
 .tools .icon.del:hover{color:#c0392b}.tools .icon{padding:6px}.tools .icon svg{width:15px;height:15px}
 textarea{width:100%;min-width:0;font:17px/1.75 Georgia,serif;color:var(--fg);background:var(--card);border:1px solid var(--mut);border-radius:4px;padding:6px 8px;resize:none;overflow:hidden;outline:none}
+body.slide-deck{--measure:1100px;--margin:280px;--gap:24px}
+#doc section.slide{margin:0;white-space:normal}
+#doc [data-scripted]::before{content:"Animated scene: it plays in the slide show";flex:1;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line,#8886);border-radius:8px;color:var(--mut);font:600 20px/1.3 var(--ui)}#doc [data-scripted] *{display:none}#doc .row:has([data-scripted]) .para{cursor:default}
+.para:has(>.prose>section.slide){padding:0;margin:0}
+.row:has(section.slide){margin-bottom:46px;padding-top:2px}.row:has(section.slide)>aside{padding-top:0}
+.para:has(>.prose>section.slide) .tools{right:0;top:-34px;flex-direction:row}
+.para:has(>.prose>section.slide):not(.gone)::after{top:-36px;right:0;left:0;width:auto;height:36px}
+.para[data-slide-no]::before{content:attr(data-slide-no);position:absolute;left:0;top:-26px;font:600 12px/1 var(--ui);color:var(--mut)}
+@media(max-width:1279px){body.slide-deck .row:has(section.slide){grid-template-columns:minmax(0,1fr);gap:0}body.slide-deck .row:has(section.slide)>aside{position:static;width:auto;margin-top:12px}}
+@media(hover:none){.para:has(>.prose>section.slide) .tools{opacity:1;pointer-events:auto;visibility:visible}}
 .row>textarea{margin-bottom:16px}
+.sec-copy{position:absolute;right:0;top:50%;transform:translateY(-50%)}.para.h1 .sec-copy{display:none}
 .secbar{display:block;margin-top:8px;font:11px/1.4 var(--ui);letter-spacing:0;font-weight:400;color:var(--mut)}
 .secbar button{font-size:11px;padding:3px 0;border:0;background:none;color:var(--mut)}.secbar button:hover{color:var(--fg);text-decoration:underline}
 aside{position:absolute;z-index:1;right:0;top:0;width:var(--margin);font:13px/1.55 var(--ui);padding-top:6px;overflow-wrap:anywhere}
 aside:empty{display:none}
 .card{border:1px solid var(--line);border-left:2px solid var(--ac);background:var(--card);border-radius:4px;padding:12px 14px;margin-bottom:12px}
 .row>aside .card[data-comment-id]{cursor:pointer}
-.card.resolved{opacity:.6}
+.card.crossed{opacity:.6}.card.crossed .ct{text-decoration:line-through}
+.ch{align-items:center;flex-wrap:nowrap}.who{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.cig{display:flex;gap:2px;margin-left:auto;flex:none}
+.ci{border:0;background:none;padding:3px;border-radius:4px;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.ci svg{width:15px;height:15px}.ci:hover,.ci:focus-visible{color:var(--fg);background:var(--hov)}.ci.del:hover{color:#c0392b}
+.ck{display:inline-flex;color:var(--mut);flex:none;align-self:center;position:relative;top:-1px}.ck svg{width:16px;height:16px}.ck.on{color:var(--c-claude)}
+.crow{display:flex;align-items:flex-start;gap:6px}.crow>.comment-body{flex:1;min-width:0}
+.rh{display:flex;align-items:center;gap:6px}
+.ct[data-a]{cursor:text;border-radius:3px}.ct[data-a]:hover{background:var(--hov)}
+.has-draft{position:relative}.has-draft::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--c-me);box-shadow:0 0 0 1.5px var(--bg)}
+.badge{font:600 10px/1 var(--ui);background:var(--hov);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:2px 5px;margin-left:4px}
+#tip{position:fixed;z-index:60;pointer-events:none;max-width:280px;padding:4px 8px;border-radius:5px;background:var(--fg);color:var(--bg);font:12px/1.35 var(--ui);box-shadow:0 2px 8px #00000040}
+#tip[hidden]{display:none}
 .ch{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .pill{font-weight:600;color:var(--ac)}.when{color:var(--mut);font-size:10px;font-variant-numeric:tabular-nums}
 .q{color:var(--mut);font:italic 13px/1.5 Georgia,serif;border-left:1px solid var(--line);padding-left:8px;margin:9px 0}
 .ct{white-space:pre-wrap}.rep{margin:12px 0 0 4px;padding-left:10px;border-left:2px solid var(--ac)}
 .ct.markdown{white-space:normal}.markdown > :first-child{margin-top:0}.markdown > :last-child{margin-bottom:0}
 .markdown p,.markdown pre{white-space:pre-wrap}.markdown :is(ul,ol){padding-left:1.5em}.markdown blockquote{border-left:2px solid var(--line);margin-inline:0;padding-left:0.8em}
-.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}.acts :is(a,button){padding:0;border:0;background:none;color:var(--mut);cursor:pointer;font:11px/1.5 var(--ui);text-decoration:none}.acts :is(a,button):hover{color:var(--fg);text-decoration:underline}
+.acts{display:flex;gap:2px;justify-content:flex-end;margin-top:6px}
 .card textarea{display:block;font:13px/1.55 var(--ui);border-color:var(--line);margin-top:8px;min-height:66px;max-height:min(220px,40dvh);overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
 .card.note textarea{min-height:110px;max-height:min(380px,55dvh)}
 .note-input{width:100%;font:13px/1.55 var(--ui);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px;margin-top:8px;min-height:110px;max-height:min(380px,55dvh);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;outline:none;cursor:text}
 .note-input:focus{border-color:var(--mut)}
 .note-input:has(>p:only-child>br.ProseMirror-trailingBreak)::before{content:"Write a note in Markdown";color:var(--mut);float:left;height:0;pointer-events:none}
 .markdown li p{margin:0}.markdown img{max-width:100%;height:auto}
-.markdown table{border-collapse:collapse}.markdown :is(th,td){border:1px solid var(--line);padding:3px 6px}
+.prose img{max-width:100%;height:auto;display:block;margin:6px 0}
+.md-box{overflow-x:auto;max-width:100%;margin:4px 0}.md-table{border-collapse:collapse}.md-table th,.md-table td{border:1px solid var(--line);padding:4px 8px}.md-table th{background:var(--hov)}.markdown table{border-collapse:collapse}.markdown :is(th,td){border:1px solid var(--line);padding:3px 6px}
 .markdown ul[data-type=taskList]{list-style:none;padding-left:0}.markdown ul[data-type=taskList] li{display:flex;gap:6px}
 .comment-body:not(.expanded) .ct{max-height:7.75em;overflow:hidden}
 .comment-body.expanded .ct{max-height:min(420px,52dvh);overflow-y:auto;overscroll-behavior:contain}
-.comment-more{border:0;background:none;padding:0;margin-top:4px;color:var(--mut);font-size:11px;text-decoration:underline}
+.comment-more{margin-top:2px}
 .comment-meta{display:flex;justify-content:space-between;gap:6px;margin-top:3px;font-size:11px;color:var(--mut)}
 .comment-error{color:#b84b43}.comment-error:empty{display:none}.comment-length{margin-left:auto}
 :root{--cpw:min(var(--cpanel-w,470px),calc(100vw - 400px))}
 #cpanel{position:fixed;z-index:4;inset:var(--header-height,52px) 0 0 auto;width:var(--cpw);display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);font:13px/1.55 var(--ui);overflow-wrap:anywhere}
-#cpanel{width:min(var(--cpw),var(--comments-available,100vw));transform:translateX(100%);visibility:hidden;transition:transform .18s ease,visibility 0s linear .18s}
+#cpanel{width:var(--cpw);transform:translateX(100%);visibility:hidden;transition:transform .18s ease,visibility 0s linear .18s}
 body.comments-open #cpanel{transform:none;visibility:visible;transition-delay:0s}
 #doc :is(.row>aside,.unanchored-comments){transition:opacity .14s ease,transform .18s ease,visibility 0s}
 body.comments-open #doc :is(.row>aside,.unanchored-comments){opacity:0;transform:translateX(8px);visibility:hidden;pointer-events:none;transition-delay:0s,0s,.18s}
+#tabs[hidden]{display:none}
+@media(min-width:801px){
+ body.comments-open #workspace{margin-right:var(--cpw);--margin:0px;--gap:0px;overflow-x:clip}
+ body.comments-open :is(.reviewbar,main){max-width:790px}
+ body.comments-open main{padding-inline-end:48px}
+
+ body.comments-open .review-controls{flex-wrap:wrap}
+}
 @media(prefers-reduced-motion:reduce){#cpanel,#doc :is(.row>aside,.unanchored-comments){transition:none!important}}
 #cp-grip{position:absolute;left:-4px;top:0;bottom:0;width:7px;cursor:col-resize;touch-action:none;z-index:1}#cp-grip:hover,#cp-grip.drag{background:var(--line)}
-.cp-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line)}.cp-head .tabs{flex:1}#cp-close{font-size:18px;line-height:1;padding:4px 9px}
+.cp-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line)}.cp-head .tabs{flex:1}
 #cp-list{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px}#cp-list .card{cursor:pointer}
 .cp-where{font-size:11px;color:var(--mut);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#comment-count[aria-expanded=true]{background:var(--hov);font-weight:600}
+#comment-count[aria-expanded=true]{background:var(--hov)}#comment-count{position:relative}#comment-count .badge{position:absolute;top:-4px;right:-6px;margin:0;font-size:9px;padding:1px 4px;line-height:1.1}
 @media(max-width:800px){#cpanel{width:100vw}#cp-grip{display:none}}
 .unanchored-comments{width:min(100%,var(--margin));margin:24px 0 0 auto;font:13px/1.55 var(--ui)}
 .unanchored-comments h2{font-size:13px;font-weight:600}
@@ -128,15 +154,15 @@ body.comments-open #doc :is(.row>aside,.unanchored-comments){opacity:0;transform
 #doc a.hv .tip{position:fixed!important;left:var(--tip-left,8px)!important;top:var(--tip-top,8px)!important;right:auto!important;bottom:auto!important;max-width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;z-index:50}
 .tabs{display:flex;gap:4px;flex:none}.tabs button{border-color:transparent;background:none;color:var(--mut)}
 .tabs button[aria-pressed=true]{color:var(--fg);background:var(--hov);border-color:var(--line);font-weight:600}.tabs b{color:var(--c-claude);font-weight:600}
-.hdr-actions{display:flex;gap:8px;align-items:center;flex:none}
+.hdr-actions{display:flex;gap:8px;align-items:center;flex:none}#history{position:relative}#history-menu{position:fixed;z-index:20;min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px #00000026;padding:4px;font:13px/1.4 var(--ui)}#history-menu[hidden]{display:none}#history-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 10px;border-radius:4px}#history-menu button:hover{background:var(--hov)}#history-menu [aria-current=true]{font-weight:600}#history-menu small{color:var(--mut)}@media(max-width:1100px){.hdr-actions{flex-wrap:wrap;justify-content:flex-end;gap:2px;min-width:0;flex:0 1 auto}header{height:auto;min-height:52px;flex-wrap:wrap;gap:4px 12px;padding-block:6px}header .name{flex:1 1 120px}}
 body.tab-other .reviewbar{display:none}
-.row.pending>.para::before{content:"";position:absolute;left:-14px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--c-claude)}
+.row.pending>.para:not([data-slide-no])::before,.row.pending:has(>.para[data-slide-no])::before{content:"";position:absolute;left:-14px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--c-claude)}
 .empty-tab{font:14px/1.6 var(--ui);color:var(--mut);padding:32px 0}
 .proposal-head{font:13px/1.5 var(--ui);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:32px 0 12px;padding:10px 14px;border:1px dashed var(--line);border-radius:6px;background:var(--card)}
 .proposal-head .what{flex:1;min-width:220px}button.approve{border-color:var(--c-chatgpt);color:var(--c-chatgpt);font-weight:600}
 .change-slide{margin:24px 0 40px}.change-slide h3{font:600 14px/1.4 var(--ui);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.change-slide h3 span{flex:1;min-width:200px}
 .change{border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:6px;background:var(--card);margin:10px 0;padding:10px 14px}
-.change .meta{font:12px/1.4 var(--ui);color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.change .meta .acts{margin-left:auto;display:flex;gap:6px}
+.change .meta{font:12px/1.4 var(--ui);color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.change .meta .acts{margin-left:auto;display:flex;gap:2px;margin-top:0}.change .meta .acts .icon[aria-pressed=true]{color:var(--c-chatgpt)}.change .meta .acts .icon:disabled{opacity:.4}.change.decided{opacity:.75}.done-group h3 span{flex:none;min-width:0}.done-group [data-dopen][aria-expanded=true] svg{transform:rotate(90deg)}.change-slide h3 .icon{margin-left:0}
 .change .body,.side-body{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto}.change ins.blk{display:block}
 .side{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 12px}.side>div{min-width:0;border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:var(--card)}
 .side-label{font:600 12px/1.4 var(--ui);color:var(--mut)}
@@ -158,45 +184,37 @@ body.showing{overflow:hidden}
 @media(max-width:1100px){.review-controls{flex-wrap:wrap;gap:6px}.legend{margin-left:0}}
 @media(max-width:800px){
  header{height:auto;min-height:48px;padding:8px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}header .name{grid-column:1;grid-row:1}.counts{grid-column:1;grid-row:2;flex-wrap:wrap;min-width:0}.save-status{grid-column:2;grid-row:2;max-width:150px;text-align:right;justify-self:end}.hdr-actions{grid-column:2;grid-row:1;justify-self:end}.counts{gap:10px;font-size:10px}header .name{font-size:12px}#theme{padding:6px}
- body.slide-deck header{grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px}#slide-toggle{grid-column:1;grid-row:1}body.slide-deck header .name{grid-column:2}body.slide-deck .counts{grid-column:1 / 3}body.slide-deck .hdr-actions,body.slide-deck .save-status{grid-column:3}.tabs{grid-column:1 / -1;grid-row:3;overflow-x:auto}
- .reviewbar,main{padding-inline:10px;max-width:calc(var(--measure) + 20px)}.banner{padding-inline:10px;max-width:calc(var(--measure) + 20px)}
- .reviewbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-top:10px;padding-bottom:10px}.review-controls{display:contents}.review-controls label{grid-column:1 / -1}.legend{gap:8px;min-width:0}.margin-controls{justify-content:flex-end;flex-wrap:wrap}
- #base{width:174px}.row{grid-template-columns:minmax(0,1fr);gap:0}.para{margin-bottom:16px}.para.h{font-size:20px}.para.h1{font-size:26px}
+ body.slide-deck header{grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px}#slide-toggle{grid-column:1;grid-row:1}body.slide-deck header .name{grid-column:2}body.slide-deck .hdr-actions{grid-column:3}body.slide-deck .save-status{grid-column:1 / 3;grid-row:2;justify-self:start;text-align:left}.counts:empty{display:none}.tabs{grid-column:2 / 4;grid-row:2;justify-self:end;max-width:100%;overflow-x:auto}.tabs button{padding:4px 8px}
+ .reviewbar,main{padding-inline:10px;max-width:calc(var(--measure) + 20px)}
+ .reviewbar{padding-top:10px;padding-bottom:10px}.legend{gap:8px;min-width:0}.margin-controls{justify-content:flex-end;flex-wrap:wrap}
+ .row{grid-template-columns:minmax(0,1fr);gap:0}.para{margin-bottom:16px}.para.h{font-size:20px}.para.h1{font-size:26px}
  aside{position:static;width:auto;padding-top:0;margin-bottom:20px}.card{padding:12px 14px}.card:last-child{margin-bottom:0}
  .tools{right:0;top:-24px;flex-direction:row}.para:not(.gone)::after{top:-28px;right:0;width:120px;height:28px}.tools .icon{padding:5px}
  main{padding-top:12px;padding-bottom:80px}#status{left:16px;bottom:12px;max-width:calc(100vw - 32px)}
 }
-@media(hover:none){.tools,.slide-x{opacity:1;pointer-events:auto;visibility:visible}.slide-x{top:-15px}.slide-x span{display:none}.para{margin-top:28px}.para.h{margin-top:40px}.para.h1{margin-top:12px}.icon{min-width:32px;min-height:32px}}
-#tabs[hidden]{display:none}
-.card.note{--ac:var(--c-note)!important}
-.card.note .pill{color:var(--c-note)}
-.banner{margin:0 auto;max-width:calc(var(--measure) + 540px);padding:6px 14px 0;box-sizing:border-box;font:13px/1.45 var(--ui);color:var(--mut)}
+@media(hover:none){.tools{opacity:1;pointer-events:auto;visibility:visible}.para{margin-top:28px}.para.h{margin-top:40px}.para.h1{margin-top:12px}.icon{min-width:32px;min-height:32px}}
 </style></head><body>
 <header>
  <button class="icon" id="slide-toggle" type="button" aria-label="Show slides" title="Show slides" aria-expanded="false" aria-controls="slide-sidebar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5 8h2m-2 4h2m-2 4h2"/></svg></button>
  <span class="name" id="name"></span>
- <nav class="tabs" id="tabs" aria-label="Views" hidden><button type="button" data-tab="deck">Deck</button><button type="button" data-tab="changes">Changes</button><button type="button" data-tab="proposed">Proposed</button></nav>
  <span class="counts" id="counts" aria-label="Section word counts"></span>
  <span class="save-status" role="status" aria-live="polite"><span id="status">Loading...</span><span id="last-saved"></span></span>
- <!-- Undo and redo icons: Lucide undo-2 and redo-2, ISC License (see THIRD_PARTY_NOTICES.txt) -->
- <span class="hdr-actions"><button class="icon" id="undo" type="button" disabled hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="icon" id="redo" type="button" disabled hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button><button class="icon" id="present" type="button" title="Present full screen (Esc to leave)" aria-label="Present slides full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.5v5l4-2.5z"/><path d="M8 21h8M12 17v4"/></svg></button><button class="icon" id="theme" title="Light or dark" aria-label="Switch theme"></button></span>
+ <nav class="tabs" id="tabs" aria-label="Views" hidden><button type="button" data-tab="deck">Deck</button><button type="button" data-tab="changes">Changes</button><button type="button" data-tab="proposed">Proposed</button></nav>
+ <span class="hdr-actions"><button class="icon" id="undo" type="button" disabled hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="icon" id="redo" type="button" disabled hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button><button id="comment-count" class="icon" type="button" aria-expanded="false" aria-controls="cpanel" aria-label="Comments and notes" data-tip="Comments and notes (Ctrl/⌘L)"></button><button class="icon" id="copy-all" type="button" aria-label="Copy the text shown"></button><button class="icon" id="present" type="button" title="Present full screen (Esc to leave)" aria-label="Present slides full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.5v5l4-2.5z"/><path d="M8 21h8M12 17v4"/></svg></button><button class="icon" id="theme" title="Light or dark" aria-label="Switch theme"></button></span>
 </header>
 <nav id="slide-sidebar" aria-label="Slides" hidden><ol id="slide-list"></ol></nav>
 <div id="workspace">
 <div class="reviewbar" aria-label="Review controls">
  <div class="review-controls">
-  <button id="display" type="button" aria-pressed="false" aria-label="Show changes">Show changes</button>
-  <button id="last-edit" type="button" title="Show your last saved edit as a word diff for 60 s" hidden>Your last edit</button>
-  <label class="comparison">Changes since <select id="base" aria-label="Compare with version"></select></label>
+  <button class="icon" id="history" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Earlier versions"></button>
   <span class="legend" id="legend" aria-label="Authors"></span>
  </div>
- <div class="margin-controls"><button id="comment-count" type="button" aria-expanded="false" aria-controls="cpanel" title="Comments and notes (Ctrl/⌘L)">Comments</button><button class="icon add-note" id="add-note" type="button" title="Add note" aria-label="Add note"></button></div>
 </div>
-<p class="banner" id="banner" hidden></p>
 <main id="doc"></main>
 </div>
-<section id="cpanel" aria-label="All comments" inert><div id="cp-grip" role="separator" aria-orientation="vertical" aria-label="Resize comments panel" title="Drag to resize"></div><div class="cp-head"><nav class="tabs" id="cp-tabs" aria-label="Comments and notes"></nav><button class="icon add-note" id="cp-add-note" type="button" title="Add note" aria-label="Add note"></button><button class="icon" id="cp-close" type="button" title="Close comments" aria-label="Close comments">&times;</button></div><div id="cp-list"></div></section>
+<section id="cpanel" aria-label="All comments" inert><div id="cp-grip" role="separator" aria-orientation="vertical" aria-label="Resize comments panel" title="Drag to resize"></div><div class="cp-head"><nav class="tabs" id="cp-tabs" aria-label="Comments and notes"></nav><button class="icon add-note" id="cp-add-note" type="button" title="Add note" aria-label="Add note"></button><button class="icon" id="cp-sort" type="button" aria-label="Sort notes" hidden></button><button class="icon" id="cp-close" type="button" title="Close comments" aria-label="Close comments"></button></div><div id="cp-list"></div></section>
 <div id="deck-style" hidden></div>
+<div id="history-menu" role="menu" hidden></div>
 <div id="show" tabindex="-1" hidden><div id="show-stage"></div><div id="show-tip" hidden></div><nav id="show-bar" aria-label="Presentation"><button type="button" data-go="first">First page</button><button type="button" data-go="prev" aria-label="Previous slide" title="Previous slide">←</button><select id="show-pages" aria-label="Go to page"></select><button type="button" data-go="next" aria-label="Next slide" title="Next slide">→</button><span id="show-count"></span><button type="button" data-go="exit" title="Back to editing (Esc)">Exit</button></nav></div>
 <div id="selection-tools" role="toolbar" aria-label="Selected text" hidden><button id="selc" type="button" aria-label="Comment on selection" title="Comment on selection (C)"><kbd>C</kbd>Comment</button><button id="selh" type="button" aria-label="Highlight selection" title="Highlight selection (H)"><kbd>H</kbd>Highlight</button></div>
 <button class="icon" id="selb" title="Bold (⌘B)">B</button>
@@ -209,8 +227,27 @@ const SVG={
  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+ done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+ circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
+ reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>',
+ reopen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+ less:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>',
+ panel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+ sides:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/></svg>',
+ checks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7 9.5 17 6 13.5"/><path d="m22 7-8.5 10"/><path d="m2 13.5 3.5 3.5"/></svg>',
+ filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>',
+ newest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg>',
+ oldest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 12h4"/><path d="M11 16h7"/><path d="M11 20h10"/></svg>',
+ copyall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/><path d="M11 14h7M11 17h5"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ eyeoff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'};
-let S=null, base=null, editing=null, pending=null, displayMode='clean';
+let wantV=null, S=null, base=null, editing=null, pending=null, displayMode='clean';
 const $=id=>document.getElementById(id);
 let slidesOpen=false, activeSlide=null, draggedSlide=null, tab='deck', deckWidth=960;
 try{slidesOpen=localStorage.getItem('collab_slides:'+location.pathname)==='open'}catch(e){}
@@ -219,19 +256,25 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const tm=t=>{const d=new Date(t*1000),n=new Date();return (d.toDateString()===n.toDateString()?'':d.toLocaleDateString([], {month:'short',day:'numeric'})+' ')+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
 function col(a){ if(!a)return 'var(--c-ext)'; const x=a.toLowerCase();
  if(S&&x.startsWith(S.me.toLowerCase())) return 'var(--c-me)';
- if(x.startsWith('claude'))return 'var(--c-claude)'; if(x.startsWith('codex'))return 'var(--c-codex)';
- if(x.startsWith('chatgpt')||x.startsWith('gpt'))return 'var(--c-chatgpt)'; return 'var(--c-ext)'}
+ if(/^(claude|codex|chatgpt|gpt)/.test(x))return 'var(--c-claude)'; return 'var(--c-ext)'}
 let lastSaved=null, saveError='', saving=0, notice='', noticeTimer=null;
 const dirtyEditors=new Set();
 function updateSaveStatus(){
  $('status').textContent=saving?'Saving...':saveError?'Not saved':notice||(dirtyEditors.size?'Saving...':lastSaved?'Saved':'Loading...');
- $('status').title=saveError||notice;
+ $('status').dataset.tip=saveError||notice;
  $('last-saved').textContent=lastSaved?'Last saved '+new Date(lastSaved*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'';
- $('last-saved').title=lastSaved?new Date(lastSaved*1000).toLocaleString():'';
+ $('last-saved').dataset.tip=lastSaved?new Date(lastSaved*1000).toLocaleString():'';
 }
 function confirmSaved(ts){if(ts)lastSaved=Math.max(lastSaved||0,ts);updateSaveStatus()}
 async function api(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:AbortSignal.timeout(20000)});return r.json().then(j=>({status:r.status,...j}))}
 let loadRequest=0, lastApplied=0;
+// While the user types in one block, another author's changes to the other blocks are shown in place; the block being typed in is never touched.
+function softApply(j){
+ if(S.rows.length!==j.rows.length||S.rows.some((r,k)=>r.i!==j.rows[k].i))return false;
+ S.rows.forEach((r,k)=>{const n=j.rows[k];if(r===editing.r||!r._p||r.cur===n.cur)return;
+  Object.assign(r,{cur:n.cur,old:n.old,segs:n.segs});const prose=r._p.querySelector('.prose');if(prose)prose.innerHTML=view(r)});
+ if(S.kind==='html')scheduleLayout();
+ S.rev=j.rev;return true}
 async function load(force){
  const request=++loadRequest;
  const q='/state?base='+(base===null?'':base)+(force||!S?'':'&rev='+S.rev);
@@ -239,17 +282,21 @@ async function load(force){
  if(request<lastApplied)return;
  if(saveError==='Cannot reach the server')saveError='';
  confirmSaved(j.last_saved);if(j.same)return;
- if(editing||dirtyEditors.size||saving||draggedSlide||selInfo()){pending=j;return}
- lastApplied=request; S=j; if(base!==null&&base>=S.latest)base=null; render();
+ if(editing||dirtyEditors.size||saving||draggedSlide||selInfo()){if(editing?.r&&!editing.box&&softApply(j))return;pending=j;return}
+ lastApplied=request; S=j; if(wantV!==null){const q=S.passes[wantV];wantV=null;if(q&&q.v!==base&&q.v<=S.latest){base=q.v;return load(true)}}
+ if(base!==null&&base>S.latest)base=null; render();
 }
 // ---------- markdown ----------
-function inl(s){return s.replace(/\*\*([^*\n]+?)\*\*/g,'<strong>$1</strong>')
+const imgSrc=u=>/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(u)?u:'/doc-file/'+u.split('/').map(encodeURIComponent).join('/');
+function inl(s){return s.replace(/!\[([^\]\n]*)\]\(([^)\s]+)\)/g,(m,alt,u)=>`<img src="${imgSrc(u.replace(/&amp;/g,'&'))}" alt="${alt}" data-md="${m.replace(/"/g,'&quot;')}" contenteditable="false" draggable="false">`).replace(/\*\*([^*\n]+?)\*\*/g,'<strong>$1</strong>')
  .replace(/(^|[^*\w])\*([^*\n]+?)\*(?!\w)/g,'$1<em>$2</em>').replace(/`([^`\n]+)`/g,'<code>$1</code>')
  .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank">$1</a>')}
 function md(h){return h.split('\n').map(l=>inl(l.replace(/^((?:<[^>]+>)*)#{1,6}\s+/,'$1').replace(/^((?:<[^>]+>)*)(\s*)[-*]\s+/,'$1$2&bull; ').replace(/^((?:<[^>]+>)*)&gt;\s?/,'$1'))).join('\n')}
+function tableHtml(t){const a=i=>t.align[i]?` style="text-align:${t.align[i]}"`:'';
+ return '<div class="md-box"><table class="md-table"><thead><tr>'+t.header.map((c,i)=>`<th${a(i)}>${inl(esc(c))}</th>`).join('')+'</tr></thead><tbody>'+t.rows.map(r=>'<tr>'+r.map((c,i)=>`<td${a(i)}>${inl(esc(c))}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>'}
 function segHtml(segs){return segs.map(s=>{const t=esc(s.t);
- if(s.op==='ins')return `<ins style="--ac:${col(s.a)}" title="${esc(s.a||'')}">${t}</ins>`;
- if(s.op==='del')return `<del style="--dc:${s.a?col(s.a):'var(--del)'}" title="${s.a?'removed by '+esc(s.a):'removed'}">${t}</del>`;
+ if(s.op==='ins')return `<ins style="--ac:${col(s.a)}">${t}</ins>`;
+ if(s.op==='del')return `<del style="--dc:${s.a?col(s.a):'var(--del)'}">${t}</del>`;
  return t}).join('')}
 function view(r){
  if(lastEdit&&Date.now()<lastEdit.until&&r.cur?.trim()===lastEdit.cur){const h=t=>S.kind==='html'?t:md(esc(t));
@@ -258,9 +305,11 @@ function view(r){
   if(r.cur===null)return '<del class="blk">'+bare(r.old)+'</del>';
   return displayMode==='clean'||r.old===r.cur?r.cur:htmlDiff(r);
  }
- return displayMode==='clean'&&r.cur!==null?md(esc(r.cur)):md(segHtml(r.segs));
+ return displayMode==='clean'&&r.cur!==null?(r.table?tableHtml(r.table):md(esc(r.cur))):md(segHtml(r.segs));
 }
 // ---------- HTML blocks: rendered, never source ----------
+// A slide whose content is drawn by a script (an animated scene, a canvas) has no markup to edit: it shows as a fixed frame and plays in the slide show.
+const SCRIPTED='[data-scene],[data-script],canvas';
 const ATOMIC='.katex,math,svg,img,video,canvas,iframe,style,script';
 function frag(html){const t=document.createElement('template');t.innerHTML=html||'';return t}
 function bare(html){const t=frag(html);t.content.querySelectorAll('style,script,link,meta').forEach(x=>x.remove());return t.innerHTML}
@@ -301,7 +350,7 @@ function htmlDiff(r){
  const insSegs=r.segs.filter(s=>s.op==='ins'),delAuthor=r.segs.find(s=>s.op==='del')?.a;
  const author=w=>(insSegs.find(s=>s.t.replace(/<[^>]*>/g,' ').includes(w))||insSegs.at(-1))?.a;
  const mk=(tag,text,a)=>{const x=document.createElement(tag);x.textContent=text;
-  if(tag==='ins'){x.style.setProperty('--ac',col(a));x.title=a||''}else x.title=a?'removed by '+a:'removed';return x};
+  if(tag==='ins')x.style.setProperty('--ac',col(a));return x};
  let k=0;
  nodes.forEach((n,ni)=>{const f=document.createDocumentFragment();let run=null,ws='';
   n.data.split(/(\s+)/).forEach(tok=>{
@@ -325,18 +374,16 @@ function render(){
  $('name').textContent=S.name; document.title=S.name;
  const secs=sections();
  $('counts').innerHTML=secs.filter(c=>c.lim).map(c=>`<span class="${c.n>c.lim?'over':''}">${esc(c.name)} <b>${c.n}</b>/${c.lim}</span>`).join('');
- $('base').innerHTML=S.versions.slice(0,-1).map(v=>`<option title="${esc(v.author)} · ${tm(v.ts)}${v.note?' · '+esc(v.note):''}" value="${v.v}" ${v.v===S.base?'selected':''}>v${v.v} · ${esc(v.author.split(/\s+/)[0])} · ${new Date(v.ts*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</option>`).reverse().join('')||'<option>first version</option>';
- const selectedVersion=S.versions.find(v=>v.v===S.base);
- $('base').title=selectedVersion?`v${selectedVersion.v} · ${tm(selectedVersion.ts)}${selectedVersion.note?' · '+selectedVersion.note:''}`:'';
+ updateHistory();
  const au=[...new Set(S.versions.map(v=>v.author).concat(S.comments.flatMap(c=>[c.author,...c.replies.map(r=>r.author)])))].filter(a=>a!=='Base');
  $('legend').innerHTML=au.map(a=>`<span><i style="background:${col(a)}"></i>${esc(a)}</span>`).join('');
  const comments=S.comments.filter(c=>c.kind!=='note'), nres=comments.filter(c=>c.resolved).length;
- $('comment-count').textContent=`Comments · ${comments.length-nres}`;
+ $('comment-count').innerHTML=SVG.comment+`<b class="badge">${comments.length-nres}</b>`;$('comment-count').ariaLabel=`Comments and notes, ${comments.length-nres} open`;
  $('undo').hidden=$('redo').hidden=!('undo' in S);setUndo('undo');setUndo('redo');
  const deckish=S.kind==='html'&&S.slide_deck;
  if(!deckish)tab='deck';
- $('tabs').hidden=!deckish;$('present').hidden=!deckish||!S.slides.length;
- $('tabs').querySelector('[data-tab=changes]').innerHTML='Changes'+(S.changes.length?` <b>${S.changes.length}</b>`:'');
+ $('tabs').hidden=!deckish;$('copy-all').hidden=deckish;$('present').hidden=!deckish||!S.slides.length;
+ $('tabs').querySelector('[data-tab=changes]').innerHTML='Changes'+(S.changes.some(c=>!c.decision)?` <b>${S.changes.filter(c=>!c.decision).length}</b>`:'');
  $('tabs').querySelector('[data-tab=proposed]').innerHTML='Proposed'+(S.proposals.length?` <b>${S.proposals.length}</b>`:'');
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
  document.body.classList.toggle('tab-other',tab!=='deck');
@@ -344,7 +391,6 @@ function render(){
  $('deck-style').innerHTML=tab==='deck'?'':S.rows.filter(r=>r.cur&&/<style/i.test(r.cur)).map(r=>[...frag(r.cur).content.querySelectorAll('style')].map(x=>x.outerHTML).join('')).join('');
  renderComments();
  const doc=$('doc'); doc.innerHTML='';
- $('banner').textContent=S.banner||'';$('banner').hidden=!S.banner||tab!=='deck';
  if(tab==='changes'){renderChanges();renderSlides();observeLayout();return}
  const pend=new Set(tab==='deck'?S.pending_blocks:[]),slideTops=new Set();
  let lastCur=-1, secIdx=-1;
@@ -363,21 +409,22 @@ function render(){
      button.onclick=()=>changeSlide('restore',r.slide);p.prepend(button);
     }
    }else{
-    const after=lastCur;p.insertAdjacentHTML('beforeend',`<span class="tools"><button class="icon" title="Restore this paragraph">${SVG.history}</button></span>`);
+    const after=lastCur;p.insertAdjacentHTML('beforeend',`<span class="tools"><button class="icon" data-tip="Restore this paragraph">${SVG.history}</button></span>`);
     p.querySelector('.tools button').onclick=e=>{e.stopPropagation();save(null,'',r.old,after)};
    }
   } else {
    lastCur=r.i;
    const hm=S.kind!=='html'&&r.cur.match(/^(#{1,6})\s/); if(hm){p.classList.add('h','h'+hm[1].length)}
    p.innerHTML='<span class="prose">'+view(r)+'</span>';
-   if(hm&&hm[1].length===2){secIdx++;const sc=secs[secIdx];if(sc)p.insertAdjacentHTML('beforeend',`<span class="secbar"><button data-copy="${secIdx}">Copy section</button></span>`)}
-   p.insertAdjacentHTML('beforeend',`<span class="tools"><button class="icon" data-act="c" title="Comment on this paragraph">${SVG.comment}</button><button class="icon" data-act="n" title="Add note here" aria-label="Add note here">${SVG.plus}</button><button class="icon" data-act="h" title="Earlier versions of this paragraph">${SVG.history}</button><button class="icon del" data-act="d" title="Delete this paragraph (restore it from the struck version below)">${SVG.trash}</button></span>`);
+   if(S.kind==='html')p.querySelectorAll(SCRIPTED).forEach(x=>{x.contentEditable='false';x.dataset.scripted=''});
+   if(hm&&hm[1].length>=2)p.insertAdjacentHTML('beforeend',`<button type="button" class="ci sec-copy" data-copy="${r.i}" aria-label="Copy section" data-tip="Copy section (this heading and everything under it)">${SVG.copy}</button>`)
+   p.insertAdjacentHTML('beforeend',`<span class="tools"><button class="icon" data-act="c" data-tip="Comment on this paragraph">${SVG.comment}</button>${S.slide_deck||hm?'':`<button class="icon" data-act="n" data-tip="Add note here" aria-label="Add note here">${SVG.plus}</button>`}<button class="icon" data-act="h" data-tip="Earlier versions of this paragraph">${SVG.history}</button><button class="icon del" data-act="d" data-tip="${r.slide?'Delete this slide (restore it from the history menu)':'Delete this paragraph (restore it from the struck version below)'}">${SVG.trash}</button></span>`);
    p.dataset.i=r.i;p._r=r;if(pend.has(r.i))row.classList.add('pending');
-   if(tab==='deck'&&S.slide_deck&&S.slides.includes(r.slide)&&!slideTops.has(r.slide)){slideTops.add(r.slide);p.append(slideX(r.slide))}
-   p.onclick=e=>{ if(e.target.closest('.secbar'))return;
+   if(tab==='deck'&&S.slide_deck&&S.slides.includes(r.slide)&&!slideTops.has(r.slide)){slideTops.add(r.slide);p.dataset.slideNo=S.slides.indexOf(r.slide)+1}
+   p.onclick=e=>{ if(e.target.closest('.secbar,.sec-copy'))return;
      if(e.target.closest('a[href]')){if(S.kind==='html'||e.metaKey||e.ctrlKey)return;e.preventDefault()}
      if(e.target===p&&(e.offsetX>p.clientWidth||e.offsetY<0))return; const b=e.target.closest('.tools button');
-     if(b){e.stopPropagation(); if(b.dataset.act==='d'){save(r.i,r.cur,'',undefined,undefined,r.proposal);return} if(b.dataset.act==='h')showHist(r,b);else newComment(r,'',b.dataset.act==='n'?'note':'comment');return}
+     if(b){e.stopPropagation(); if(b.dataset.act==='d'){if(r.slide&&!(askDelete.key==='b'+r.i&&Date.now()<askDelete.until)){askDelete={key:'b'+r.i,until:Date.now()+3000};b.classList.add('confirm');b.dataset.tip='Click again to delete this slide';setTimeout(()=>{b.classList.remove('confirm');b.dataset.tip='Delete this slide (restore it from the history menu)'},3000);return}askDelete.key=null;save(r.i,r.cur,'',undefined,undefined,r.proposal);return} if(b.dataset.act==='h')showHist(r,b);else newComment(r,'',b.dataset.act==='n'?'note':'comment');return}
      const sel=getSelection(); if(sel&&!sel.isCollapsed&&p.contains(sel.anchorNode))return; edit(r,p,e)};
    S.comments.filter(c=>c.row===r.i&&(c.proposal||null)===(r.proposal||null)&&!c.resolved).sort((a,b)=>a.ts-b.ts).forEach(c=>{aside.appendChild(card(c));mark(p,c)});
   }
@@ -395,7 +442,7 @@ function render(){
   const section=document.createElement('section');section.className='unanchored-comments';
   section.innerHTML='<h2>Unanchored comments</h2>';section.append(...unanchored.map(card));doc.append(section);
  }
- doc.querySelectorAll('[data-copy]').forEach(b=>b.onclick=e=>{e.stopPropagation();copyText(secs[+b.dataset.copy].paras.join('\n\n'),b)});
+ doc.querySelectorAll('[data-copy]').forEach(b=>b.onclick=e=>{e.stopPropagation();copyText(sectionText(+b.dataset.copy),b)});
  renderSlides();
  observeLayout();refreshSelectionHighlights();
 }
@@ -420,6 +467,8 @@ function fitSlidePreviews(){
  for(const frame of $('slide-list').querySelectorAll('.slide-preview')){
   const content=frame.firstElementChild;
   if(!frame.clientWidth||!content.offsetHeight)continue;
+  const deck=content.querySelector('section.slide');
+  if(deck){const w=slideDesign(deck).w;content.style.width=w+'px';content.style.setProperty('--preview-scale',frame.clientWidth/w);frame.style.height=deck.getBoundingClientRect().height.toFixed(2)+'px';continue}
   const scale=Math.min(frame.clientWidth/content.offsetWidth,145/content.offsetHeight);
   content.style.setProperty('--preview-scale',scale);
   frame.style.height=Math.ceil(content.offsetHeight*scale)+'px';
@@ -445,7 +494,7 @@ function renderSlides(){
   const label=`Slide ${i+1}: ${title}`;
   const item=document.createElement('li');item.className='slide-item';
   item.innerHTML=`<button class="slide-link" draggable="true" aria-label="${esc(label)}" title="${esc(title)}" aria-current="${key===activeSlide}"><span class="slide-preview" aria-hidden="true"></span><span class="slide-caption">${i+1}. ${esc(title)}</span></button>`+
-   `<div class="slide-actions"><button class="icon" data-move="up" title="Move slide up" aria-label="Move ${esc(label.toLowerCase())} up" ${i===0?'disabled':''}>↑</button><button class="icon" data-move="down" title="Move slide down" aria-label="Move ${esc(label.toLowerCase())} down" ${i===S.slides.length-1?'disabled':''}>↓</button><button class="icon slide-delete" aria-label="Delete ${esc(label.charAt(0).toLowerCase()+label.slice(1))}" title="Delete this slide">${SVG.trash}</button></div>`;
+   `<div class="slide-actions"><button class="icon" data-move="up" title="Move slide up" aria-label="Move ${esc(label.toLowerCase())} up" ${i===0?'disabled':''}>↑</button><button class="icon" data-move="down" title="Move slide down" aria-label="Move ${esc(label.toLowerCase())} down" ${i===S.slides.length-1?'disabled':''}>↓</button><button class="icon slide-delete" aria-label="Delete ${esc(label.charAt(0).toLowerCase()+label.slice(1))}" data-tip="Delete this slide">${SVG.trash}</button></div>`;
   const link=item.querySelector('.slide-link'),preview=item.querySelector('.slide-preview');
   // A miniature is decorative. Keep its original layout and remove all interaction.
   content.inert=true;preview.append(content);slidePreviewObserver.observe(content);
@@ -455,7 +504,11 @@ function renderSlides(){
    if(matchMedia('(max-width:1099px)').matches)$('slide-toggle').click();
    rows[0]?._p?.parentElement.scrollIntoView({block:'start'});
   };
-  item.querySelector('.slide-delete').onclick=()=>{if(confirm(`Delete slide ${i+1}, “${title}”?`))changeSlide('delete',key)};
+  const del=item.querySelector('.slide-delete');
+  if(askDelete.key===key&&Date.now()<askDelete.until){del.classList.add('confirm');del.dataset.tip='Click again to delete slide '+(i+1)}
+  del.onclick=()=>{
+   if(askDelete.key===key&&Date.now()<askDelete.until){askDelete.key=null;changeSlide('delete',key);return}
+   askDelete={key,until:Date.now()+3000};del.classList.add('confirm');del.dataset.tip='Click again to delete slide '+(i+1);del.removeAttribute('title');setTimeout(()=>{del.classList.remove('confirm');del.dataset.tip='Delete this slide'},3000)};
   item.querySelector('[data-move=up]').onclick=()=>changeSlide('move',key,S.slides[i-1]);
   item.querySelector('[data-move=down]').onclick=()=>changeSlide('move',key,S.slides[i+2]??null);
   link.ondragstart=e=>{draggedSlide=key;e.dataTransfer.setData('text/plain',key);e.dataTransfer.effectAllowed='move'};
@@ -472,22 +525,40 @@ function renderSlides(){
  }
  fitSlidePreviews();
 }
-// ---------- undo and redo: each is a new version on the server, so nothing is lost ----------
+// ---------- undo and redo ----------
+// The user's page actions are kept in order: comment actions here (each remembers the comment before and after), document saves as a
+// marker that the server's own version undo answers. Undo takes the newest, redo the newest undone.
 const mac=/Mac|iPhone|iPad/.test(navigator.platform);
-function setUndo(op){const b=$(op),v=S[op],name=op==='undo'?'Undo':'Redo';
- b.disabled=!v;b.title=b.ariaLabel=v?`${name} v${v.v} by ${v.author}: ${v.note||'edit'} (${mac?(op==='redo'?'⇧⌘Z':'⌘Z'):(op==='redo'?'Ctrl+Shift+Z':'Ctrl+Z')})`:`Nothing to ${op}`}
+let acts=[], undone=[];
+function pushUndo(id,undo,redo){acts.push({kind:'c',id,undo,redo});undone=[];if(S)setUndo('undo'),setUndo('redo')}
+function markDoc(){if(acts.at(-1)?.kind!=='d')acts.push({kind:'d'});undone=[]}
+async function commentAct(path,body,undo,redo){
+ let j;try{j=await api(path,body)}catch(e){j={ok:false,error:'The server could not save this.'}}
+ if(j.ok)pushUndo(body.id,undo,redo);else alert(j.error||'Not saved');
+ await load(true);return j}
+function setUndo(op){const b=$(op),stack=op==='undo'?acts:undone,name=op==='undo'?'Undo':'Redo';
+ b.disabled=!stack.length&&!S[op];
+ const keys=op==='undo'?(mac?'⌘Z':'Ctrl+Z'):(mac?'⇧⌘Z or ⌘Y':'Ctrl+Shift+Z or Ctrl+Y');
+ b.ariaLabel=b.dataset.tip=b.disabled?`Nothing to ${op}`:`${name} (${keys})`;b.removeAttribute('title')}
 function flashStatus(t){notice=t;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice='';updateSaveStatus()},6000);updateSaveStatus()}
 async function undoRedo(op){
  if(editing?.box)return;if(editing?.ta)editing.ta.blur();
  // a save can queue its own follow-up save, so wait until the queue stops growing
  let queued;do{queued=chain;await queued}while(queued!==chain);
  if(dirtyEditors.size||saving)return;
+ const from=op==='undo'?acts:undone,to=op==='undo'?undone:acts,top=from.at(-1);
+ if(top?.kind==='c'){
+  const target=op==='undo'?top.undo:top.redo;
+  let j;try{j=await api('/comment/patch',{id:top.id,...target})}catch(e){j={ok:false,error:'The server could not save this.'}}
+  if(!j.ok){flashStatus(j.error||'Not saved');return}
+  from.pop();to.push(top);confirmSaved(j.last_saved);flashStatus(op==='undo'?'Undid a comment change':'Redid a comment change');
+  await load(true);return}
  await load(true);const v=S[op];if(!v)return;
  saving++;updateSaveStatus();let j;
  try{j=await api('/undo',{op,v:v.v})}catch(e){j={ok:false,error:'The server could not save this.'}}
  saving--;
- if(j.ok){saveError='';confirmSaved(j.last_saved);flashStatus((op==='undo'?'Undid: ':'Redid: ')+j.note)}
- else{updateSaveStatus();alert(j.error)}
+ if(j.ok){if(top?.kind==='d'){from.pop();to.push(top)}saveError='';confirmSaved(j.last_saved);flashStatus((op==='undo'?'Undid: ':'Redid: ')+j.note)}
+ else{updateSaveStatus();flashStatus(j.error)}
  await load(true)}
 $('undo').onclick=()=>undoRedo('undo');$('redo').onclick=()=>undoRedo('redo');
 // Cmd/Ctrl+Z outside an editor; inside an open editor the browser's own text undo applies.
@@ -505,21 +576,13 @@ document.addEventListener('keydown',e=>{
   }
   return;
  }
- if(key==='z'&&!editing&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')){
-  e.preventDefault();undoRedo(e.shiftKey?'redo':'undo')
+ if((key==='z'||key==='y')&&!editing&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')){
+  e.preventDefault();undoRedo(key==='y'||e.shiftKey?'redo':'undo')
  }
 });
-// Delete slide, on a slide card's top right: the first click asks, a second click within 3 s deletes the whole slide.
+// Delete slide (sidebar): the first click asks, a second click within 3 s deletes the whole slide.
 // The question is kept by slide, so a re-render from polling does not reset it.
 let askDelete={key:null,until:0};
-function slideX(key){const x=document.createElement('button');x.type='button';x.className='icon slide-x';x.title=x.ariaLabel='Delete this slide';
- const asking=()=>askDelete.key===key&&Date.now()<askDelete.until;
- const show=()=>{x.classList.toggle('confirm',asking());x.innerHTML=asking()?'Click again to delete':SVG.trash+'<span>Delete slide</span>'};
- x.onclick=e=>{e.stopPropagation();
-  if(asking()){askDelete.key=null;changeSlide('delete',key);return}
-  askDelete={key,until:Date.now()+3000};show();setTimeout(show,3000)};
- show();if(asking())setTimeout(show,askDelete.until-Date.now());
- return x}
 async function changeSlide(op,slide,before=null){
  const expected=S.slides;
  const blocks=op==='delete'?S.rows.filter(r=>r.cur!==null&&r.slide===slide).map(r=>r.cur):null;
@@ -539,7 +602,21 @@ async function changeSlide(op,slide,before=null){
 }
 let layoutFrame=null;
 const layoutObserver=new ResizeObserver(()=>scheduleLayout());
-function scheduleLayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(layoutComments)}
+// A slide's design size (px, before any zoom): --slide-w and --slide-h, which the converter writes from the deck's own CSS (@page size,
+// or the width and height of its slide rule); a deck without them is measured once with no zoom, 1280 x 720 when it has no size at all.
+// The slide editor, the thumbnail sidebar and the slide show all fit slides with this one measure.
+const designs=new WeakMap();
+function slideDesign(s){
+ let d=designs.get(s);
+ if(!d){const c=getComputedStyle(s);let w=parseFloat(c.getPropertyValue('--slide-w')),h=parseFloat(c.getPropertyValue('--slide-h'));
+  if(!(w>0&&h>0)){const z=s.style.zoom;s.style.zoom='';w=s.offsetWidth;h=s.offsetHeight;s.style.zoom=z}
+  if(!(w>0&&h>0)){w=1280;h=720}
+  d={w,h};designs.set(s,d)}
+ return d}
+// Each slide in the editor is zoomed to the width of the box that holds it, so its ratio never changes.
+function fitSlides(){for(const s of document.querySelectorAll('#doc section.slide')){
+ const host=s.closest('.para,.body,.side-body,.proposal-body')||s.parentElement;const z=Math.min(1,host.clientWidth/slideDesign(s).w);if(z>0)s.style.zoom=z}}
+function scheduleLayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{fitSlides();layoutComments()})}
 function observeLayout(){
  layoutObserver.disconnect();layoutObserver.observe($('doc'));
  document.querySelectorAll('.row,aside').forEach(el=>layoutObserver.observe(el));scheduleLayout();
@@ -552,13 +629,6 @@ function layoutComments(){
  });
  const doc=$('doc'),mobile=matchMedia('(max-width:800px)').matches;
  doc.querySelectorAll('.row > aside,.unanchored-comments').forEach(el=>{el.inert=cpOpen});
- const prose=doc.querySelector('.row:not(.blank):not(.deleted) .para');
- if(!mobile){
-  const width=Math.floor(innerWidth-(prose?.getBoundingClientRect().right||0)-20);
-  const value=Math.max(180,width)+'px';
-  if(document.documentElement.style.getPropertyValue('--comments-available')!==value)
-   document.documentElement.style.setProperty('--comments-available',value);
- }
  let bottom=0,contentBottom=0;
  doc.querySelectorAll('.row').forEach(row=>{
   const aside=row.querySelector('aside');aside.style.top='';
@@ -578,15 +648,15 @@ function layoutComments(){
 }
 window.addEventListener('resize',scheduleLayout);
 function mark(p,c){ if(displayMode==='clean'||!c.quote)return; const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('del,.tools,.secbar')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
- let n; while(n=w.nextNode()){const k=n.data.indexOf(c.quote); if(k>=0){const r=document.createRange();r.setStart(n,k);r.setEnd(n,k+c.quote.length);const m=document.createElement('mark');m.style.setProperty('--ac',col(c.author));m.title=c.id+' · '+c.author;r.surroundContents(m);return}}}
-// ---------- the user's last saved edit: a word diff on that block for 60 s or until the user clicks elsewhere ----------
+ let n; while(n=w.nextNode()){const k=n.data.indexOf(c.quote); if(k>=0){const r=document.createRange();r.setStart(n,k);r.setEnd(n,k+c.quote.length);const m=document.createElement('mark');m.style.setProperty('--ac',col(c.author));r.surroundContents(m);return}}}
+// ---------- your last saved edit: a word diff on that block for 60 s or until you click elsewhere ----------
 let lastEdit=null;
 function lastEditRow(){return lastEdit&&S.rows.find(r=>r._p?.isConnected&&r.cur?.trim()===lastEdit.cur)}
 function refreshLastEdit(){const r=lastEditRow(),prose=r?._p.querySelector('.prose');if(prose&&editing?.r!==r)prose.innerHTML=view(r)}
-function noteEdit(old,cur){if(old===cur)return;lastEdit={old,cur:cur.trim(),until:Date.now()+60000};$('last-edit').hidden=false;refreshLastEdit();setTimeout(refreshLastEdit,60001)}
+function noteEdit(old,cur){if(old===cur)return;lastEdit={old,cur:cur.trim(),until:Date.now()+60000};refreshLastEdit();setTimeout(refreshLastEdit,60001)}
 document.addEventListener('mousedown',e=>{const r=lastEditRow();if(r&&Date.now()<lastEdit.until&&!r._p.contains(e.target)){lastEdit.until=0;
  document.addEventListener('mouseup',()=>setTimeout(refreshLastEdit,0),{once:true})}},true);
-$('last-edit').onclick=()=>{if(!lastEdit)return;lastEdit.until=Date.now()+60000;refreshLastEdit();lastEditRow()?._p.parentElement.scrollIntoView({block:'center'});setTimeout(refreshLastEdit,60001)};
+function showLastEdit(){if(!lastEdit)return;lastEdit.until=Date.now()+60000;refreshLastEdit();lastEditRow()?._p.parentElement.scrollIntoView({block:'center'});setTimeout(refreshLastEdit,60001)}
 // ---------- editing ----------
 function markdownFromEditor(el, source){
  const serialize=node=>{
@@ -599,6 +669,7 @@ function markdownFromEditor(el, source){
    case 'b':case 'strong':return text?'**'+text+'**':'';
    case 'i':case 'em':return text?'*'+text+'*':'';
    case 'code':return text?String.fromCharCode(96)+text+String.fromCharCode(96):'';
+   case 'img':return node.dataset.md?node.dataset.md.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"'):'';
    case 'a':return text?'['+text+']('+node.getAttribute('href')+')':'';
    case 'div':case 'p':return '\n'+text;
    default:return text;
@@ -615,10 +686,16 @@ function markdownFromEditor(el, source){
   return (quote||'')+line;
  }).join('\n');
 }
+// Chromium on a Mac ignores End and Ctrl+End inside this editor (it scrolls instead), so move the caret here
+function endKeys(ev){
+ if((ev.key!=='End'&&ev.key!=='Home')||ev.metaKey||ev.altKey)return;
+ ev.preventDefault();
+ getSelection().modify(ev.shiftKey?'extend':'move',ev.key==='End'?'forward':'backward',ev.ctrlKey?'documentboundary':'lineboundary')}
 function edit(r,p,e){
  if(editing)return;
- if(S.kind==='html')return editHtml(r,p,e);
+ if(S.kind==='html')return p.querySelector(SCRIPTED)?undefined:editHtml(r,p,e);
  const el=p.querySelector('.prose'),orig=r.cur;
+ if(r.table)el.textContent=orig;
  el.querySelectorAll('del').forEach(node=>node.contentEditable='false');
  const initial=el.innerHTML;
  const read=()=>el.innerHTML===initial?orig:markdownFromEditor(el,orig);
@@ -628,11 +705,11 @@ function edit(r,p,e){
  el.contentEditable='true';el.focus({preventScroll:true});
  if(at&&el.contains(at.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(at)}
  updateSaveStatus();
- el.oninput=()=>{dirtyEditors.add(editing);saveError='';updateSaveStatus();flush();live()};
+ presence();el.oninput=()=>{dirtyEditors.add(editing);saveError='';updateSaveStatus();flush();live()};
  el.onpaste=ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'))};
- el.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();el.blur()}};
+ el.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();el.blur()}else endKeys(ev)};
  el.onblur=async()=>{
-  const ed=editing;editing=null;r.cur=read();ed.read=()=>r.cur;
+  const ed=editing;editing=null;r.cur=read();ed.read=()=>r.cur;recentBlock={r,until:Date.now()+5000};presence();
   el.removeAttribute('contenteditable');
   el.querySelectorAll('del[contenteditable]').forEach(node=>node.removeAttribute('contenteditable'));
   noteEdit(ed.first,r.cur);
@@ -664,10 +741,10 @@ function editHtml(r,p,e){
  const at=e&&caretAt(e.clientX,e.clientY);
  if(at&&el.contains(at.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(at)}
  updateSaveStatus();
- el.oninput=()=>{dirtyEditors.add(editing);saveError='';updateSaveStatus();flush()};
+ presence();el.oninput=()=>{dirtyEditors.add(editing);saveError='';updateSaveStatus();flush()};
  el.onpaste=ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'))};
- el.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();el.blur()}};
- el.onblur=async()=>{const ed=editing;editing=null;r.cur=read();ed.read=()=>r.cur;el.removeAttribute('contenteditable');p.classList.remove('editing');noteEdit(ed.first,r.cur);
+ el.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();el.blur()}else endKeys(ev)};
+ el.onblur=async()=>{const ed=editing;editing=null;r.cur=read();ed.read=()=>r.cur;recentBlock={r,until:Date.now()+5000};presence();el.removeAttribute('contenteditable');p.classList.remove('editing');noteEdit(ed.first,r.cur);
   await flush(ed);pending=null;if(!editing&&!dirtyEditors.size)await load(true)};
 }
 function caretAt(x,y){
@@ -700,12 +777,12 @@ async function save(i,old,neu,insertAfter,quiet,proposal){
  try{j=await api(proposal?'/proposal/edit':'/edit',{id:proposal,i,old,new:neu,insert_after:insertAfter})}
  catch(e){j={ok:false,error:'server not reachable; your text is kept here'}}
  saving--;
- if(j.ok){saveError='';confirmSaved(j.last_saved);if(!quiet&&!editing)await load(true)}
+ if(j.ok){saveError='';markDoc();confirmSaved(j.last_saved);if(!quiet&&!editing)await load(true)}
  else{saveError=j.error||'The server could not save this change';updateSaveStatus();if(!quiet)alert('Not saved: '+saveError)}
  return j;
 }
 window.addEventListener('beforeunload',e=>{
- if(dirtyEditors.size||saving||editing?.hasDraft?.()){e.preventDefault();e.returnValue=''}
+ if(dirtyEditors.size||saving||drafts.size){e.preventDefault();e.returnValue=''}
 });
 window.addEventListener('pagehide',()=>{
  dirtyEditors.forEach(ed=>{if(ed.read()!==ed.saved)navigator.sendBeacon(ed.r.proposal?'/proposal/edit':'/edit',new Blob([JSON.stringify({id:ed.r.proposal,i:ed.r.i,old:ed.saved,new:ed.read()})],{type:'application/json'}))});
@@ -748,47 +825,52 @@ function noteMarkdown(text){
  flush();return out.join('');
 }
 let commentBodyId=0;
-function commentText(text,key,note){
+const ib=(icon,label,a,more='',cls='')=>`<button type="button" class="ci ${cls}" aria-label="${label}" data-tip="${label}" data-a="${a}" ${more}>${SVG[icon]}</button>`;
+function commentText(text,key,note,edit=''){
  const expanded=expandedComments.has(key);
  const id='comment-'+(++commentBodyId);
- return `<div class="comment-body${expanded?' expanded':''}" data-comment-body="${key}"><div class="ct${note?' markdown':''}" id="${id}" tabindex="${expanded?'0':'-1'}">${note?noteMarkdown(text):esc(text)}</div><button class="comment-more" type="button" aria-controls="${id}" aria-expanded="${expanded}" ${expanded?'':'hidden'}>${expanded?'Read less':'Read more'}</button></div>`;
+ const label=expanded?'Read less':'Read more';
+ return `<div class="comment-body${expanded?' expanded':''}" data-comment-body="${key}"><div class="ct${note?' markdown':''}" id="${id}" tabindex="${expanded?'0':'-1'}" ${edit}>${note?noteMarkdown(text):esc(text)}</div><button class="ci comment-more" type="button" aria-label="${label}" data-tip="${label}" aria-controls="${id}" aria-expanded="${expanded}" ${expanded?'':'hidden'}>${expanded?SVG.less:SVG.more}</button></div>`;
 }
+const stored=c=>{if(!c)return null;const{row,...rest}=c;return structuredClone(rest)};
+// an agent reply carries agent:true and addressed:true|false; replies saved before that are read by author name and a leading "done"
+const isAgent=r=>r.agent===true||(r.agent===undefined&&/^(claude|codex|chatgpt|gpt)\b/i.test(r.author));
+const isAddressed=r=>r.agent===true?r.addressed===true:/^\s*done\b/i.test(r.text);
 function card(c){
- const note=c.kind==='note',kind=note?'note':'comment';
- const d=document.createElement('div');d.dataset.commentId=c.id;d.className='card'+(note?' note':'')+(c.resolved?' resolved':'');d.style.setProperty('--ac',col(c.author));
- const mine=c.author===S.me;
- d.innerHTML=`<div class="ch"><span class="pill">${note?(c.author===S.me?'Your note':'Note from '+esc(c.author)):esc(c.author)}</span><span class="when">${c.id} · ${tm(c.ts)}${c.edited?' · edited':''}</span></div>`+
-  (c.quote?`<div class="q">${esc(c.quote)}</div>`:'')+commentText(c.text,c.id,note)+
-  c.replies.map((r,k)=>`<div class="rep" style="--ac:${col(r.author)}"><span class="pill">${esc(r.author)}</span> <span class="when">${tm(r.ts)}</span>${commentText(r.text,`${c.id}-${k}`,note)}${r.author===S.me?`<div class="acts"><a data-a="er" data-k="${k}">Edit</a><button type="button" data-a="dr" data-k="${k}">Delete</button></div>`:''}</div>`).join('')+
-  `<div class="acts"><a data-a="reply">Reply</a>${mine?'<a data-a="edit">Edit</a><button type="button" data-a="del">Delete</button>':''}<a data-a="res">${c.resolved?'Reopen':'Resolve'}</a></div>`;
+ const note=c.kind==='note',kind=note?'note':'comment',mine=c.author===S.me;
+ const last=c.replies.at(-1),lastAgent=last&&isAgent(last)?last:null,addressed=!note&&!c.resolved&&!!lastAgent&&isAddressed(lastAgent),crossed=c.resolved;
+ const d=document.createElement('div');d.dataset.commentId=c.id;d.className='card'+(note?' note':'')+(c.resolved?' resolved':'')+(crossed?' crossed':'');d.style.setProperty('--ac',col(c.author));
+ const agent=lastAgent?.author||'the agent',tick=addressed?`Addressed by ${agent}`:'Not addressed yet';
+ d.innerHTML=`<div class="ch">${note||!mine?'':`<span class="ck${addressed?' on':''}" role="img" aria-label="${esc(tick)}" data-tip="${esc(tick)}">${addressed?SVG.done:SVG.circle}</span>`}<span class="who"><span class="pill">${esc(c.author)}${note?' · Note':''}</span><span class="when">${c.id} · ${tm(c.ts)}${c.edited?' · edited':''}</span></span>`+
+  `<span class="cig">${c.resolved?ib('reopen','Reopen','res'):ib('x','Cross out','res')}${mine?ib('trash','Delete','del','','del'):''}</span></div>`+
+  (c.quote?`<div class="q">${esc(c.quote)}</div>`:'')+
+  `<div class="crow">${commentText(c.text,c.id,note,mine?'data-a="edit"':'')}${ib('reply','Reply','reply')}</div>`+
+  c.replies.map((r,k)=>`<div class="rep" style="--ac:${col(r.author)}"><div class="rh"><span class="pill">${esc(r.author)}</span> <span class="when">${tm(r.ts)}</span><span class="cig">${r.author===S.me?ib('trash','Delete reply','dr',`data-k="${k}"`,'del'):''}</span></div>${commentText(r.text,`${c.id}-${k}`,note,r.author===S.me?`data-a="er" data-k="${k}"`:'')}</div>`).join('');
  d.onclick=async e=>{
   const more=e.target.closest('.comment-more');
   if(more){
    const body=more.parentElement,key=body.dataset.commentBody,open=body.classList.toggle('expanded');
    if(open)expandedComments.add(key);else expandedComments.delete(key);
    body.querySelector('.ct').tabIndex=open?0:-1;
-   more.textContent=open?'Read less':'Read more';more.setAttribute('aria-expanded',String(open));scheduleLayout();return;
+   const label=open?'Read less':'Read more';more.innerHTML=open?SVG.less:SVG.more;more.ariaLabel=more.dataset.tip=label;more.setAttribute('aria-expanded',String(open));scheduleLayout();return;
   }
   const a=e.target.closest('[data-a]');
-  if(!a){
-   if(d.closest('#doc')&&!e.target.closest('a,button,.comment-composer')&&getSelection().isCollapsed)openThread(c);
-   return;
-  }
-  if(editing?.box)return;const act=a.dataset.a;
-  if(!S.slide_deck&&d.closest('#doc')&&['reply','edit','er'].includes(act)){
-   const target=openThread(c);
-   const action=[...target?.querySelectorAll('[data-a]')||[]].find(b=>b.dataset.a===act&&b.dataset.k===a.dataset.k);
-   action?.click();return;
-  }
-  if(act==='reply')box(d,'',(t,draft)=>api('/comment/reply',{id:c.id,text:t,draft}),null,kind);
-  if(act==='edit')box(d,c.text,t=>api('/comment/edit',{id:c.id,text:t}),d.querySelector(':scope>.comment-body'),kind);
-  if(act==='er')box(d,c.replies[+a.dataset.k].text,t=>api('/comment/edit_reply',{id:c.id,k:+a.dataset.k,text:t}),a.closest('.rep').querySelector('.comment-body'),kind);
-  if(act==='dr'){if(confirm('Delete this reply?')){await api('/comment/delete_reply',{id:c.id,k:+a.dataset.k});load(true)}}
-  if(act==='del'){if(confirm(`Delete this ${kind}?`)){await api('/comment/delete',{id:c.id});load(true)}}
-  if(act==='res'){await api('/comment/resolve',{id:c.id,resolved:!c.resolved});load(true)}};
+  if(!a)return;
+  const act=a.dataset.a;
+  if((act==='edit'||act==='er')&&!getSelection().isCollapsed)return;
+  if(editing?.box)return;
+  const k=+a.dataset.k,rep=c.replies[k];
+  if(act==='reply')box(d,'',t=>api('/comment/reply',{id:c.id,text:t}),null,kind,`reply:${c.id}`,j=>pushUndo(c.id,{op:'reply_remove',ts:j.reply.ts},{op:'reply_insert',reply:j.reply,ts:j.reply.ts,k:j.comment.replies.length-1}));
+  if(act==='edit')box(d,c.text,t=>api('/comment/edit',{id:c.id,text:t}),d.querySelector(':scope>.crow>.comment-body'),kind,`edit:${c.id}`,j=>pushUndo(c.id,{op:'set',fields:{text:c.text,edited:c.edited??null}},{op:'set',fields:{text:j.comment.text,edited:j.comment.edited??null}}));
+  if(act==='er')box(d,rep.text,t=>api('/comment/edit_reply',{id:c.id,k,text:t}),a.closest('.rep').querySelector('.comment-body'),kind,`er:${c.id}:${rep.ts}`,j=>pushUndo(c.id,{op:'reply_text',ts:rep.ts,text:rep.text},{op:'reply_text',ts:rep.ts,text:j.reply.text}));
+  if(act==='dr')await commentAct('/comment/delete_reply',{id:c.id,k},{op:'reply_insert',reply:structuredClone(rep),ts:rep.ts,k},{op:'reply_remove',ts:rep.ts});
+  if(act==='del')await commentAct('/comment/delete',{id:c.id},{op:'restore',comment:stored(c)},{op:'remove'});
+  if(act==='res')await commentAct('/comment/resolve',{id:c.id,resolved:!c.resolved},{op:'set',fields:{resolved:c.resolved,resolution:c.resolution??null}},{op:'set',fields:{resolved:!c.resolved,resolution:'manual'}})};
  return d}
 // ---------- comments panel: every comment, Open or Closed (resolved) ----------
-let cpOpen=false, cpTab='open';
+let cpOpen=false, cpTab='open', newestFirst=true, latestComments=false;
+try{latestComments=localStorage.getItem('collab_comments_latest')==='1'}catch(e){}
+try{newestFirst=localStorage.getItem('collab_notes_newest')!=='0'}catch(e){}
 try{const w=+localStorage.getItem('collab_comments_width');if(w)document.documentElement.style.setProperty('--cpanel-w',w+'px')}catch(e){}
 function commentWhere(c){
  if(c.row===null)return 'Unanchored';
@@ -808,11 +890,14 @@ function renderComments(){
  const nclosed=comments.filter(c=>c.resolved).length;
  $('cp-tabs').innerHTML=`<button type="button" data-t="open" aria-pressed="${cpTab==='open'}">Open ${comments.length-nclosed}</button><button type="button" data-t="closed" aria-pressed="${cpTab==='closed'}">Closed ${nclosed}</button><button type="button" data-t="notes" aria-pressed="${cpTab==='notes'}">Notes ${notes.length}</button>`;
  const at=c=>c.proposal?2e9:c.row===null?1e9:S.rows.findIndex(r=>r.i===c.row);
- const list=(cpTab==='notes'?notes:comments.filter(c=>c.resolved===(cpTab==='closed'))).sort((a,b)=>at(a)-at(b)||a.ts-b.ts);
+ const byTime=(a,b)=>b.ts-a.ts;
+ const list=cpTab==='notes'?notes.sort((a,b)=>newestFirst?b.ts-a.ts:a.ts-b.ts):comments.filter(c=>c.resolved===(cpTab==='closed')).sort(latestComments?byTime:(a,b)=>at(a)-at(b)||a.ts-b.ts);
+ const first=cpTab==='notes'?newestFirst:latestComments,sortTip=cpTab==='notes'?(first?'Newest first (click for oldest first)':'Oldest first (click for newest first)'):(first?'Latest first (click for document order)':'Document order (click for latest first)');
+ $('cp-sort').hidden=cpTab!=='notes';$('cp-add-note').hidden=cpTab!=='notes';$('cp-sort').innerHTML=first?SVG.newest:SVG.oldest;$('cp-sort').ariaLabel=$('cp-sort').dataset.tip=sortTip;$('cp-sort').removeAttribute('title');
  $('cp-list').replaceChildren(...list.map(c=>{
   const item=document.createElement('div');item.innerHTML=`<div class="cp-where">${esc(commentWhere(c))}</div>`;
   const d=card(c);item.append(d);
-  d.addEventListener('click',e=>{if(!e.target.closest('a,button,.comment-composer')&&getSelection().isCollapsed)goToComment(c)});
+  d.addEventListener('click',e=>{if(!e.target.closest('a,button,[data-a],.comment-composer')&&getSelection().isCollapsed)goToComment(c)});
   return item}));
  if(!list.length)$('cp-list').innerHTML=`<p class="empty-tab">${cpTab==='notes'?'No notes.':`No ${cpTab} comments.`}</p>`;
 }
@@ -826,7 +911,14 @@ function goToComment(c){
  target.scrollIntoView({block:'center',behavior:'smooth'});
  if(p){p.classList.add('flash');setTimeout(()=>p.classList.remove('flash'),1600)}
 }
-function toggleComments(open){cpOpen=open;renderComments();scheduleLayout()}
+let openedBy=null;
+function toggleComments(open){cpOpen=open;openedBy=open?window.event:null;renderComments();scheduleLayout()}
+// a click in the main text, outside the panel, closes it; a draft in the panel is saved first and stays as a comment
+document.addEventListener('click',async e=>{
+ if(!cpOpen||e===openedBy||matchMedia('(max-width:800px)').matches)return;
+ const t=e.target;
+ if(!t.closest('#workspace')||t.closest('button,a,.tools,#selection-tools,.pop,.card'))return;
+ toggleComments(false)});
 function openThread(c){
  if(editing?.box)return;
  cpTab=c.kind==='note'?'notes':c.resolved?'closed':'open';
@@ -835,6 +927,8 @@ function openThread(c){
  target?.scrollIntoView({block:'nearest',behavior:'smooth'});
  return target;
 }
+$('cp-close').innerHTML=SVG.panel;
+$('cp-sort').onclick=()=>{if(cpTab==='notes'){newestFirst=!newestFirst;try{localStorage.setItem('collab_notes_newest',newestFirst?'1':'0')}catch(e){}}else{latestComments=!latestComments;try{localStorage.setItem('collab_comments_latest',latestComments?'1':'0')}catch(e){}}renderComments()};
 $('comment-count').onclick=()=>toggleComments(!cpOpen);
 $('cp-close').onclick=()=>toggleComments(false);
 $('cp-tabs').onclick=e=>{const b=e.target.closest('button');if(!b||$('cp-list').querySelector('.comment-composer'))return;cpTab=b.dataset.t;renderComments();scheduleLayout()};
@@ -844,79 +938,71 @@ $('cp-grip').onpointerdown=e=>{
  g.onlostpointercapture=()=>{g.onpointermove=g.onlostpointercapture=null;g.classList.remove('drag');
   const w=parseInt(root.style.getPropertyValue('--cpanel-w'));if(w)try{localStorage.setItem('collab_comments_width',w)}catch(e){}};
 };
-function box(host,init,onsave,replace,kind='comment',dismissBlank=false){
- const limit=kind==='note'?S.note_limit:S.comment_limit,label=kind==='note'?'Note':'Comment';
- const w=document.createElement('div');w.innerHTML=`<textarea aria-label="${label}" placeholder="${kind==='note'?'Write a note in Markdown':'Write a comment'}" maxlength="${limit}"></textarea><div class="comment-meta"><span class="comment-error" role="alert"></span><span class="comment-saved" role="status"></span><span class="comment-length"></span></div><div class="acts"><a data-x="s">Save</a><a data-x="c">Cancel</a></div>`;
+// A draft stays local until you save: Save (icon or Cmd/Ctrl-Enter) posts it, Escape or Cancel throws it away, and
+// clicking anywhere else closes the composer but keeps the text for the next time you open it.
+const draftKey='collab_drafts:'+location.pathname;
+const drafts=new Map();
+try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem(draftKey)||'{}')))drafts.set(k,v)}catch(e){}
+const keepDrafts=()=>{try{localStorage.setItem(draftKey,JSON.stringify(Object.fromEntries(drafts)))}catch(e){}};
+const origSet=drafts.set.bind(drafts),origDel=drafts.delete.bind(drafts);
+drafts.set=(k,v)=>{const r=origSet(k,v);keepDrafts();markDrafts();return r};drafts.delete=k=>{const r=origDel(k);keepDrafts();markDrafts();return r};
+// A small dot on the comment or reply icon that holds an unsaved draft, also after a reload.
+function markDrafts(){
+ document.querySelectorAll('.has-draft').forEach(e=>e.classList.remove('has-draft'));
+ drafts.forEach((v,k)=>{if(!v.trim())return;const q=k.startsWith('reply:')?`[data-comment-id="${CSS.escape(k.slice(6))}"] [data-a=reply]`:k.startsWith('new:comment:')?`.para[data-i="${CSS.escape(k.slice(12))}"] [data-act=c]`:k.startsWith('change:')?`.change [data-do=cm]`:k==='new:note:x'?'#cp-add-note':'';
+  if(q)document.querySelectorAll(q).forEach(e=>{if(!k.startsWith('change:')||e.closest('.change')?.dataset.changeId===k.slice(7))e.classList.add('has-draft')})})}
+new MutationObserver(markDrafts).observe($('doc'),{childList:true,subtree:true});new MutationObserver(markDrafts).observe($('cp-list'),{childList:true,subtree:true});markDrafts();
+function box(host,init,onsave,replace,kind,key,rec){
+ kind=kind||'comment';
+ const limit=kind==='note'?S.note_limit:S.comment_limit,label=kind==='note'?'Note':'Comment',keys=mac?'⌘Enter':'Ctrl+Enter';
+ const w=document.createElement('div');w.className='comment-composer';
+ w.innerHTML=`<textarea aria-label="${label}" placeholder="${kind==='note'?'Write a note in Markdown':'Write a comment'}" maxlength="${limit}"></textarea><div class="comment-meta"><span class="comment-error" role="alert"></span><span class="comment-length"></span></div><div class="acts"><button type="button" class="ci" data-x="s" aria-label="Save" data-tip="Save (${keys})">${SVG.check}</button><button type="button" class="ci" data-x="c" aria-label="Cancel" data-tip="Cancel and discard the draft (Esc)">${SVG.x}</button></div>`;
  const ta=w.querySelector('textarea'),err=w.querySelector('.comment-error'),count=w.querySelector('.comment-length');
- const status=w.querySelector('.comment-saved'),cancel=w.querySelector('[data-x=c]'),finish=w.querySelector('[data-x=s]');
- const draft=crypto.randomUUID();
- let saved=init, timer, flight, closed=false;
- w.className='comment-composer';
- ta.value=init;if(replace)replace.style.display='none';host.appendChild(w);
+ const start=drafts.has(key)?drafts.get(key):init;
+ ta.value=start;if(replace)replace.style.display='none';host.appendChild(w);
  let editor;
- if(kind==='note'&&window.CollabNotes){
-  const mount=document.createElement('div');ta.replaceWith(mount);
-  editor=window.CollabNotes.mount(mount,init,changed);
- }
+ if(kind==='note'&&window.CollabNotes){const mount=document.createElement('div');ta.replaceWith(mount);editor=window.CollabNotes.mount(mount,start,changed)}
  const value=()=>editor?editor.value():ta.value;
  const size=()=>{
   if(!editor){const scroll=ta.scrollTop;ta.style.height='0';ta.style.height=ta.scrollHeight+ta.offsetHeight-ta.clientHeight+'px';ta.scrollTop=scroll}
   count.textContent=`${value().length.toLocaleString()} / ${limit.toLocaleString()}`;scheduleLayout();
  };
- editing={box:true,hasDraft:()=>value().trim()!==saved};
- const later=(delay=750)=>{clearTimeout(timer);timer=setTimeout(saveDraft,delay)};
- async function saveDraft(){
-  if(closed)return false;
-  if(flight){await flight;return closed?false:saveDraft()}
-  const content=value(),text=content.trim();
-  if(!text)return false;
-  if(content.length>limit){err.textContent=`A ${kind} can contain up to ${limit.toLocaleString()} characters.`;return false}
-  if(text===saved)return true;
-  status.textContent='Saving…';
-  flight=Promise.resolve().then(()=>onsave(text,draft)).catch(()=>({ok:false,error:`Could not save. Your ${kind} is still here.`}));
-  const result=await flight;flight=null;
-  if(!result.ok){
-   status.textContent='';err.textContent=result.error||`Could not save. Your ${kind} is still here.`;
-   if(!result.status||result.status>=500)later(3000);
-   return false;
-  }
-  saved=text;err.textContent='';status.textContent='Saved';cancel.textContent='Close';confirmSaved(result.last_saved);
-  return true;
- }
- function changed(){err.textContent='';status.textContent='';size();later()}
+ let busy=false;
+ editing={box:true,hasDraft:()=>drafts.size>0&&value().trim()!==init.trim()};
+ function changed(){err.textContent='';size();const v=value();if(v.trim()===init.trim()&&v===start&&!drafts.has(key))return;if(v.trim()===init.trim())drafts.delete(key);else drafts.set(key,v)}
  if(editor)editor.focus();else{ta.oninput=changed;ta.focus()}size();
- const setReadOnly=value=>{if(editor)editor.setReadOnly(value);else ta.readOnly=value};
- const done=async ok=>{
-  clearTimeout(timer);
-  if(ok||flight||saved!==init){
-   setReadOnly(true);
-   const okToClose=(!flight&&value().trim()===saved)||(await saveDraft());
-   setReadOnly(false);
-   if(!okToClose){if(!value().trim())err.textContent=`Enter a ${kind} before saving.`;return}
-  }
-  closed=true;clearTimeout(timer);
-  document.removeEventListener('pointerdown',dismissOutside,true);
+ function close(){
+  document.removeEventListener('pointerdown',outside,true);
   editor?.destroy();
   if(replace)replace.style.display='';w.remove();if(!host.querySelector('.comment-body,.rep'))host.remove();
-  editing=null;pending=null;load(true);
- };
- const dismissOutside=e=>{
-  if(!host.contains(e.target)&&!value().trim()&&!saved&&!flight)done(false);
- };
- if(dismissBlank)document.addEventListener('pointerdown',dismissOutside,true);
- w.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();done(true)}if(e.key==='Escape'){e.preventDefault();done(false)}};
- finish.onclick=()=>done(true);cancel.onclick=()=>done(false)}
+  editing=null;pending=null;scheduleLayout();load(true)}
+ function outside(e){if(busy||host.contains(e.target)||e.target.closest('.pop,#tip'))return;close()}
+ async function save(){
+  const content=value(),text=content.trim();
+  if(!text){err.textContent=`Enter a ${kind} before saving.`;return}
+  if(content.length>limit){err.textContent=`A ${kind} can contain up to ${limit.toLocaleString()} characters.`;return}
+  if(text===init.trim()){drafts.delete(key);close();return}
+  busy=true;(editor?editor.setReadOnly(true):ta.readOnly=true);
+  let result;try{result=await onsave(text)}catch(e){result={ok:false,error:'Could not save. Your text is still here.'}}
+  busy=false;(editor?editor.setReadOnly(false):ta.readOnly=false);
+  if(!result.ok){err.textContent=result.error||'Could not save. Your text is still here.';return}
+  drafts.delete(key);confirmSaved(result.last_saved);rec?.(result,text);close()}
+ function cancel(){drafts.delete(key);close()}
+ document.addEventListener('pointerdown',outside,true);
+ w.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();save()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel()}};
+ w.querySelector('[data-x=s]').onclick=save;w.querySelector('[data-x=c]').onclick=cancel}
 function newComment(r,quote,kind='comment',host){
  if(editing?.box)return;
  if(editing?.ta)editing.ta.blur();
- if(!host&&(cpOpen||!S.slide_deck)){
-  cpTab=kind==='note'?'notes':'open';toggleComments(true);
+ if(!host&&kind==='comment'&&cpOpen)toggleComments(false);
+ if(!host&&kind==='note'){
+  cpTab='notes';toggleComments(true);
   host=$('cp-list');host.querySelector('.empty-tab')?.remove();host.scrollTop=0;
  }
  const d=document.createElement('div');d.className='card'+(kind==='note'?' note':'');d.style.setProperty('--ac',col(S.me));
  d.innerHTML=`<div class="ch"><span class="pill">${esc(S.me)}</span><span class="when">New ${kind}</span></div>`+(quote?`<div class="q">${esc(quote)}</div>`:'');
  (host||r?._aside||$('cp-list')).prepend(d);scheduleLayout();
- box(d,'',(text,draft)=>api('/comment/add',{text,draft,kind,quote,para:r?.cur,proposal:r?.proposal}),null,kind,kind==='comment');
+ box(d,'',text=>api('/comment/add',{text,kind,quote,para:r?.cur,proposal:r?.proposal}),null,kind,`new:${kind}:${r?r.i:'x'}`,j=>pushUndo(j.id,{op:'remove',guard:true},{op:'restore',comment:stored(j.comment)}));
 }
 function addPanelNote(){
  if(!S||editing?.box)return;
@@ -925,13 +1011,13 @@ function addPanelNote(){
  const r=selected?.r||S.rows.find(r=>r.slide&&r.slide===activeSlide&&r.cur!==null&&r._aside);
  newComment(r,selected?.q||'','note',$('cp-list'));
 }
-for(const id of ['add-note','cp-add-note']){$(id).innerHTML=SVG.plus;$(id).onclick=addPanelNote}
+$('cp-add-note').innerHTML=SVG.plus;$('cp-add-note').onclick=addPanelNote
 function selInfo(){
  const s=getSelection();if(!s?.rangeCount||s.isCollapsed)return null;
  const range=s.getRangeAt(0),start=range.startContainer;
  const p=(start.nodeType===Node.ELEMENT_NODE?start:start.parentElement)?.closest('.para');
  if(!p?._r||!p.contains(range.endContainer))return null;
- const k=range.cloneContents();k.querySelectorAll('del,.tools,.secbar,.slide-x').forEach(x=>x.remove());
+ const k=range.cloneContents();k.querySelectorAll('del,.tools,.secbar,.sec-copy,.slide-copy').forEach(x=>x.remove());
  const q=k.textContent.replace(/\s+/g,' ').trim();
  return q?{r:p._r,q,rect:range.getBoundingClientRect()}:null;
 }
@@ -944,7 +1030,6 @@ function refreshSelectionHighlights(){
  if(!highlightsLoaded){
   highlightsLoaded=true;
   try{for(const [id,quotes] of JSON.parse(localStorage.getItem(highlightKey())||'[]'))selectionHighlights.set(id,quotes)}catch(e){}
-  for(const q of S.highlights||[]){const r=S.rows.find(x=>x.cur&&x.cur.replace(/\s+/g,' ').includes(q));if(!r)continue;const id=String(r.i),have=selectionHighlights.get(id)||[];if(!have.includes(q))selectionHighlights.set(id,[...have,q])}
  }
  const ranges=[];
  for(const [id,quotes] of selectionHighlights){
@@ -1047,32 +1132,131 @@ function changeView(c){
  if(c.new===null)return '<del class="blk">'+bare(c.old)+'</del>';
  if(c.old===null)return `<ins class="blk" style="--ac:${col(c.author)}">${bare(c.new)}</ins>`;
  return htmlDiff({cur:c.new,old:c.old,segs:[{op:'ins',t:c.new,a:c.author},{op:'del',t:'',a:c.author}]})}
+let doneNewest=true, doneTickedOnly=false, doneOpen=false;
+try{doneNewest=localStorage.getItem('collab_done_newest')!=='0';doneTickedOnly=localStorage.getItem('collab_done_ticked')==='1'}catch(e){}
+const iconBtn=(svg,tip,extra='')=>`<button type="button" class="icon" data-tip="${esc(tip)}" aria-label="${esc(tip)}"${extra}>${svg}</button>`;
+function changeCard(c,done){
+ const el=document.createElement('div');el.className='change'+(c.decision?' decided':'');el.dataset.changeId=c.id;el.style.setProperty('--ac',col(c.author));
+ if(c.decision)el.dataset.decision=c.decision;
+ const state=c.decision==='approved'?' · ticked':c.decision==='rejected'?' · discarded':'';
+ const act=done?'':iconBtn(SVG.check,'Approve this change',` data-do="ok" aria-pressed="${c.decision==='approved'}"${c.decision?' disabled':''}`)
+  +iconBtn(SVG.x,'Discard this change (restores the earlier words)',` data-do="no" aria-pressed="${c.decision==='rejected'}"${c.decision?' disabled':''}`);
+ el.innerHTML=`<div class="meta"><span class="pill">${esc(c.author)}</span><span>${c.old===null?'added':c.new===null?'removed':'changed'} · v${c.v} · ${tm(c.ts)}${c.note?' · '+esc(c.note):''}${state}</span><span class="acts">${act}${iconBtn(SVG.comment,'Comment on this change',' data-do="cm"')}${done?'':iconBtn(SVG.reopen,c.decision==='rejected'?"Restore the agent's version":c.decision?'Undo the tick':'Nothing to restore: this is already the agent\'s version',` data-do="re"${c.decision?'':' disabled'}`)}</span></div><div class="body">${changeView(c)}</div><div class="change-box"></div>`;
+ const on=(k,fn)=>{const b=el.querySelector(`[data-do=${k}]`);if(b)b.onclick=fn};
+ on('ok',()=>decide('/change/approve',{ids:[c.id]}));on('no',()=>decide('/change/reject',{id:c.id}));on('re',()=>decide('/change/restore',{id:c.id}));
+ on('cm',()=>{const h=el.querySelector('.change-box');if(h.firstChild)return;
+  box(h,'',text=>api('/comment/add',{text,kind:'comment',quote:'',para:c.new??c.old}),null,'comment','change:'+c.id)});
+ return el}
 function renderChanges(){
  const doc=$('doc');
- if(!S.changes.length){doc.innerHTML='<p class="empty-tab">No changes by others are waiting for your review.</p>';return}
+ if(!S.changes.length&&!S.done_changes.length){doc.innerHTML='<p class="empty-tab">No changes by others are waiting for your review.</p>';return}
  const groups=new Map();S.changes.forEach(c=>{const k=c.slide||'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c)});
  for(const [key,list] of groups){
   const sec=document.createElement('section');sec.className='change-slide';
   const page=S.slides.indexOf(key)+1,now=slideBlocks(key),before=S.slides_before[key]||[];
-  sec.innerHTML=`<h3><span>${key?(page?'Slide '+page:'Removed slide')+': '+esc(slideTitle(now.length?now:before)):'Other blocks'}</span>${before.length?'<button type="button" data-side>Earlier version side by side</button>':''}<button class="approve" type="button" data-all>Approve all on this slide</button></h3>`;
-  sec.querySelector('[data-all]').onclick=()=>decide('/change/approve',{ids:list.map(c=>c.id)});
+  const open=list.filter(c=>!c.decision);
+  sec.innerHTML=`<h3><span>${key?(page?'Slide '+page:'Removed slide')+': '+esc(slideTitle(now.length?now:before)):'Other blocks'}</span>${before.length?iconBtn(SVG.sides,'Earlier version side by side',' data-side'):''}${iconBtn(SVG.checks,'Approve all on this slide',' data-all'+(open.length?'':' disabled'))}</h3>`;
+  sec.querySelector('[data-all]').onclick=()=>decide('/change/approve',{ids:open.map(c=>c.id)});
   const side=sec.querySelector('[data-side]');
-  if(side)side.onclick=()=>{const open=sec.querySelector('.side');if(open){open.remove();return}
+  if(side)side.onclick=()=>{const o=sec.querySelector('.side');if(o){o.remove();return}
    const d=document.createElement('div');d.className='side';
    d.innerHTML=`<div><div class="side-label">Before these changes · v${list[0].v-1}</div><div class="side-body">${before.map(bare).join('')}</div></div><div><div class="side-label">Now</div><div class="side-body">${now.map(bare).join('')||'<p class="empty-tab">Slide removed</p>'}</div></div>`;
    sec.querySelector('h3').after(d)};
-  for(const c of list){
-   const el=document.createElement('div');el.className='change';el.style.setProperty('--ac',col(c.author));
-   el.innerHTML=`<div class="meta"><span class="pill">${esc(c.author)}</span><span>${c.old===null?'added':c.new===null?'removed':'changed'} · v${c.v} · ${tm(c.ts)}${c.note?' · '+esc(c.note):''}</span><span class="acts"><button class="approve" type="button">Approve</button><button type="button">Reject</button></span></div><div class="body">${changeView(c)}</div>`;
-   const [ok,no]=el.querySelectorAll('.acts button');
-   ok.onclick=()=>decide('/change/approve',{ids:[c.id]});no.onclick=()=>decide('/change/reject',{id:c.id});
-   sec.append(el)}
+  for(const c of list)sec.append(changeCard(c,false));
+  doc.append(sec)}
+ if(S.done_changes.length){
+  const sec=document.createElement('section');sec.className='change-slide done-group';
+  const shown=S.done_changes.filter(c=>!doneTickedOnly||c.decision==='approved');
+  const at=c=>{const i=S.slides.indexOf(c.slide);return (i<0?1e6:i)*1e4+(+c.id.split(':')[2]||+c.id.split(':')[1]||0)};
+  shown.sort((a,b)=>doneNewest?b.v-a.v||b.ts-a.ts:at(a)-at(b)||a.v-b.v);
+  sec.innerHTML=`<h3>${iconBtn(SVG.chev,doneOpen?'Collapse the done changes':'Show the done changes',` data-dopen aria-expanded="${doneOpen}"`)}<span>Done</span><b class="badge">${shown.length}</b>${iconBtn(doneNewest?SVG.newest:SVG.oldest,doneNewest?'Latest first (click for document order)':'Document order (click for latest first)',' data-dsort')}${iconBtn(SVG.filter,doneTickedOnly?'Ticked only (click to show every done change)':'Every done change (click to show ticked only)',` data-dtick aria-pressed="${doneTickedOnly}"`)}</h3>`;
+  sec.querySelector('[data-dopen]').onclick=()=>{doneOpen=!doneOpen;render()};
+  sec.querySelector('[data-dsort]').onclick=()=>{doneNewest=!doneNewest;try{localStorage.setItem('collab_done_newest',doneNewest?'1':'0')}catch(e){}render()};
+  sec.querySelector('[data-dtick]').onclick=()=>{doneTickedOnly=!doneTickedOnly;try{localStorage.setItem('collab_done_ticked',doneTickedOnly?'1':'0')}catch(e){}render()};
+  if(doneOpen)for(const c of shown)sec.append(changeCard(c,true));
   doc.append(sec)}}
 // ---------- presentation: one slide at a time, full screen, with a menu like a talk deck ----------
 let showAt=0,barTimer=null,shown=[];
 function slideInView(){const top=document.querySelector('header').offsetHeight+8;
  return S.rows.find(r=>r.cur!==null&&r.slide&&r._p?.isConnected&&r._p.getBoundingClientRect().bottom>top)?.slide||S.slides[0]}
+// The show of a converted deck is the original page rebuilt from the first block's inert templates (data-collab-source: doctype,
+// <html> and <body> attributes, head, body scripts) and every block as it stands now, so the user's edits show. It runs in a full-window
+// iframe with scripts on; the deck's own viewer, when it has one (window.deck), draws and scales it.
+function sourcePage(){
+ const row=S.rows.find(r=>r.cur&&/<template\b[^>]*data-collab-source=["']?head/.test(r.cur));if(!row)return null;
+ const t=frag(row.cur).content,head=t.querySelector('template[data-collab-source=head]'),assets=t.querySelector('template[data-collab-source=body]');
+ const at=n=>head.getAttribute('data-'+n)||'';
+ const body=S.rows.filter(r=>r.cur!==null&&r!==row).map(r=>r.cur).join('\n\n');
+ return {theme:document.documentElement.dataset.theme==='dark'?'dark':'light',
+  html:(at('doctype')||'<!doctype html>')+'<html '+at('html')+'><head><scr'+'ipt>history.replaceState=function(){}</scr'+'ipt>'+head.innerHTML+'</head><body '+at('body')+'>'+body+'\n'+(assets?assets.innerHTML:'')+'</body></html>'}}
+// Steps inside a slide (the stops of a scene) take a click in a deck's own viewer; in the show they run by themselves.
+function autoplay(w){
+ w.clearInterval(w.autoTimer);const d=w.deck,at=d.index;let last=-1,still=0;
+ w.autoTimer=w.setInterval(()=>{
+  if(!d.presenting||d.index!==at||!(d.duration>0)||d.time>=d.duration-1e-3||w.document.visibilityState!=='visible'){w.clearInterval(w.autoTimer);return}
+  if(d.time===last){if(++still>=2){still=0;d.next()}}else still=0;
+  last=d.time},120)}
+// A deck with no viewer of its own gets a plain one: the current slide only, centred and scaled uniformly to the window.
+function plainViewer(w){
+ const d=w.document,slides=[...d.querySelectorAll('section.slide')];if(!slides.length)return false;
+ const look=slides.map(s=>{const c=w.getComputedStyle(s);return {w:s.offsetWidth||parseFloat(c.width)||1280,h:s.offsetHeight||parseFloat(c.height)||720,display:c.display==='none'?'block':c.display}});
+ const css=d.createElement('style');css.textContent='html,body{margin:0;height:100%;overflow:hidden;background:'+(w.getComputedStyle(d.body).backgroundColor||'#000')+'}section.slide{position:absolute!important;left:50%!important;top:50%!important;margin:0!important;transform-origin:0 0!important;animation-play-state:running}#controls{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:8px;align-items:center;font:14px system-ui;color:#fff;background:#0008;border-radius:20px;padding:4px 12px}#controls button{font:inherit;color:inherit;background:none;border:0}';
+ d.head.append(css);
+ d.body.insertAdjacentHTML('beforeend','<div id="controls"><button data-act="prev" aria-label="Previous slide">&#8592;</button><span class="pos"></span><button data-act="next" aria-label="Next slide">&#8594;</button></div>');
+ let index=-1;const pos=d.querySelector('#controls .pos');
+ const fit=()=>{if(index<0)return;const m=look[index],k=Math.min(w.innerWidth/m.w,w.innerHeight/m.h);slides[index].style.transform=`translate(${-m.w*k/2}px,${-m.h*k/2}px) scale(${k})`};
+ w.addEventListener('resize',fit);
+ const deck={count:slides.length,presenting:true,duration:0,time:0,get index(){return index},
+  go(k){k=Math.max(0,Math.min(slides.length-1,k));slides.forEach((s,i)=>{s.style.display=i===k?look[i].display:'none'});index=k;pos.textContent=(k+1)+' / '+slides.length;fit();w.dispatchEvent(new w.CustomEvent('deck:slide',{detail:{index:k}}))},
+  present(){},exit(){w.dispatchEvent(new w.CustomEvent('deck:exit',{detail:{index}}))},next(){deck.go(index+1)},prev(){deck.go(index-1)}};
+ w.deck=deck;deck.go(0);return true}
+// One press, one slide: arrows, keys, the on-screen arrows and a click on the left or right half go straight to the previous or next
+// slide; a deck's steps inside a slide play by themselves when it appears (autoplay). The page number opens a slide picker.
+function presentControls(w){
+ const d=w.document,go=n=>{const k=Math.max(0,Math.min(w.deck.count-1,n));if(k!==w.deck.index)w.deck.go(k)},step=n=>go(w.deck.index+n);
+ w.addEventListener('deck:slide',()=>autoplay(w));
+ const stop=e=>{e.preventDefault();e.stopImmediatePropagation()};
+ const picker=()=>d.getElementById('slide-picker');
+ d.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape'){stop(e);if(picker())picker().remove();else w.deck.exit();return}
+  if(picker())return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){stop(e);step(1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){stop(e);step(-1)}},true);
+ d.addEventListener('click',e=>{
+  const b=e.target.closest('#controls [data-act=prev],#controls [data-act=next]');
+  if(b){stop(e);step(b.dataset.act==='next'?1:-1);return}
+  if(e.target.closest('#slide-picker,#controls,a,button,input,select,textarea')||e.button!==0||!w.deck.presenting)return;
+  stop(e);step(e.clientX<w.innerWidth/2?-1:1)},true);
+ const pos=d.querySelector('#controls .pos');if(!pos)return;
+ pos.style.cursor='pointer';pos.setAttribute('role','button');pos.setAttribute('aria-label','Choose a slide');
+ const title=i=>(d.querySelectorAll('section.slide')[i].querySelector('h1,h2,h3')?.textContent||'').trim().replace(/\s+/g,' ');
+ pos.addEventListener('click',e=>{
+  stop(e);if(picker()){picker().remove();return}
+  const box=d.createElement('div');box.id='slide-picker';
+  box.style.cssText='position:fixed;z-index:99;left:50%;bottom:64px;transform:translateX(-50%);background:#fff;color:#222;border:1px solid #bbb;border-radius:8px;padding:8px;box-shadow:0 6px 24px #0004;font:14px/1.3 system-ui;display:flex;gap:8px;align-items:center;max-width:90vw';
+  const sel=d.createElement('select');sel.setAttribute('aria-label','Slide');sel.style.cssText='max-width:60vw;font:inherit';
+  for(let i=0;i<w.deck.count;i++){const o=d.createElement('option');o.value=i;o.textContent=(i+1)+'. '+(title(i)||'Slide '+(i+1));sel.append(o)}
+  sel.value=w.deck.index;
+  const num=d.createElement('input');num.type='number';num.min=1;num.max=w.deck.count;num.placeholder='#';num.setAttribute('aria-label','Slide number');num.style.cssText='width:56px;font:inherit';
+  sel.onchange=()=>{go(+sel.value);box.remove()};
+  num.onkeydown=ev=>{if(ev.key==='Enter'&&num.value){go(+num.value-1);box.remove()}};
+  box.append(sel,num);d.body.append(box);num.focus()},true);
+}
+function presentSource(page){
+ if(editing?.ta)editing.ta.blur();
+ const start=Math.max(0,S.slides.indexOf(tab==='deck'?slideInView():activeSlide));
+ const box=document.createElement('div');box.id='deck-show';box.style.cssText='position:fixed;inset:0;z-index:100;background:#000';
+ const f=document.createElement('iframe');f.title='Slide show';f.ariaLabel='Slide show';f.allow='fullscreen';f.style.cssText='width:100%;height:100%;border:0;display:block';
+ box.append(f);document.body.append(box);
+ let url;const close=i=>{box.remove();URL.revokeObjectURL(url);const key=S.slides[Math.max(0,Math.min(S.slides.length-1,i))];activeSlide=key;
+  document.querySelector(`#doc .row[data-slide="${CSS.escape(key)}"], #doc .row:has(.para[data-slide-no="${S.slides.indexOf(key)+1}"])`)?.scrollIntoView({block:'start'})};
+ f.onload=()=>{const w=f.contentWindow;if(!w.deck&&!plainViewer(w)){box.remove();flashStatus('This deck has no slides to show.');return}
+  w.document.documentElement.dataset.theme=page.theme;
+  w.addEventListener('deck:exit',()=>close(w.deck.index));w.deck.go(start);w.deck.present();w.focus();presentControls(w);autoplay(w)};
+ url=URL.createObjectURL(new Blob([page.html],{type:'text/html'}));f.src=url}
 function present(){
+ const page=sourcePage();if(page)return presentSource(page);
  if(editing?.ta)editing.ta.blur();
  // the show stops before the appendix: the slide titled Appendix (Backup in older decks) and all after it
  const end=S.slides.findIndex(k=>/^(appendix|backup)$/i.test(slideTitle(slideBlocks(k))));shown=end>0?S.slides.slice(0,end):S.slides;
@@ -1169,21 +1353,23 @@ function showHist(r,btn){
   if(b.dataset.r!==undefined){pop.remove();await save(r.i,r.cur,r.hist[+b.dataset.r].text);load(true)}};
  setTimeout(()=>document.addEventListener('click',function off(e){if(!pop.contains(e.target)){pop.remove();document.removeEventListener('click',off)}}),0)}
 // ---------- copy: never copy struck text or hover tips (a selection inside one tip copies it) ----------
+// A section is a heading and everything after it up to the next heading of the same or a higher level (sub-headings included).
+function sectionText(i){
+ const rows=S.rows.filter(r=>r.cur!==null),at=rows.findIndex(r=>r.i===i),level=s=>(s.match(/^(#{1,6})\s/)||[])[1]?.length||9,L=level(rows[at].cur);
+ let end=at+1;while(end<rows.length&&level(rows[end].cur)>L)end++;
+ return rows.slice(at,end).map(r=>r.cur.trim()).join('\n\n')}
 async function copyText(t,b){try{await navigator.clipboard.writeText(t)}catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
- if(b){const o=b.innerHTML;b.textContent='Copied';setTimeout(()=>b.innerHTML=o,1200)}}
+ if(b){const o=b.innerHTML,l=b.dataset.tip;b.innerHTML=SVG.check;b.dataset.tip='Copied';b.classList.add('copied');setTimeout(()=>{b.innerHTML=o;b.dataset.tip=l;b.classList.remove('copied')},1200)}}
 document.addEventListener('copy',e=>{const s=getSelection();if(!s.rangeCount||document.activeElement.closest('textarea,.comment-composer'))return;
  const box=document.createElement('div');for(let i=0;i<s.rangeCount;i++)box.appendChild(s.getRangeAt(i).cloneContents());
- box.querySelectorAll('del,.tools,.secbar,aside,.card,.para.gone,.tip').forEach(x=>x.remove());
+ box.querySelectorAll('del,.tools,.secbar,.sec-copy,.slide-copy,aside,.card,.para.gone,.tip').forEach(x=>x.remove());
  box.querySelectorAll('.para').forEach(p=>p.append('\n\n'));
  e.clipboardData.setData('text/plain',box.textContent.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim());e.preventDefault()});
 // ---------- display ----------
 function setDisplay(mode){
  displayMode=mode==='diff'?'diff':'clean';
- document.documentElement.dataset.display=displayMode;
- const showing=displayMode==='diff',b=$('display');
- b.textContent=showing?'Clean text':'Show changes';
- b.setAttribute('aria-label',b.textContent);b.setAttribute('aria-pressed',String(showing));
- try{localStorage.setItem('collab_display',displayMode)}catch(e){}
+ document.documentElement.dataset.display=displayMode;updateHistory();
+  try{localStorage.setItem('collab_display',displayMode)}catch(e){}
  // Only replace rendered prose. Active editors and comment drafts stay in place.
  if(S)S.rows.forEach(r=>{
   if(r.cur===null||!r._p?.isConnected||[editing,...dirtyEditors].some(ed=>ed?.r===r))return;
@@ -1193,15 +1379,58 @@ function setDisplay(mode){
  });
  selectionTools.hidden=true;refreshSelectionHighlights();scheduleLayout();
 }
-$('display').onmousedown=e=>{if(editing)e.preventDefault()};
-$('display').onclick=()=>setDisplay(displayMode==='clean'?'diff':'clean');
+$('history').onmousedown=e=>{if(editing)e.preventDefault()};
 (()=>{let mode;try{mode=localStorage.getItem('collab_display')}catch(e){}
- const q=new URLSearchParams(location.search);if(q.get('show')==='changes')mode='diff';if(q.get('base')!==null&&q.get('base')!=='')base=+q.get('base');
+ const q=new URLSearchParams(location.search);if(q.get('show')==='changes')mode='diff';if(q.get('base')!==null&&q.get('base')!=='')wantV=+q.get('base');
  setDisplay(mode)})();
+// ---------- copy the full text: current, or any numbered version ----------
+$('history').innerHTML=SVG.history;$('copy-all').innerHTML=SVG.copy;$('copy-all').dataset.tip='Copy the text shown';
+async function copyShown(slide,anchor){
+ const r=await fetch('/version-text?v=current&clean=1'+(slide?'&slide='+encodeURIComponent(slide):''));
+ if(r.ok)await copyText(await r.text(),anchor)}
+$('copy-all').onclick=()=>copyShown('',$('copy-all'));
+// ---------- presence: tell the server which blocks the user has open or just edited, so an agent pass leaves them alone ----------
+let recentBlock=null,sentPresence=false;
+async function presence(){
+ const blocks=[],add=(r,ttl)=>{if(r&&r.i!==null&&!blocks.some(b=>b.i===r.i))blocks.push({i:r.i,text:(r.cur||'').trim(),ttl})};
+ if(editing?.r)add({i:editing.r.i,cur:editing.read?editing.read():editing.r.cur},6000);
+ dirtyEditors.forEach(ed=>add({i:ed.r.i,cur:ed.read()},6000));
+ if(recentBlock&&Date.now()<recentBlock.until)add(recentBlock.r,Math.min(6000,recentBlock.until-Date.now()));
+ if(!blocks.length&&!sentPresence)return;
+ sentPresence=blocks.length>0;
+ try{await api('/presence',{blocks})}catch(e){}}
+setInterval(presence,1500);
 // ---------- theme ----------
 function setTheme(m){document.documentElement.dataset.theme=m;$('theme').innerHTML=m==='dark'?SVG.sun:SVG.moon;$('theme').title=$('theme').ariaLabel=m==='dark'?'Switch to light theme':'Switch to dark theme';try{localStorage.setItem('collab_theme',m)}catch(e){}}
 (()=>{let m=null;try{m=localStorage.getItem('collab_theme')}catch(e){};setTheme(m||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})();
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-$('base').onchange=e=>{base=+e.target.value;load(true)};
+const vlabel=q=>`V${q.n} · ${q.n?esc(q.author.split(/\s+/)[0])+' pass':'original'} · ${tm(q.ts)}`;
+function updateHistory(){const b=$('history');if(!S)return;
+ const q=S.passes.find(q=>q.v===S.base),on=displayMode==='diff';
+ b.dataset.tip=on?`Showing changes since ${q?'V'+q.n:'an earlier edit'}. Choose another version`:'Earlier versions';b.ariaLabel=b.dataset.tip}
+function historyMenu(open){const m=$('history-menu');m.hidden=!open;$('history').setAttribute('aria-expanded',String(open));if(!open)return;
+ const opts=S.passes.filter(q=>q.v<=S.latest).map(q=>`<button type="button" role="menuitem" data-v="${q.v}"${displayMode==='diff'&&q.v===S.base?' aria-current="true"':''}>${vlabel(q)}</button>`).reverse();
+ m.innerHTML=(lastEdit&&Date.now()<lastEdit.until?`<button type="button" role="menuitem" data-v="last">Your last edit <small>(word diff, 60 s)</small></button>`:'')+`<button type="button" role="menuitem" data-v="current"${displayMode==='clean'?' aria-current="true"':''}>Current text <small>(clean view)</small></button>`+opts.join('');
+ const r=$('history').getBoundingClientRect();m.style.top=r.bottom+4+'px';m.style.right=Math.max(8,innerWidth-r.right-120)+'px'}
+$('history').onclick=e=>{e.stopPropagation();historyMenu($('history-menu').hidden)};
+$('history-menu').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;historyMenu(false);
+ if(b.dataset.v==='last'){showLastEdit();return}
+ if(b.dataset.v==='current'){setDisplay('clean');return}
+ base=+b.dataset.v;setDisplay('diff');load(true)};
+document.addEventListener('click',e=>{if(!$('history-menu').hidden&&!e.target.closest('#history-menu,#history'))historyMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('history-menu').hidden)historyMenu(false)});
 load(true);setInterval(()=>{dirtyEditors.forEach(ed=>flush(ed));load(false)},3000);
+new MutationObserver(ms=>{for(const m of ms){const els=m.type==='attributes'?[m.target]:[...m.addedNodes].flatMap(n=>n.nodeType===1?[n,...n.querySelectorAll('[title]')]:[]);
+ for(const el of els)if(el.tagName!=='OPTION'&&el.hasAttribute?.('title')){el.dataset.tip=el.getAttribute('title');if(el.tagName==='IFRAME'&&!el.ariaLabel)el.ariaLabel=el.getAttribute('title');el.removeAttribute('title')}}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});
+document.querySelectorAll('[title]:not(option)').forEach(el=>{el.dataset.tip=el.title;el.removeAttribute('title')});
+/* instant legends: a title becomes a tooltip that shows at once (aria-label stays for screen readers) */
+(()=>{const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);let cur=null;
+ const host=n=>n?.closest?.('[title],[data-tip]');
+ function show(el){const ti=el.getAttribute('title');if(ti!=null){el.setAttribute('data-tip',ti);if(!el.ariaLabel&&!el.textContent.trim())el.ariaLabel=ti;el.removeAttribute('title')}
+  const tx=el.getAttribute('data-tip');if(!tx){hide();return}cur=el;tip.textContent=tx;tip.hidden=false;
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,x=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2));let y=r.top-h-6;if(y<4)y=r.bottom+6;tip.style.left=x+'px';tip.style.top=y+'px'}
+ function hide(){cur=null;tip.hidden=true}
+ document.addEventListener('mouseover',e=>{const el=host(e.target);if(el&&el!==cur)show(el);else if(!el&&cur)hide()});
+ document.addEventListener('focusin',e=>{const el=host(e.target);if(el)show(el)});
+ document.addEventListener('focusout',hide);document.addEventListener('mousedown',hide);document.addEventListener('scroll',hide,true)})();
 </script></body></html>

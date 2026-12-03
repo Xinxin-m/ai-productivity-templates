@@ -169,4 +169,4 @@ and check:
 ## Neighbours
 
 - For a one-file report of your own results rather than a review of others', see `../report/SKILL.md`.
-- To let a reader edit the pages and leave comments, see `../make-editable/SKILL.md`.
+- To let a reader edit a page and leave comments, point the review engine at it, see `../../editors/review-engine/README.md`.

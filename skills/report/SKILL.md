@@ -10,15 +10,9 @@ A report is one HTML file that answers one question with numbers. It opens from 
 reader's light or dark setting, and reads on a phone. Readers change a sample, a grouping or
 a sort and every exhibit on the page follows.
 
-Two original reports in the repository’s `examples/` directory show the design and interactions. The hosted links also work when this skill is installed on its own.
-
-| Template | Use it for |
-|---|---|
-| [Hyperliquid market-maker PnL](https://xinxin-m.github.io/ai-productivity-templates/examples/hyperliquid-market-maker-pnl.html) | A cross-section on public Hyperliquid data: 1,220 market-making wallets compared by speed, sidedness and quote distance, with a sample selector, group-by and sort controls, expandable rows, distributions and markout curves by horizon. |
-| [Trading around HYPE price surges](https://xinxin-m.github.io/ai-productivity-templates/examples/hyperliquid-surge-trading.html) | An event study on public Hyperliquid data with before, during and after windows, maker and taker markouts, and wallet-level detail. |
-
-`references/templates.md` describes the report blocks, embedded data and controls,
-and how to swap in your own data. Open a template in a browser before reading its source.
+This skill is the design spec: page order, controls, embedded data, charts, light and dark.
+It ships no example report; `references/templates.md` describes the blocks, the embedded data
+and how to wire controls, so you build your own from a script.
 
 ## Workflow
 
@@ -70,7 +64,7 @@ Details and wording rules: `references/page-and-words.md`.
 - **Group-by and sort** re-render the same rows; the current sort is visible in the control,
   and the sort key is stated in the caption.
 - **Expandable rows** are buttons with `aria-expanded`; the detail opens in place under the
-  row. A wallet, firm or family row opens its member rows or its per-market table.
+  row. A unit or group row opens its member rows or its per-market table.
 - **An option that does not apply is disabled or hidden, with a note**, never silently
   ignored. A combination with no data shows a status line.
 - **A dialog closes on Escape and on a click outside it.**
@@ -136,8 +130,7 @@ Details: `references/theme.md`.
   base64, decoded on demand with `DecompressionStream`.
 - Budget: aim for under about 3 MB per report. Round to the precision shown, drop fields no
   script reads, prefer inline SVG to PNG, cut the number of units before cutting a control.
-  The PnL template (about 19 MB) keeps every wallet and horizon on purpose; trim it for your
-  own use as `references/templates.md` describes.
+  A report that keeps every unit and horizon on purpose can run larger; say so in the method fold.
 
 Details: `references/data-and-size.md`.
 
@@ -170,4 +163,4 @@ Run before anyone sees the page. Details and a Playwright script:
 
 ## Neighbours
 
-- To let a reader edit the rendered text and leave comments, see `../make-editable/SKILL.md`.
+- To let a reader edit the rendered report and leave comments, point the review engine at it, see `../../editors/review-engine/README.md`.

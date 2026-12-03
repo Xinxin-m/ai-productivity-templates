@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Build an editable word-diff page (paper-diff) between a base and a proposed version of a long text.
 
-    python3 build_paper_diff.py --old BASE --new PROPOSED --out PAGE.html [--title T] [--tabs tabs.json | --tab "Label=kind,kind" ...]
-                                [--old-label "Base version"] [--new-label "Proposed update"]
+    python3 build_paper_diff.py --old BASE --new PROPOSED --out PAGE.html [--title T] [--old-label Base] [--new-label Proposed]
 
 BASE and PROPOSED are .md, .txt or .tex files, or folders of .tex files (main.tex and the files it \\input{}s, else every
-.tex in name order). Both are split into blocks (paragraphs, headings, display equations, lists, code, footnotes, tables,
-figures), the blocks are aligned, and every changed block becomes a row of the page: base on the left, proposal on the
-right, with a word diff. The tabs of the page (default Text, Tables, Figures) collect changed blocks by block type. The reader edits either side in place;
-serve_editable.py saves the edits to PAGE.edits.json, and paper_diff_agent.py reads them, answers with patches and exports the approved text. The page is one file (images are
-inlined; KaTeX and fonts load from their CDNs, with system fonts as the fallback).
+.tex in name order). Both are split into blocks (paragraphs, headings, display equations, lists, code, tables, figures),
+the blocks are aligned, and every changed block becomes a row of the page: base on the left, proposal on the right, with
+a word diff. The reader edits either side in place; serve_editable.py saves the user's edits to PAGE.edits.json, and
+paper_diff_agent.py reads them, answers with patches and exports the approved text. The page is one file (images are
+inlined; KaTeX and fonts load from their CDNs).
 
 Unit ids hash the base text of a block, so a rebuild with a new proposal keeps every id whose base text is unchanged; edits
 saved on ids that disappear are moved by the page's migration (same or similar base text) or listed as older items.
@@ -58,17 +57,15 @@ def read_doc(path):
 
 # ---------------------------------------------------------------- splitting into blocks
 # A block: {file, line, kind, raw, sep, dir}; raw + sep over all blocks of a file is the file exactly.
-# kinds: prose, heading, equation, list, quote, code, footnote, source, comment, table, figure
+# kinds: prose, heading, equation, list, quote, code, source, comment, table, figure
 TEX_HEAD = re.compile(r"\s*\\(part|chapter|section|subsection|subsubsection|paragraph)(\*?)\s*(?:\[[^\]]*\])?\s*\{")
 TEX_ENV = {**{e: "equation" for e in ("equation", "align", "gather", "multline", "eqnarray", "displaymath", "flalign")},
-           **{e: "table" for e in ("table", "longtable", "tabular", "tabularx", "sidewaystable")},
+           **{e: "table" for e in ("table", "longtable", "tabular", "tabularx", "sidewaystable", "papertable")},
            "figure": "figure", "itemize": "list", "enumerate": "list", "description": "list",
            "verbatim": "code", "lstlisting": "code", "minted": "code"}
 INLINE_CMDS = {"footnote", "emph", "textbf", "textit", "texttt", "cite", "citep", "citet", "ref", "eqref", "cref", "Cref",
                "url", "href", "mbox", "text", "textsc", "underline"}
 CMD_LINE = re.compile(r"\\([A-Za-z]+)\*?(?:\[[^\]]*\])?(?:\{[^{}]*\})*\s*(?:%.*)?")
-FLOAT_TITLE = re.compile(r"(Table|Figure|Exhibit)\s+\w+\s*[.:]")
-FOOTNOTE_DEF = re.compile(r"\[\^\w+\]:\s")
 LEVEL = {"part": 0, "chapter": 1, "section": 2, "subsection": 3, "subsubsection": 4, "paragraph": 5}
 
 
@@ -162,21 +159,6 @@ def split_blocks(text, file, fmt, folder):
                 continue
             if not para:
                 start = None
-                nxt = lines[i + 1].strip() if i + 1 < n else ""
-                if FLOAT_TITLE.match(s) and (nxt.startswith("|") or nxt.startswith("![")):
-                    j = i + 1
-                    while j < n and lines[j].strip():
-                        j += 1
-                    add("table" if nxt.startswith("|") else "figure", i, j)
-                    i = j
-                    continue
-                if FOOTNOTE_DEF.match(s):
-                    j = i
-                    while j < n and lines[j].strip():
-                        j += 1
-                    add("footnote", i, j)
-                    i = j
-                    continue
                 if s.startswith("$$"):
                     j = i if (len(s) > 2 and s.endswith("$$") and len(s) >= 4) else \
                         next((j for j in range(i + 1, n) if lines[j].rstrip().endswith("$$")), n - 1)
@@ -270,29 +252,14 @@ def to_katex(body):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def caption_span(raw, fmt="md"):
-    """Span of the caption (the note under a table or figure): \\caption{..} in LaTeX; in Markdown the lines after the
-    table rows or the image line."""
-    if fmt == "tex":
-        m = re.search(r"\\caption(?:\[[^\]]*\])?\{", raw)
-        if not m:
-            return None
+def caption_span(raw):
+    """Span of the caption text: \\caption{..}, else the body of an exhibitnotes environment (papertable)."""
+    m = re.search(r"\\caption(?:\[[^\]]*\])?\{", raw)
+    if m:
         _, end = brace_arg(raw, m.end() - 1)
         return m.end(), end - 1
-    pos, start, end = 0, None, None
-    for k, line in enumerate(raw.split("\n")):
-        t = line.strip()
-        body = t.startswith("|") or t.startswith("![") or (k == 0 and FLOAT_TITLE.match(t))
-        if t and not body:
-            start = pos if start is None else start
-            end = pos + len(line.rstrip())
-        pos += len(line) + 1
-    return (start, end) if start is not None else None
-
-
-def float_title(raw, fmt):
-    first = raw.strip().split("\n")[0].strip()
-    return unit_text(first, fmt) if fmt == "md" and FLOAT_TITLE.match(first) else ""
+    m = re.search(r"\\begin\{exhibitnotes\}[ \t]*\n?(.*?)\s*\\end\{exhibitnotes\}", raw, re.S)
+    return m.span(1) if m else None
 
 
 def prep(b, fmt):
@@ -329,12 +296,8 @@ def prep(b, fmt):
             b["text"] = to_katex("\n".join(code_part(l) for l in raw.split("\n")))
         else:
             b["text"] = "\\[" + to_katex(raw.strip()[2:-2]) + "\\]"
-    elif k == "footnote":
-        m = re.match(r"(\s*\[\^\w+\]:\s+)(.*?)(\s*)$", raw, re.S)
-        b.update(pre=m.group(1), suf=m.group(3), text=unit_text(m.group(2), fmt))
     elif k in ("table", "figure"):
-        span = caption_span(raw, fmt)
-        b["title"] = float_title(raw, fmt)
+        span = caption_span(raw)
         b["cap"] = unit_text(raw[span[0]:span[1]], fmt) if span else ""
         b["body"] = raw[:span[0]] + raw[span[1]:] if span else raw
         b["grid"] = parse_grid(raw, fmt) if k == "table" else None
@@ -348,6 +311,7 @@ def prep(b, fmt):
 # ---------------------------------------------------------------- tables and figures
 def tex_cell(c, fmt):
     c = re.sub(r"\\\\(?:\[[^\]]*\])?", " ", c)
+    c = re.sub(r"\\unitcell\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1 (\2)", c)
     c = re.sub(r"\\(?:makecell|textbf|textit|emph)(?:\[[^\]]*\])?\{(.*)\}", r"\1", c.strip(), flags=re.S)
     c = re.sub(r"\{\\(?:scriptsize|footnotesize|small)\s*(.*?)\}", r"\1", c, flags=re.S)
     return unit_text(c, fmt)
@@ -384,26 +348,36 @@ def split_top(s, sep):
     return out + [s[last:]]
 
 
-GRID_ENV = re.compile(r"\\begin\{(tabular[x*]?|longtable)\}")
+GRID_ENV = re.compile(r"\\begin\{(tabular[x*]?|longtable|paperrows)\}")
 
 
 def parse_grid(raw, fmt):
-    """Rows of (text, colspan) cells for a Markdown table or for every LaTeX tabular of a block; None when there is none."""
+    """Rows of (text, colspan) cells for a Markdown table, or for every LaTeX tabular of a block (a papertable's panels
+    in order, with its title, subtitle and panel titles as full-width rows); None when there is none."""
     if fmt == "md":
         rows = []
         for l in raw.strip().split("\n"):
-            if not l.strip().startswith("|"):
-                continue
             cells = [c.strip() for c in l.strip().strip("|").split("|")]
             if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
                 continue
             rows.append([(unit_text(c, fmt), 1) for c in cells])
         return rows or None
     src = "\n".join(code_part(l) for l in raw.split("\n"))
-    rows, pos = [], 0
+    rows, titles, pos = [], [], 0
+    m = re.match(r"\s*\\begin\{papertable\}(?:\[[^\]]*\])*\{", src)
+    if m:
+        titles.append(brace_arg(src, m.end() - 1)[0])
+        st = re.search(r"\\tablesubtitle\{", src)
+        if st:
+            titles.append(brace_arg(src, st.end() - 1)[0])
     for m in GRID_ENV.finditer(src):
         if m.start() < pos:
             continue
+        gap = src[pos:m.start()]
+        for p in re.finditer(r"\\(?:paneltitle|textit)\{", gap):
+            t = brace_arg(gap, p.end() - 1)[0]
+            if t.strip().startswith("Panel"):
+                titles.append(t)
         j = m.end()
         while True:  # skip the width and column-spec arguments
             mm = re.match(r"\s*(\[[^\]]*\]|\{)", src[j:])
@@ -413,6 +387,10 @@ def parse_grid(raw, fmt):
         end = src.find("\\end{%s}" % m.group(1), j)
         body = src[j:end if end > 0 else None]
         pos = end if end > 0 else len(src)
+        for h in reversed(list(re.finditer(r"\\tablehead\{\d+\}\{", body))):  # \tablehead{n}{rows}: keep the rows
+            inner, e = brace_arg(body, h.end() - 1)
+            body = body[:h.start()] + inner + body[e:]
+        panel = []
         for r in split_top(body, r"\\\\(?:\[[^\]]*\])?"):
             r = re.sub(r"\\(?:hline|toprule|midrule|bottomrule|addlinespace|endhead|endfirsthead)(?:\[[^\]]*\])?|\\cline\{[^}]*\}"
                        r"|\\cmidrule(?:\([^)]*\))?\{[^}]*\}", "", r).strip()
@@ -422,7 +400,10 @@ def parse_grid(raw, fmt):
             for c in split_top(r, r"&"):
                 mc = re.match(r"\s*\\multicolumn\{(\d+)\}\{[^}]*\}\{(.*)\}\s*$", c, re.S)
                 cells.append((tex_cell(mc.group(2), fmt), int(mc.group(1))) if mc else (tex_cell(c, fmt), 1))
-            rows.append(cells)
+            panel.append(cells)
+        width = max((sum(n for _, n in r) for r in panel), default=1)
+        rows += [[(unit_text(t, fmt), width)] for t in titles] + panel
+        titles = []
     return rows or None
 
 
@@ -447,9 +428,10 @@ def grid_html(rows, other, side):
         tds = []
         for k, (t, span) in enumerate(r):
             changed = other is not None and (o is None or k >= len(o) or o[k][0] != t) and (t or o)
-            cls = ("lab" if k == 0 else "num" if re.fullmatch(r"[\s\u2212+\-$\d.,%()*]+", t or " ") or (len(t) <= 12 and " " not in t.strip()) else "txt") + (f" {tint}" if changed else "")
+            cls = ("lab" if k == 0 else "num" if re.fullmatch(r"[\s\u2212+\-$\d.,%()*]+", t or " ") else "txt") + (f" {tint}" if changed else "")
             sp = f' colspan="{span}"' if span > 1 else ""
-            tds.append(f'<td class="{cls}"{sp}>{pretty(html.escape(t, quote=False))}</td>')
+            at = f' data-r="{n}" data-c="{k}" data-src="{html.escape(t, quote=True)}"' if side == "new" else ""
+            tds.append(f'<td class="{cls}"{sp}{at}>{pretty(html.escape(t, quote=False))}</td>')
         out.append("<tr>" + "".join(tds) + "</tr>")
     out.append("</tbody></table></div>")
     return "".join(out)
@@ -472,10 +454,7 @@ def data_uri(p):
             try:
                 subprocess.run(["pdftoppm", "-r", "130", "-png", "-singlefile", str(p), f"{d}/p"], check=True, capture_output=True)
             except (OSError, subprocess.CalledProcessError):
-                try:
-                    subprocess.run(["sips", "-s", "format", "png", str(p), "--out", f"{d}/p.png"], capture_output=True)
-                except OSError:
-                    pass
+                subprocess.run(["sips", "-s", "format", "png", str(p), "--out", f"{d}/p.png"], capture_output=True)
             q = Path(f"{d}/p.png")
             return "data:image/png;base64," + base64.b64encode(q.read_bytes()).decode() if q.exists() else None
     mime = mimetypes.guess_type(p.name)[0] or "image/png"
@@ -485,14 +464,15 @@ def data_uri(p):
 def figure_html(b):
     if not b["imgs"]:
         return f'<p class="code">{html.escape(b["body"].strip())}</p>'
-    return "".join(f'<img alt="{html.escape(Path(rel).stem)}" src="{uri}">' if uri else
-                   f'<p class="none">Image not found: {html.escape(rel)}</p>' for rel, uri in b["imgs"])
+    shown = "".join(f'<img alt="{html.escape(Path(rel).stem)}" src="{uri}">' if uri else
+                    f'<p class="none">Image not found: {html.escape(rel)}</p>' for rel, uri in b["imgs"])
+    return shown + (f'<p class="code">{html.escape(b["body"].strip())}</p>' if any(u is None for _, u in b["imgs"]) else "")
 
 
 # ---------------------------------------------------------------- display of unit text (same rules as pretty() in page.js)
 FMT = "md"
 ATOM_TEX = r"\\\(.*?\\\)|\\\[.*?\\\]|\\[A-Za-z]+\*?(?:\[[^\]]*\])*\{(?:[^{}]|\{[^{}]*\})*\}|\[\^\w+\]"
-ATOM_MD = ATOM_TEX + r"|\*\*(?=\S)[^*\n]+?(?<=\S)\*\*|`[^`\n]+`|\[[^\]\n]+\]\([^)\s]+\)"
+ATOM_MD = ATOM_TEX + r"|\*\*[^*\n]+?\*\*|`[^`\n]+`|\[[^\]\n]+\]\([^)\s]+\)"
 NUM = r"[\u2212+\-]?(?:\\?\$)?\d[\d,.]*%?"
 TOK = ATOM = None
 
@@ -510,7 +490,7 @@ PRETTY = [(r"\\(?:emph|textit)\{([^{}]*)\}", r"<i>\1</i>"), (r"\\textbf\{([^{}]*
           (r"\\(?:cite[pt]?|citeauthor|citeyear|parencite|textcite)\*?(?:\[[^\]]*\])*\{([^{}]*)\}", r'<span class="ref">[\1]</span>'),
           (r"\\(?:ref|eqref|[cC]ref|autoref|pageref)\{([^{}]*)\}", r'<span class="ref">\1</span>'),
           (r"\\url\{([^{}]*)\}", r"\1"), (r"\\label\{[^{}]*\}", ""), (r"\[\^(\w+)\]", r'<sup class="fn">\1</sup>')]
-PRETTY_MD = [(r"\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*", r"<b>\1</b>"), (r"\[([^\]\n]+)\]\(([^)\s]+)\)", r'<span class="lnk" title="\2">\1</span>')]
+PRETTY_MD = [(r"\*\*([^*\n]+?)\*\*", r"<b>\1</b>"), (r"\[([^\]\n]+)\]\(([^)\s]+)\)", r'<span class="lnk" data-tip="\2">\1</span>')]
 PRETTY_TEX = [(r"\\%", "%"), (r"\\&amp;", "&amp;"), (r"\\\$", "$"), (r"\\([#_])", r"\1"), ("~", "\u00a0"), ("``", "\u201c"),
               ("''", "\u201d"), ("---", "\u2014"), ("--", "\u2013")]
 FNRE = re.compile(r"\\footnote\{((?:[^{}]|\{[^{}]*\})*)\}")
@@ -526,7 +506,7 @@ def pretty(h):
             continue
         for a, b in PRETTY + (PRETTY_MD if FMT == "md" else PRETTY_TEX):
             x = re.sub(a, b, x)
-        out.append(FNRE.sub(lambda m: '<sup class="fnx" title="Footnote: %s">fn</sup>'
+        out.append(FNRE.sub(lambda m: '<sup class="fnx" data-tip="Footnote: %s">fn</sup>'
                             % re.sub(r"<[^>]*>", "", m.group(1)).replace('"', "&quot;"), x))
     return "".join(out)
 
@@ -541,11 +521,25 @@ def make_id(*parts):
     return base if _SEEN[base] == 1 else f"{base}-{_SEEN[base]}"
 
 
+CUT = re.compile("\ue100(.*?)\ue101(.*?)\ue102", re.S)
+
+
+def cut(ell, hidden):
+    """A stretch of unchanged text the collapsed view hides: its ellipsis and the hidden words (both kept in the page)."""
+    return "\ue100" + ell + "\ue101" + hidden + "\ue102" if hidden else ""
+
+
 def render_piece(kind, text, raw=False):
-    esc = html.escape(text, quote=False)
-    if not raw:
-        esc = pretty(esc)
-    return esc if kind == "eq" else f"<{'del' if kind == 'del' else 'ins'}>{esc}</{'del' if kind == 'del' else 'ins'}>"
+    def one(t):
+        t = html.escape(t, quote=False)
+        return t if raw else pretty(t)
+    if kind == "eq":
+        parts = CUT.split(text)
+        esc = "".join(one(x) if i % 3 == 0 else (f'<span class="ctxe">{html.escape(x)}</span>' if i % 3 == 1 else
+                      f'<span class="ctxm">{one(x)}</span>') for i, x in enumerate(parts))
+        return esc
+    tag = "del" if kind == "del" else "ins"
+    return f"<{tag}>{one(text)}</{tag}>"
 
 
 ELL = " \u2026 "
@@ -554,8 +548,8 @@ TRIM_WORDS = 22
 
 
 def trim_eq(t, before, after, maxw=TRIM_WORDS):
-    """Cut an unchanged stretch to the sentence(s) touching a change: keep the end of the sentence a change sits in
-    (before) and the start of the sentence the next change sits in (after); elide the rest."""
+    """Mark the part of an unchanged stretch that the collapsed view hides: keep the end of the sentence a change sits
+    in (before) and the start of the sentence the next change sits in (after); the rest is wrapped by cut()."""
     if not (before or after):
         return t
     ends = [m.end() for m in SENT_END.finditer(t)]
@@ -572,16 +566,19 @@ def trim_eq(t, before, after, maxw=TRIM_WORDS):
             if len(re.findall(r"\S+", t)) <= 2 * maxw:
                 return t
             h, r1 = head(t)
-            return h + ELL + tail(r1)[1]
+            tr, tl = tail(r1)
+            return h + cut(ELL, tr) + tl
         h, hr = head(t[:ends[0]])
         tr, tl = tail(t[ends[-1]:])
-        return h + (ELL if hr or t[ends[0]:ends[-1]] or tr else "") + tl
+        return h + cut(ELL, hr + t[ends[0]:ends[-1]] + tr) + tl
     if after:
         start = ends[-1] if ends else 0
         tr, tl = tail(t[start:])
-        return ("\u2026 " if (t[:start] + tr).strip() else "") + tl
+        hidden = t[:start] + tr
+        return cut("\u2026 " if hidden.strip() else "", hidden) + tl
     h, hr = head(t[:ends[0] if ends else len(t)])
-    return h + (" \u2026" if (hr + t[ends[0] if ends else len(t):]).strip() else "")
+    hidden = hr + t[ends[0] if ends else len(t):]
+    return h + cut(" \u2026" if hidden.strip() else "", hidden)
 
 
 def trim_atoms(t, before, after):
@@ -650,12 +647,12 @@ def word_diff_h(old, new, file="", line=0, kind="prose", where="", trim=True):
             if o[4] > o[3]:
                 rh.append(render_piece(k2 or "ins", "".join(b[o[3]:o[4]]), raw))
         gap = "Deleted." if not new.strip() else "\u2038"
-        newpart = "".join(rh) if new_txt.strip() else f'<span class="hk-gap" title="text deleted">{gap}</span>'
+        newpart = "".join(rh) if new_txt.strip() else f'<span class="hk-gap" data-tip="text deleted">{gap}</span>'
         L.append(f'<span class="hk" data-h="{hid}">{"".join(lh)}</span>')
         R.append(f'<span class="hk" data-h="{hid}"><span class="hk-new">{newpart}</span>'
                  f'<span class="hk-old">{render_piece("eq", old_txt, raw) if old_txt.strip() else ""}</span>'
-                 '<button type="button" class="hk-x" aria-label="Reject this change" title="Reject this change">\u00d7</button>'
-                 f'<button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo">{ICONS["undo"]}</button></span>')
+                 f'<button type="button" class="hk-x" aria-label="Discard this one change" data-tip="Discard this one change">{ICONS["x"]}</button>'
+                 f'<button type="button" class="hk-undo" aria-label="Discarded; click to undo" data-tip="Discarded; click to undo">{ICONS["undo"]}</button></span>')
     EDITS.append(unit)
     wrap = lambda s, side: f'<span class="eu eu-{side}" data-e="{unit["id"]}">{s}</span><!--/eu-->' if s else s
     return wrap("".join(L), "l"), wrap("".join(R), "r"), unit["id"]
@@ -692,12 +689,49 @@ def pair_region(A, B, floor=0.35):
     return out
 
 
+def pair_rewrites(pairs):
+    """A deleted and an added block of the same kind with no paired block between them are one rewritten block:
+    pair them (in order, most pairs, then most similar) so the page shows one word diff, not a deletion and an insertion."""
+    out, run = [], []
+    for p in pairs + [None]:
+        if p is not None and (p[0] is None or p[1] is None):
+            run.append(p)
+            continue
+        D, I = [a for a, b in run if a], [b for a, b in run if b]
+        if D and I:
+            n, m = len(D), len(I)
+            S = [[(1 + difflib.SequenceMatcher(None, (D[i]["text"] or D[i]["raw"]).split(), (I[j]["text"] or I[j]["raw"]).split(),
+                                                  autojunk=False).ratio()) if D[i]["kind"] == I[j]["kind"] else None
+                  for j in range(m)] for i in range(n)]
+            F = [[0.0] * (m + 1) for _ in range(n + 1)]
+            for i in range(n - 1, -1, -1):
+                for j in range(m - 1, -1, -1):
+                    F[i][j] = max(F[i + 1][j], F[i][j + 1], S[i][j] + F[i + 1][j + 1] if S[i][j] is not None else -1)
+            i = j = 0
+            while i < n or j < m:
+                if i < n and j < m and S[i][j] is not None and F[i][j] == S[i][j] + F[i + 1][j + 1]:
+                    out.append((D[i], I[j]))
+                    i, j = i + 1, j + 1
+                elif i < n and (j == m or F[i][j] == F[i + 1][j]):
+                    out.append((D[i], None))
+                    i += 1
+                else:
+                    out.append((None, I[j]))
+                    j += 1
+        else:
+            out += run
+        run = []
+        if p is not None:
+            out.append(p)
+    return out
+
+
 def align(A, B):
     out = []
     sm = difflib.SequenceMatcher(None, [x["key"] for x in A], [x["key"] for x in B], autojunk=False)
     for op, i1, i2, j1, j2 in sm.get_opcodes():
         out += list(zip(A[i1:i2], B[j1:j2])) if op == "equal" else pair_region(A[i1:i2], B[j1:j2])
-    return out
+    return pair_rewrites(out)
 
 
 # ---------------------------------------------------------------- source text back from unit text (export)
@@ -726,7 +760,6 @@ def to_src(fmt, kind, text, pre="", suf="\n", fns=()):
 
 
 # ---------------------------------------------------------------- page
-# Icon paths from Lucide (ISC License; check, trash, x and moon come from Feather, MIT). Notices: THIRD_PARTY_NOTICES.txt
 ICON_PATHS = {
     "pencil": '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',
@@ -742,13 +775,19 @@ ICON_PATHS = {
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
     "moon": '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     "rvfilter": '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+    "flag": '<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
+    "undo2": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    "redo2": '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+    "circle": '<circle cx="12" cy="12" r="9"/>',
+    "reply": '<path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+    "context": '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
     "reset": '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
 }
 ICONS = {k: '<svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" '
             f'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{v}</svg>'
          for k, v in ICON_PATHS.items()}
 KATEX = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/"
-P_CLASS = {"heading": "hd", "list": "pre", "quote": "pre", "code": "code", "source": "code", "footnote": "fnote"}
+P_CLASS = {"heading": "hd", "list": "pre", "quote": "pre", "code": "code", "source": "code"}
 
 
 def plain_title(t):
@@ -799,8 +838,7 @@ def render_float_pair(ob, nb, where, lab):
     imgs = lambda b: [u for _, u in b["imgs"]] if b else None
     code = lambda b: re.sub(r"\s+", "", "".join(code_part(l) for l in b["body"].split("\n")) if FMT == "tex" else b["body"])
     blk = ob is None or nb is None or code(ob) != code(nb) or imgs(ob) != imgs(nb)
-    ttl = lambda b: f'<p class="ttitle">{pretty(html.escape(b["title"], quote=False))}</p>' if b["title"] else ""
-    draw = (lambda b, o, s: ttl(b) + grid_html(b["grid"], o["grid"] if o else None, s)) if kind == "table" else (lambda b, o, s: ttl(b) + figure_html(b))
+    draw = (lambda b, o, s: grid_html(b["grid"], o["grid"] if o else None, s)) if kind == "table" else (lambda b, o, s: figure_html(b))
     left = draw(ob, nb, "old") if ob else side_none(f"Not in the {lab[0]} text.")
     right = draw(nb, ob, "new") if nb else side_none(f"Not in the {lab[1]} text.")
     co, cn = (ob["cap"] if ob else ""), (nb["cap"] if nb else "")
@@ -825,44 +863,6 @@ def render_float_pair(ob, nb, where, lab):
     return {"where": where, "left": left, "right": right, "kind": kind, "blk": hid, "line": line}, entry
 
 
-BLOCK_KINDS = ("prose", "heading", "equation", "list", "quote", "code", "footnote", "table", "figure")
-DEFAULT_TABS = [{"label": "Text", "kinds": ["prose", "heading", "equation", "list", "quote", "code", "footnote"]},
-                {"label": "Tables", "kinds": ["table"]},
-                {"label": "Figures", "kinds": ["figure"]}]
-
-
-def load_tabs(a):
-    """Tab list: --tabs FILE, else the --tab flags, else DEFAULT_TABS. Each tab: label, kinds (block types), optional
-    section (regex on the section title). A change goes to the first tab that matches."""
-    if a.tabs:
-        tabs = json.loads(Path(a.tabs).expanduser().read_text())
-    elif a.tab:
-        tabs = []
-        for t in a.tab:
-            label, _, rest = t.partition("=")
-            kinds, _, section = rest.partition("@")
-            tabs.append({"label": label, "kinds": [k for k in kinds.split(",") if k], **({"section": section} if section else {})})
-    else:
-        tabs = DEFAULT_TABS
-    for t in tabs:
-        bad = [k for k in t.get("kinds", []) if k not in BLOCK_KINDS]
-        if not t.get("label") or bad:
-            raise SystemExit(f"bad tab {t}: needs a label and kinds from {', '.join(BLOCK_KINDS)}")
-    return tabs
-
-
-def tab_of(tabs, c):
-    """Index of the first tab collecting change c; a change no tab matches goes to the first tab."""
-    kind = "footnote" if c["kind"] == "footnote" else c["kind"]
-    for n, t in enumerate(tabs):
-        if t.get("kinds") and kind not in t["kinds"]:
-            continue
-        if t.get("section") and not re.search(t["section"], c["where"], re.I):
-            continue
-        return n
-    return 0
-
-
 def build(a):
     fo, old_files = read_doc(a.old)
     fn, new_files = read_doc(a.new)
@@ -877,7 +877,7 @@ def build(a):
     heads = [b.get("level", 9) for b in B if b["kind"] == "heading"]
     group = min((lv for lv in set(heads) if heads.count(lv) >= 2), default=min(heads, default=9))
     top = min((b["level"] for b in B if b["kind"] == "heading" and not b.get("star")), default=0)
-    sections, entries, counters, nch = [{"title": "Beginning", "num": "", "items": []}], [], {}, 0
+    sections, entries, floats, counters, nch = [{"title": "Beginning", "num": "", "items": []}], [], [], {}, 0
     where = "Beginning"
     for ob, nb in align(A, B):
         x = nb or ob
@@ -891,13 +891,13 @@ def build(a):
             where = f"{num} {title}".strip()
             if lv <= group:
                 sections.append({"title": title, "num": num, "items": []})
-        if ob and nb and ob["raw"] == nb["raw"] and ob.get("imgs") == nb.get("imgs") or x["kind"] == "comment":
+        if ob and nb and ob["raw"] == nb["raw"] or x["kind"] == "comment":
             if nb:
                 entries.append({"t": "same", "file": nb["file"], "raw": nb["raw"] + nb["sep"]})
             continue
         if x["kind"] in ("table", "figure"):
             ch, e = render_float_pair(ob, nb, where, lab)
-        elif ob and nb and ob["key"] == nb["key"] and ob.get("imgs") == nb.get("imgs"):  # only comments or line breaks changed
+        elif ob and nb and ob["key"] == nb["key"]:  # only comments or line breaks changed
             ch, e = None, {"t": "same", "file": nb["file"], "raw": nb["raw"] + nb["sep"]}
         else:
             ch, e = render_text_pair(ob, nb, where, lab)
@@ -905,8 +905,9 @@ def build(a):
         if ch:
             nch += 1
             ch["id"] = f"c-{nch}"
-            ch["sec"] = len(sections) - 1
             sections[-1]["items"].append(ch)
+            if ch["kind"] in ("table", "figure"):
+                floats.append(ch)
     # merge runs of unchanged source per file
     merged = []
     for e in entries:
@@ -914,7 +915,7 @@ def build(a):
             merged[-1]["raw"] += e["raw"]
         else:
             merged.append(e)
-    write_page(a, load_tabs(a), sections, merged, fo, fn)
+    write_page(a, [s for s in sections if s["items"]], floats, merged, fo, fn)
 
 
 def change_html(c, lab):
@@ -923,67 +924,59 @@ def change_html(c, lab):
     if c.get("blk"):
         k = c["kind"]
         return (f'<div class="cols change blk" id="{c["id"]}" data-h="{c["blk"]}"><div class="where">{w}'
-                f'<button type="button" class="hk-x blk-x" aria-label="Reject the changes to this {k}" '
-                f'title="Reject the changes to this {k} (the caption has its own controls)">{ICONS["x"]}</button>'
-                f'<button type="button" class="hk-undo" aria-label="Rejected; click to undo" title="Rejected; click to undo">{ICONS["undo"]}</button></div>'
+                f'<button type="button" class="hk-x blk-x" aria-label="Discard all changes in this {k}" '
+                f'data-tip="Discard all changes in this {k} (the caption has its own controls)">{ICONS["x"]}</button>'
+                f'<button type="button" class="hk-undo" aria-label="Rejected; click to undo" data-tip="Rejected; click to undo">{ICONS["undo"]}</button></div>'
                 f'<div class="side old" data-label="{lh}">{c["left"]}</div><div class="side new" data-label="{rh}">{c["right"]}</div></div>')
     return (f'<div class="cols change" id="{c["id"]}"><div class="where">{w}</div>'
             f'<div class="side old" data-label="{lh}">{c["left"]}</div><div class="side new" data-label="{rh}">{c["right"]}</div></div>')
 
 
-def menu(page, label, cnt, items, all_label=None):
-    mall = f'<a href="#{page}" data-jump="{page}" class="mall">{all_label}</a>' if all_label else ""
-    return (f'<details class="menu" data-page="{page}"><summary aria-label="{label} menu">{label}'
-            f'<span class="cnt">{cnt}</span><span class="car" aria-hidden="true">\u25be</span></summary>'
-            f'<div class="mlist">{mall}{"".join(items)}</div></details>')
-
-
-def short(p):
-    p = Path(p).expanduser()
-    return f"{p.parent.name}/{p.name}" if p.parent.name else p.name
-
-
-def slug(label, used):
-    base = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-") or "tab"
-    out, n = base, 1
-    while out in used:
-        n += 1
-        out = f"{base}-{n}"
-    used.add(out)
-    return out
-
-
-def write_page(a, tabs, sections, entries, fo, fn):
+def write_page(a, sections, floats, entries, fo, fn):
     lab = (a.old_label, a.new_label)
     out = Path(a.out).expanduser().resolve()
     title = a.title or f"{Path(a.new).name}: {a.old_label} \u2192 {a.new_label}"
-    used, panels, menus, counts = set(), [], [], []
-    owner = {c["id"]: tab_of(tabs, c) for s in sections for c in s["items"]}
-    for ti, t in enumerate(tabs):
-        tid = slug(t["label"], used)
-        parts, menu_items, n_tab = [], [], 0
-        for si, s in enumerate(sections):
-            items = [c for c in s["items"] if owner[c["id"]] == ti]
-            if not items:
-                continue
-            n_tab += len(items)
-            sid = f"sec-{tid}-{si}"
-            num = f'<span class="secnum">{html.escape(s["num"])}</span>' if s["num"] else ""
-            menu_items.append(f'<a href="#{sid}" data-jump="{sid}">{num}{html.escape(s["title"])}<span class="cnt">{len(items)}</span></a>')
-            parts.append(f'<div class="topichead" id="{sid}"><h3>{num}{html.escape(s["title"])}</h3></div>'
-                         f'<div class="diff"><div class="cols colhead"><div>{html.escape(lab[0])}</div><div>{html.escape(lab[1])}</div></div>'
-                         + "".join(change_html(c, lab) for c in items) + "</div>")
-        if not parts:
-            parts.append(f'<p class="empty">No changed {html.escape(t["label"].lower())} between the {html.escape(lab[0].lower())} and the {html.escape(lab[1].lower())}.</p>')
-        panels.append(f'<section class="panel-tab" id="{tid}" data-tab="{tid}">{"".join(parts)}</section>')
-        menus.append(menu(tid, html.escape(t["label"]), n_tab, menu_items, "All changes" if len(menu_items) > 1 else None))
-        counts.append(n_tab)
-    n_text = sum(counts)
+    parts, menu_items, n_text = [], [], 0
+    flt = lambda c: c["kind"] in ("table", "figure")
+    for n, s in enumerate(sections, 1):
+        items = [c for c in s["items"] if not flt(c)]
+        if not items:
+            continue
+        n_text += len(items)
+        num = f'<span class="secnum">{html.escape(s["num"])}</span>' if s["num"] else ""
+        menu_items.append(f'<a href="#sec-{n}" data-jump="sec-{n}">{num}{html.escape(s["title"])}<span class="cnt">{len(items)}</span></a>')
+        parts.append(f'<div class="topichead" id="sec-{n}"><h3>{num}{html.escape(s["title"])}</h3></div>'
+                     f'<div class="diff"><div class="cols colhead"><div>{html.escape(lab[0])}</div><div>{html.escape(lab[1])}</div></div>'
+                     + "".join(change_html(c, lab) for c in items) + "</div>")
+    if not sections:
+        parts.append(f'<p class="empty">No differences between the {html.escape(lab[0])} and the {html.escape(lab[1])} text.</p>')
 
+    def float_label(c, n, kind):
+        t = re.search(r'<td class="lab"[^>]*>(.*?)</td>', c["right"] + c["left"], re.S)
+        t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>|\\[\(\)\[\]]", "", t.group(1)))).strip() if t else ""
+        t = re.sub(r"\\[A-Za-z]+\*?|[{}]", "", t).strip()
+        return (t[:70] + ("\u2026" if len(t) > 70 else "")) if t else f"{kind.title()} {n}: {c['where']}"
+
+    def menu(page, label, cnt, items, all_label=None):
+        mall = f'<a href="#{page}" data-jump="{page}" class="mall">{all_label}</a>' if all_label else ""
+        return (f'<details class="menu" data-page="{page}"><summary aria-label="{label} menu">{label}'
+                f'<span class="cnt">{cnt}</span><span class="car" aria-hidden="true">\u25be</span></summary>'
+                f'<div class="mlist">{mall}{"".join(items)}</div></details>')
+    menus = [menu("text", "Text", n_text, menu_items, "All changes")]
+    panels = []
+    for kind, label, page in (("table", "Tables", "tables"), ("figure", "Figures", "figs")):
+        fl = [c for c in floats if c["kind"] == kind]
+        if fl:
+            links = [f'<a href="#{c["id"]}" data-jump="{c["id"]}">{html.escape(float_label(c, i, kind))}</a>' for i, c in enumerate(fl, 1)]
+            menus.append(menu(page, label, len(fl), links, f"All {label.lower()}"))
+            panels.append(f'<section class="panel-tab" id="{page}" data-tab="{page}"><div class="diff"><div class="cols colhead"><div>{html.escape(lab[0])}</div>'
+                          f'<div>{html.escape(lab[1])}</div></div>' + "".join(change_html(c, lab) for c in fl) + "</div></section>")
+    menus.append('<details class="menu direct" data-page="prio"><summary aria-label="High priority comments">High priority'
+                 '<span class="cnt" id="prion">0</span></summary></details>')
     css = (HERE / "page.css").read_text()
     js = (HERE / "page.js").read_text().replace("/*ICONS*/", json.dumps({k: ICONS[k] for k in (
-        "pencil", "check", "undo", "comment", "trash", "eraser", "saved", "saving", "offline", "done", "x")}))
-    key = hashlib.sha1(f"{out.name}|{Path(a.old).expanduser().name}".encode()).hexdigest()[:12]
+        "pencil", "check", "undo", "comment", "trash", "eraser", "saved", "saving", "offline", "done", "x", "flag", "circle", "reply", "context")}))
+    key = hashlib.sha1(f"{out}|{Path(a.old).expanduser().resolve()}".encode()).hexdigest()[:12]
     page = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
             f"<title>{html.escape(title)}</title>",
@@ -996,23 +989,32 @@ def write_page(a, tabs, sections, entries, fo, fn):
             f"<style>\n{css}</style>", "</head><body>",
             f'<header class="top"><div class="bar"><span class="ptitle">{html.escape(title)}</span>'
             f'<nav class="menus" aria-label="Sections">{"".join(menus)}</nav>'
-            '<span class="tools"><span id="ednum"></span><span id="save" aria-live="polite"></span>'
+            '<span class="tools">'
+            '<button type="button" class="ibtn" id="undo" aria-label="Undo (Cmd-Z)" data-tip="Undo (Cmd-Z)" aria-disabled="true">'
+            f'{ICONS["undo2"]}</button><button type="button" class="ibtn" id="redo" aria-label="Redo (Cmd-Y)" '
+            f'data-tip="Redo (Cmd-Y or Cmd-Shift-Z)" aria-disabled="true">{ICONS["redo2"]}</button>'
+            '<span id="save" aria-live="polite"></span>'
+            '<button type="button" class="ibtn" id="rsl" aria-label="Resolved blocks and comments" '
+            f'data-tip="Resolved blocks and comments">{ICONS["done"]}<span id="rsn"></span></button>'
             '<button type="button" class="ibtn" id="rvf" aria-pressed="false" aria-label="Show only blocks not yet reviewed" '
-            f'title="Show only blocks not yet reviewed">{ICONS["rvfilter"]}<span id="rvn"></span></button>'
+            f'data-tip="Show only blocks not yet reviewed">{ICONS["rvfilter"]}<span id="rvn"></span></button>'
+            '<button type="button" class="ibtn" id="ctx" aria-pressed="false" aria-label="Show the full paragraphs" '
+            f'data-tip="Showing full paragraphs; click to collapse unchanged context">{ICONS["context"]}</button>'
             '<button type="button" class="ibtn" id="reset" aria-label="Restore every rejected change" '
-            f'title="Restore every rejected change">{ICONS["reset"]}</button>'
-            '<button class="theme ibtn" id="theme" type="button" aria-label="Light or dark" title="Light or dark">'
+            f'data-tip="Restore every rejected change">{ICONS["reset"]}</button>'
+            '<button class="theme ibtn" id="theme" type="button" aria-label="Light or dark" data-tip="Light or dark">'
             f'<span class="i-moon">{ICONS["moon"]}</span><span class="i-sun">{ICONS["sun"]}</span></button>'
             '</span></div></header><main>',
-            f'<div class="intro"><p class="legend">Left: {html.escape(lab[0])}; right: {html.escape(lab[1])}. '
-            '<del>removed</del> <ins>added</ins>. Click any paragraph, on either side, to edit it.</p></div>',
-            "".join(panels),
+            f'<section class="panel-tab" id="text" data-tab="text">{"".join(parts)}</section>',
+            *panels,
+            '<section class="panel-tab" id="prio" data-tab="prio"></section>',
+            '<section class="panel-tab" id="resolved" data-tab="resolved"></section>',
             json_tag("hunk-data", HUNKS), json_tag("edit-data", EDITS), json_tag("fx-data", {}),
-            json_tag("page-data", {"key": key, "fmt": FMT, "old": lab[0], "new": lab[1], "page": out.name}),
-            json_tag("doc-data", {"fmt": fn, "old_fmt": fo, "old": Path(a.old).name,
-                                  "new": Path(a.new).name, "dir": Path(a.new).expanduser().is_dir(),
+            json_tag("page-data", {"key": key, "fmt": FMT, "old": lab[0], "new": lab[1], "page": out.name, "user": getattr(a, "user", "") or ""}),
+            json_tag("doc-data", {"fmt": fn, "old_fmt": fo, "old": str(Path(a.old).expanduser().resolve()),
+                                  "new": str(Path(a.new).expanduser().resolve()), "dir": Path(a.new).expanduser().is_dir(),
                                   "entries": entries}),
-            f'<p class="foot">Built by build_paper_diff.py from {html.escape(short(a.old))} and {html.escape(short(a.new))}.</p></main>',
+            f'<p class="foot">Built by build_paper_diff.py from {html.escape(str(a.old))} and {html.escape(str(a.new))}.</p></main>',
             f"<script>\n{js}</script></body></html>"]
     out.write_text("\n".join(page))
     # the two files the page reads on load, created empty so the first load has nothing missing (never overwritten)
@@ -1021,8 +1023,7 @@ def write_page(a, tabs, sections, entries, fo, fn):
         f = out.with_name(out.stem + suffix)
         if not f.exists():
             f.write_text(json.dumps(empty, indent=1) + "\n")
-    print(f"wrote {out.name}: " + ", ".join(f"{t['label']} {n}" for t, n in zip(tabs, counts))
-          + f"; {len(EDITS)} edit units, {len(HUNKS)} hunks")
+    print(f"wrote {out}: {n_text} changes in {len(sections)} sections, {len(EDITS)} edit units, {len(HUNKS)} hunks")
 
 
 def main():
@@ -1031,11 +1032,9 @@ def main():
     ap.add_argument("--new", required=True, help="proposed version, same kinds")
     ap.add_argument("--out", required=True, help="page to write (PAGE.html); edits are saved beside it")
     ap.add_argument("--title")
-    ap.add_argument("--old-label", default="Base version", help="heading of the left column")
-    ap.add_argument("--new-label", default="Proposed update", help="heading of the right column")
-    ap.add_argument("--tabs", help="JSON file: [{\"label\": \"Text\", \"kinds\": [\"prose\", ...], \"section\": \"regex\"}, ...]")
-    ap.add_argument("--tab", action="append", metavar="LABEL=KIND,KIND[@SECTION_REGEX]",
-                    help="one tab, repeatable (replaces the default tabs); the first tab that matches a change collects it")
+    ap.add_argument("--old-label", default="Base")
+    ap.add_argument("--new-label", default="Proposed")
+    ap.add_argument("--user", default="You", help="your name on your comments and replies")
     build(ap.parse_args())
 
 
